@@ -54,7 +54,13 @@ Future<void> tout(WidgetTester t) async {
       final textes = find.byType(Text).evaluate().map((e) => (e.widget as Text).data ?? '').where((x) => x.isNotEmpty).take(25).toList();
       // ignore: avoid_print
       print('Introuvable\nÀ l\u2019écran : $textes\nDéfilables : ${find.byType(Scrollable).evaluate().length}');
-      await t.scrollUntilVisible(f, 150, scrollable: find.byType(Scrollable).last, maxScrolls: 80);
+      // Défile vers le bas, puis vers le haut, jusqu'à ce que l'élément soit construit.
+      for (final pas in [-150.0, 150.0]) {
+        for (var i = 0; i < 60 && absent(); i++) {
+          await t.drag(find.byType(Scrollable).last, Offset(0, pas));
+          await t.pumpAndSettle();
+        }
+      }
     }
     await t.ensureVisible(f);
     await t.pumpAndSettle();
