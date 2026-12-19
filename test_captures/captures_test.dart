@@ -187,6 +187,19 @@ void main() {
     await _photo(t, '16_recherche');
   });
 
+  testWidgets('Petit écran', (t) async {
+    await _ecran(t, donnees: _exemple());
+    t.view.physicalSize = const Size(960, 1704);
+    await t.pumpAndSettle();
+    await _photo(t, '20_se_accueil');
+    await t.tap(find.text('Réviser').last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Réviser maintenant'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Voir la réponse'));
+    await _photo(t, '21_se_session');
+  });
+
   testWidgets('Premier lancement', (t) async {
     await _ecran(t, donnees: Donnees()..modeles.addAll(modelesParDefaut()));
     await _photo(t, '17_accueil_vide');
