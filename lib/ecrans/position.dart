@@ -30,9 +30,11 @@ class SectionPosition extends StatelessWidget {
             key: const ValueKey('position-coller'),
             leading: const Icon(Icons.content_paste_rounded, color: kTurquoise),
             title: const Text('Coller des coordonnées ou un lien'),
-            subtitle: const Text(_aideCollage),
-            isThreeLine: true,
             onTap: () => Navigator.pop(ctx, 'coller'),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(72, 0, 16, 12),
+            child: Text(_aideCollage, style: Typo.discret.copyWith(fontSize: 12.5)),
           ),
         ]),
       ),
