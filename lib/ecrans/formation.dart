@@ -70,7 +70,7 @@ class FormationPage extends StatelessWidget {
               Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 Text('${(total * 100).round()} %', style: Typo.chiffre.copyWith(fontSize: 36, color: kTurquoise)),
                 const SizedBox(width: 10),
-                const Padding(padding: EdgeInsets.only(bottom: 7), child: Text('acquis sur l\u2019ensemble', style: Typo.discret)),
+                const Expanded(child: Padding(padding: EdgeInsets.only(bottom: 7), child: Text('acquis sur l\u2019ensemble', style: Typo.discret))),
               ]),
               const SizedBox(height: 8),
               _Barre(total),
