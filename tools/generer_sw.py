@@ -2,7 +2,7 @@
 import hashlib, json, os, sys
 
 racine = sys.argv[1] if len(sys.argv) > 1 else "build/web"
-exclus = ("sw.js", "flutter_service_worker.js", ".map")
+exclus = ("sw.js", "flutter_service_worker.js", ".map", ".symbols")
 fichiers, h = ["./"], hashlib.sha256()
 for dossier, _, noms in os.walk(racine):
     for n in sorted(noms):
@@ -37,3 +37,6 @@ with open(os.path.join(racine, "sw.js"), "w", encoding="utf-8") as f:
     f.write(sw)
 taille = sum(os.path.getsize(os.path.join(racine, p[2:])) for p in fichiers if p != "./")
 print(f"sw.js : {len(fichiers)} fichiers en cache, {taille / 1048576:.1f} Mo, version {version}")
+
+for p in sorted((p for p in fichiers if p != "./"), key=lambda p: -os.path.getsize(os.path.join(racine, p[2:])))[:12]:
+    print(f"  {os.path.getsize(os.path.join(racine, p[2:])) / 1048576:6.2f} Mo  {p[2:]}")
