@@ -1,0 +1,124 @@
+{
+ "format": "hydropocket-illustration",
+ "version": 1,
+ "id": "centrale-huile",
+ "titre": "Centrale d'huile de régulation",
+ "image": "assets/illustrations/centrale-huile.webp",
+ "largeur": 1536,
+ "hauteur": 1024,
+ "origine": "Image générée par ChatGPT sur invite générique, sans texte ; repères ajoutés par HydroPocket.",
+ "reperes": [
+  {
+   "n": 1,
+   "x": 0.12,
+   "y": 0.65,
+   "nom": "Bâche à huile",
+   "texte": "Réservoir de la centrale : il reçoit les retours d'huile et laisse les bulles d'air et les impuretés se séparer. Son niveau est surveillé.",
+   "fiche": "centrale-huile-regulation"
+  },
+  {
+   "n": 2,
+   "x": 0.19,
+   "y": 0.74,
+   "nom": "Crépines d'aspiration",
+   "texte": "Tamis en bout des tuyaux d'aspiration : ils arrêtent les grosses impuretés avant les pompes.",
+   "fiche": null
+  },
+  {
+   "n": 3,
+   "x": 0.12,
+   "y": 0.3,
+   "nom": "Moteur électrique",
+   "texte": "Entraîne la pompe. Il y a souvent deux groupes moto-pompes, l'un en secours de l'autre.",
+   "fiche": null
+  },
+  {
+   "n": 4,
+   "x": 0.31,
+   "y": 0.3,
+   "nom": "Pompe",
+   "texte": "Remplit l'accumulateur et maintient la pression entre deux seuils : elle démarre au seuil bas et s'arrête au seuil haut.",
+   "fiche": "centrale-huile-regulation"
+  },
+  {
+   "n": 5,
+   "x": 0.48,
+   "y": 0.27,
+   "nom": "Filtres",
+   "texte": "Retiennent les fines particules en sortie de pompe : les distributeurs ont des jeux très faibles.",
+   "fiche": "centrale-huile-regulation"
+  },
+  {
+   "n": 6,
+   "x": 0.65,
+   "y": 0.39,
+   "nom": "Bloc de distribution",
+   "texte": "Bloc usiné qui regroupe clapets anti-retour, limiteur et départs vers les servomoteurs.",
+   "fiche": null
+  },
+  {
+   "n": 7,
+   "x": 0.69,
+   "y": 0.27,
+   "nom": "Limiteur de pression",
+   "texte": "Soupape fermée en temps normal : elle renvoie l'huile à la bâche si la pression dépasse son réglage, pour protéger le circuit.",
+   "fiche": "schema-hydraulique"
+  },
+  {
+   "n": 8,
+   "x": 0.63,
+   "y": 0.19,
+   "nom": "Manomètres",
+   "texte": "Indiquent la pression du circuit et de l'accumulateur.",
+   "fiche": null
+  },
+  {
+   "n": 9,
+   "x": 0.78,
+   "y": 0.18,
+   "nom": "Accumulateur",
+   "texte": "Réserve d'huile sous pression poussée par du gaz : elle fournit un gros débit d'un coup et permet de fermer le vannage même si les pompes s'arrêtent.",
+   "fiche": "centrale-huile-regulation"
+  },
+  {
+   "n": 10,
+   "x": 0.86,
+   "y": 0.22,
+   "nom": "Vessie",
+   "texte": "Enveloppe souple qui sépare l'azote, côté gaz, de l'huile. Le gaz se comprime quand l'huile entre et la repousse quand on en consomme.",
+   "fiche": "centrale-huile-regulation"
+  },
+  {
+   "n": 11,
+   "x": 0.86,
+   "y": 0.33,
+   "nom": "Huile dans l'accumulateur",
+   "texte": "Volume d'huile utilisable entre la pression maximale et la pression minimale de service.",
+   "fiche": "centrale-huile-regulation"
+  },
+  {
+   "n": 12,
+   "x": 0.88,
+   "y": 0.04,
+   "nom": "Valve de gonflage",
+   "texte": "Valve côté gaz pour contrôler ou compléter la précharge d'azote. Un accumulateur reste sous pression groupe arrêté.",
+   "fiche": "centrale-huile-regulation"
+  },
+  {
+   "n": 13,
+   "x": 0.63,
+   "y": 0.62,
+   "nom": "Échangeur huile-eau",
+   "texte": "L'huile circule autour des tubes, l'eau de refroidissement dedans : il évacue la chaleur de l'huile.",
+   "fiche": "refroidissement"
+  },
+  {
+   "n": 14,
+   "x": 0.62,
+   "y": 0.83,
+   "nom": "Eau de refroidissement",
+   "texte": "Raccords d'eau de l'échangeur. Simplification de l'image : le tuyau bleu relie directement les deux raccords ; en réalité, l'eau arrive du circuit de réfrigération et y repart.",
+   "fiche": "refroidissement"
+  }
+ ]
+}

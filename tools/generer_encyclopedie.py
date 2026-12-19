@@ -62,7 +62,7 @@ for f in F:
         assert os.path.getsize(os.path.join(dossier, f['schema'] + '.json')) < 60_000
 for f in F:
     ILLU = {'alternateur-synchrone': ['alternateur'], 'turbine-francis': ['francis', 'distributeur'], 'transformateur-groupe': ['transformateur'],
-            'centrale-huile-regulation': ['accumulateur'], 'pivot-butee': ['pivot'], 'sequences-demarrage-arret': ['robinet']}
+            'centrale-huile-regulation': ['centrale-huile', 'accumulateur'], 'pivot-butee': ['pivot'], 'sequences-demarrage-arret': ['robinet']}
     if f['id'] in ILLU:
         f['illustration'] = ILLU[f['id']][0]
         f['illustrations'] = ILLU[f['id']]
