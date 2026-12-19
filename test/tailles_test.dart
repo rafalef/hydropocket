@@ -43,6 +43,9 @@ Donnees exemple() {
 Future<void> tout(WidgetTester t) async {
   Future<void> aller(Finder f) async {
     if (f.evaluate().isEmpty) {
+      final textes = find.byType(Text).evaluate().map((e) => (e.widget as Text).data ?? '').where((x) => x.isNotEmpty).take(25).toList();
+      // ignore: avoid_print
+      print('Introuvable : $f\nÀ l\u2019écran : $textes\nDéfilables : ${find.byType(Scrollable).evaluate().length}');
       await t.scrollUntilVisible(f, 150, scrollable: find.byType(Scrollable).last, maxScrolls: 80);
     }
     await t.ensureVisible(f);
