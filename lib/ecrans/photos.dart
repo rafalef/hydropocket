@@ -104,7 +104,7 @@ class SectionPhotos extends StatelessWidget {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: liste.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            separatorBuilder: (_, i) => const SizedBox(width: 8),
             itemBuilder: (_, i) => Vignette(liste[i], key: ValueKey('photo-${liste[i].id}')),
           ),
         ),
