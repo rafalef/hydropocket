@@ -16,8 +16,9 @@ final Map<String, Future<Schema>> _cache = {};
 bool animerSchemas = true;
 
 /// Chargement à la demande depuis les fichiers embarqués, gardé en mémoire ensuite.
-Future<Schema> chargerSchema(String id) =>
-    _cache[id] ??= rootBundle.loadString('assets/schemas/$id.json').then(Schema.lire);
+final Map<String, Schema> _prets = {};
+
+Future<Schema> chargerSchema(String id) => _cache[id] ??= rootBundle.loadString('assets/schemas/$id.json').then((j) => _prets[id] = Schema.lire(j));
 
 class SchemaVue extends StatefulWidget {
   const SchemaVue(this.id, {super.key, this.ouvrirFiche, this.ficheCourante});
@@ -59,10 +60,10 @@ class _SchemaVueState extends State<SchemaVue> with SingleTickerProviderStateMix
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<Schema>(
-      future: chargerSchema(widget.id),
+      future: _prets.containsKey(widget.id) ? null : chargerSchema(widget.id),
       builder: (context, snap) {
-        if (snap.hasError) return Text('Schéma indisponible (${snap.error}).', style: Typo.discret);
-        final s = snap.data;
+        if (snap.hasError) return const Text('Schéma indisponible.', style: Typo.discret);
+        final s = _prets[widget.id] ?? snap.data;
         if (s == null) return const SizedBox(height: 160);
         final etat = _etat ?? s.etats.first.id;
         final zone = s.zone(_zone);
