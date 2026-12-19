@@ -314,6 +314,7 @@ class _EncycloFichePageState extends State<EncycloFichePage> {
       'verifiee' || 'verifiee2' => (Icons.check_circle_rounded, kVert),
       'demontree' => (Icons.calculate_rounded, kBleu),
       'contestee' => (Icons.cancel_rounded, kRouge),
+      'pratique_site' => (Icons.home_work_outlined, kGris),
       _ => (Icons.help_outline_rounded, kAmbre),
     };
     return Padding(
@@ -590,7 +591,12 @@ class _EncycloFichePageState extends State<EncycloFichePage> {
                 if (f.affirmations.isEmpty)
                   for (final src in f.sources) _puce(src, couleur: kGris)
                 else ...[
-                  Text('${f.affirmations.where((a) => a.verifiee).length} affirmation(s) vérifiée(s) sur ${f.affirmations.length}', style: Typo.carte.copyWith(fontSize: 14.5)),
+                  Text('${f.affirmations.where((a) => a.verifiee).length} connaissance(s) générique(s) vérifiée(s) sur ${f.affirmations.where((a) => !a.pratiqueSite).length}', style: Typo.carte.copyWith(fontSize: 14.5)),
+                  if (f.affirmations.any((a) => a.pratiqueSite))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text('${f.affirmations.where((a) => a.pratiqueSite).length} pratique(s) d\u2019exploitation propre(s) à chaque aménagement : jamais validée(s) ici, voir les consignes du site.', style: Typo.discret.copyWith(fontSize: 12.5)),
+                    ),
                   const SizedBox(height: 8),
                   for (final a in f.affirmations) _affirmation(a),
                   const SizedBox(height: 6),

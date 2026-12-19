@@ -70,7 +70,13 @@ void main() {
         expect(f.sources, isNotEmpty, reason: f.id);
       }
       expect(fiche('retour-puissance'), contains('10 %'));
-      expect(fiche('couplage-synchronisation'), contains('± 10°'));
+      expect(fiche('couplage-synchronisation'), contains('pas une condition de couplage'));
+      expect(fiche('retour-puissance'), contains('non valeurs de réglage'));
+      // Pratiques propres à un aménagement : distinguées, jamais comptées comme vérifiées.
+      final seq = Encyclopedie.parId('sequences-demarrage-arret')!;
+      expect(seq.affirmations.where((a) => a.pratiqueSite), isNotEmpty);
+      expect(seq.affirmations.where((a) => a.pratiqueSite).every((a) => !a.verifiee), isTrue);
+      expect(seq.affirmations.where((a) => a.pratiqueSite).every((a) => a.refs.isEmpty), isTrue);
     });
 
     test('exemples des formules recalculés avec les calculateurs', () {
@@ -90,7 +96,7 @@ void main() {
       expect(f.role, isNotEmpty, reason: f.id);
       expect(f.sources, isNotEmpty, reason: f.id);
       expect(kNiveaux.containsKey(f.niveau), isTrue, reason: f.id);
-      expect(f.statut, const {'pt100', 'statisme', 'cavitation', 'debit-reserve', 'code-gray', 'alternateur-synchrone', 'puissances-active-reactive', 'turbine-francis', 'coup-de-belier', 'schema-hydraulique', 'boucle-4-20', 'capteurs-pression-niveau'}.contains(f.id) ? StatutTechnique.verifiee : StatutTechnique.aVerifier, reason: f.id);
+      expect(f.statut, const {'pt100', 'statisme', 'cavitation', 'debit-reserve', 'code-gray', 'alternateur-synchrone', 'puissances-active-reactive', 'turbine-francis', 'coup-de-belier', 'schema-hydraulique', 'boucle-4-20', 'capteurs-pression-niveau', 'sequences-demarrage-arret'}.contains(f.id) ? StatutTechnique.verifiee : StatutTechnique.aVerifier, reason: f.id);
       for (final p in f.prerequis) {
         expect(Encyclopedie.parId(p), isNotNull, reason: '${f.id} → $p');
       }

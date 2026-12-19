@@ -19,7 +19,7 @@ for f in F:
     if f['id'] in AFFIRMATIONS:
         aff = AFFIRMATIONS[f['id']]
         for a in aff:
-            assert a['etat'] in ('a_verifier', 'verifiee', 'verifiee2', 'demontree', 'contestee'), a
+            assert a['etat'] in ('a_verifier', 'verifiee', 'verifiee2', 'demontree', 'contestee', 'pratique_site'), a
             for r in a['refs']:
                 assert r['src'] in SOURCES, r
             if a['etat'] in ('verifiee', 'verifiee2'):
@@ -27,7 +27,7 @@ for f in F:
                 assert len(ouvertes) >= (2 if a['etat'] == 'verifiee2' else 1), ('source ouverte consultée requise', a['t'])
         f['affirmations'] = aff
         f['sources'] = sorted({r['src'] for a in aff for r in a['refs']})
-        if all(a['etat'] in ('verifiee', 'verifiee2', 'demontree') for a in aff):
+        if all(a['etat'] in ('verifiee', 'verifiee2', 'demontree', 'pratique_site') for a in aff) and any(a['etat'] in ('verifiee', 'verifiee2') for a in aff):
             f['statut'] = 'verifiee'
     assert f['niveau'] in ('F', 'I', 'A') and f['role'] and f['sources'], f['id']
     for fo in f['formules']:

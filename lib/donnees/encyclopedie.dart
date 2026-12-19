@@ -65,6 +65,7 @@ class Affirmation {
   final String etat;
   final List<RefAffirmation> refs;
   bool get verifiee => etat == 'verifiee' || etat == 'verifiee2' || etat == 'demontree';
+  bool get pratiqueSite => etat == 'pratique_site';
 }
 
 const kEtatsAffirmation = {
@@ -73,6 +74,7 @@ const kEtatsAffirmation = {
   'verifiee2': 'Vérifiée (2 sources)',
   'demontree': 'Démontrée (calcul)',
   'contestee': 'Contestée',
+  'pratique_site': 'Pratique propre à chaque aménagement : se référer aux consignes du site',
 };
 
 const kNiveaux = {'F': 'Fondamental', 'I': 'Intermédiaire', 'A': 'Avancé'};

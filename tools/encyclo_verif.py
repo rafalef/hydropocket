@@ -132,8 +132,8 @@ def A(texte, type, etat, *refs):
 
 # Textes modifiés lors de la vérification (remplacements exacts dans les fiches générées).
 CORRECTIONS = {
- "retour-puissance": {"Seuil de détection : quelques pour cent de la puissance nominale (selon le site).": "Puissance absorbée en moteur : de 0,2 à 2 % environ roue dénoyée, jusqu'à 10 % environ roue dans l'eau vannage fermé ; le seuil est réglé en dessous (selon le site)."},
- "couplage-synchronisation": {"Écart de phase proche de zéro au moment de la fermeture.": "Écart de phase proche de zéro au moment de la fermeture (les normes de construction IEEE C50.12 et C50.13 considèrent comme défectueux un couplage hors ± 10°)."},
+ "retour-puissance": {"Seuil de détection : quelques pour cent de la puissance nominale (selon le site).": "Ordres de grandeur de la puissance absorbée en moteur, et non valeurs de réglage : de 0,2 à 2 % environ roue dénoyée, jusqu'à 10 % environ roue dans l'eau vannage fermé. Seuil et temporisation sont propres à chaque groupe."},
+ "couplage-synchronisation": {"Écart de phase proche de zéro au moment de la fermeture.": "Écart de phase proche de zéro au moment de la fermeture. Les synchroniseurs sont réglés bien plus serré, selon chaque groupe : les ± 10° des normes IEEE C50.12 et C50.13 sont la limite que la machine doit supporter sans dommage, pas une condition de couplage."},
  "alternateur-synchrone": {"Rendement d'un grand alternateur : souvent supérieur à 97 %.": "Rendement d'un alternateur hydraulique : supérieur à 98 %."},
  "puissances-active-reactive": {"cos φ nominal fréquent d'un alternateur : de l'ordre de 0,85 à 0,95.": "cos φ nominal courant d'un grand alternateur hydraulique : de l'ordre de 0,9 à 0,95."},
  "transformateur-groupe": {"Rendement d'un grand transformateur : souvent au-delà de 99 %.": "Rendement d'un transformateur : supérieur à 98 %, davantage pour les grandes unités."},
@@ -355,16 +355,18 @@ AFFIRMATIONS = {
   A("Cette absorption de réactif fait baisser la tension et peut menacer la stabilité du réseau.", "fonctionnement", "verifiee", ("sel-lof", "introduction")),
   A("Détection classique : relais d'impédance (cercle mho décalé) vu des bornes, dans le plan R-X.", "fonctionnement", "verifiee", ("ge-ger3183", "introduction et revue des caractéristiques")),
   A("Une temporisation est recommandée pour ne pas déclencher sur des oscillations stables.", "fonctionnement", "verifiee", ("ge-dgp", "§ 2.3, fonctions 40-1 et 40-2")),
-  A("Temporisations de l'ordre de la seconde ; le limiteur de sous-excitation agit avant la protection.", "valeur", "a_verifier"),
+  A("Temporisations de la protection (souvent de l'ordre de la seconde) : réglage propre à chaque groupe.", "valeur", "pratique_site"),
+  A("Le limiteur de sous-excitation doit agir avant la protection perte d'excitation.", "fonctionnement", "a_verifier"),
  ],
  "retour-puissance": [
   A("Un alternateur couplé qui perd son entraînement absorbe de la puissance active et fonctionne en moteur ; la protection 32 mesure ce sens de puissance.", "fonctionnement", "verifiee2", ("sel-motoring", "résumé"), ("basler-32", "§ loss of prime mover")),
-  A("Puissance absorbée par une turbine hydraulique en moteur : 0,2 à 2 % environ roue dénoyée, environ 10 % roue dans l'eau vannage fermé.", "valeur", "verifiee2", ("basler-32", "liste des puissances de motorisation"), ("abb-rec650", "§ 6.11.2")),
-  A("Usage pour découpler proprement à l'arrêt normal ; risques côté turbine (cavitation, vibrations).", "fonctionnement", "a_verifier"),
+  A("Ordre de grandeur de la puissance absorbée en moteur : 0,2 à 2 % environ roue dénoyée, environ 10 % roue dans l'eau vannage fermé.", "valeur", "verifiee2", ("basler-32", "liste des puissances de motorisation"), ("abb-rec650", "§ 6.11.2")),
+  A("Usage du retour de puissance pour autoriser le découplage à l'arrêt normal.", "fonctionnement", "pratique_site"),
+  A("Risques côté turbine en marche en moteur : cavitation, échauffements, vibrations.", "fonctionnement", "a_verifier"),
  ],
  "couplage-synchronisation": [
   A("Conditions : tensions efficaces, fréquence, ordre des phases et angle de phase égaux.", "fonctionnement", "verifiee2", ("wiki-sync", "§ conditions"), ("uclouvain-couplage", "§ 1, synchronisation")),
-  A("Les normes IEEE C50.12 et C50.13 considèrent comme défectueux un couplage hors ± 10° d'écart d'angle.", "valeur", "verifiee", ("sel-sync-limites", "§ faulty synchronizing")),
+  A("Les normes de construction IEEE C50.12 et C50.13 qualifient de défectueux un couplage hors ± 10° : c'est une limite de tenue de la machine, pas une consigne de couplage.", "valeur", "verifiee", ("sel-sync-limites", "§ faulty synchronizing")),
   A("On couple de préférence le groupe légèrement plus rapide que le réseau, pour qu'il débite aussitôt de la puissance.", "fonctionnement", "verifiee", ("intro-synch", "§ slip")),
   A("Le synchroniseur anticipe le temps de fermeture du disjoncteur (angle d'avance compensé du glissement).", "fonctionnement", "verifiee2", ("sel-sync", "§ advanced angle"), ("us6324039", "description")),
   A("Temps de fermeture d'un disjoncteur : quelques dizaines à une centaine de millisecondes.", "valeur", "a_verifier"),
@@ -373,7 +375,8 @@ AFFIRMATIONS = {
   A("Couplé au réseau, l'alternateur surexcité fournit du réactif, sous-excité il en absorbe.", "relation", "verifiee", ("mila-ms-diagrammes", "diagrammes surexcité et sous-excité")),
   A("Un limiteur de sous-excitation maintient l'excitation au-dessus d'une caractéristique minimale.", "fonctionnement", "verifiee", ("us5264778", "résumé")),
   A("La quantité de réactif qu'une machine peut absorber est limitée par l'échauffement des extrémités du stator.", "fonctionnement", "verifiee", ("sel-lof", "introduction")),
-  A("Plages de tension aux bornes de ± 5 % ; limiteur de courant rotor tolérant une surcharge temporaire.", "valeur", "a_verifier"),
+  A("Plage de tension aux bornes (souvent ± 5 %) : propre à chaque groupe et à son raccordement.", "valeur", "pratique_site"),
+  A("Le limiteur de courant rotor tolère une surcharge temporaire.", "fonctionnement", "a_verifier"),
  ],
  "boucle-4-20": [
   A("Dans une boucle série, le courant est le même en tout point : la mesure ne souffre pas des chutes de tension du câble.", "fonctionnement", "verifiee2", ("ni-4-20", "§ current loop fundamentals"), ("pr-4-20", "§ distance")),
@@ -393,26 +396,29 @@ AFFIRMATIONS = {
  "sequences-demarrage-arret": [
   A("Démarrage : ouverture du vannage et montée en vitesse, excitation, réglage de la vitesse près de la nominale, mise en phase avec le réseau, couplage.", "fonctionnement", "verifiee", ("us11114863", "rappel de l'art antérieur, étapes a à e")),
   A("Chaque étape attend des confirmations (pressions, débits, positions) avant la suivante.", "fonctionnement", "verifiee", ("unit-startup", "étapes 1 à 6, « ensure »")),
-  A("Temps maximal par étape, arrêt d'urgence plus direct, durée de démarrage de quelques minutes.", "fonctionnement", "a_verifier"),
+  A("Temps maximal par étape, durée d'un démarrage, contenu des arrêts d'urgence : propres à chaque groupe.", "fonctionnement", "pratique_site"),
  ],
  "logique-securites": [
   A("Contact repos (NF) fermé au repos, s'ouvre quand il est actionné ; contact travail (NO) l'inverse.", "fonctionnement", "verifiee", ("umc-contacts", "§ I.3")),
   A("Les arrêts d'urgence utilisent des contacts NF : un circuit ouvert, voulu ou accidentel, arrête la machine.", "fonctionnement", "verifiee2", ("viox-au", "§ configuration"), ("schmersal-au", "§ 2.3 : une rupture de câble fait commuter l'interrupteur")),
   A("Les schémas représentent les contacts au repos.", "fonctionnement", "verifiee", ("ti-elec-schema", "point d'attention")),
-  A("Surveillance des bobines de déclenchement ; acquitter après avoir relevé le premier défaut.", "fonctionnement", "a_verifier"),
+  A("Surveillance des circuits de bobines de déclenchement.", "fonctionnement", "a_verifier"),
+  A("Relever le premier défaut avant d'acquitter : règle d'exploitation à appliquer selon les consignes du site.", "fonctionnement", "pratique_site"),
  ],
  "automate-es": [
   A("Cycle : lecture des entrées dans une image mémoire, traitement du programme, mise à jour des sorties.", "fonctionnement", "verifiee2", ("ti-automate", "§ 2.1"), ("cours-api", "§ cycle automate")),
   A("Une impulsion plus courte que le temps de cycle peut passer inaperçue : l'automate réagit au rythme de son cycle.", "fonctionnement", "verifiee", ("ti-automate", "§ 2.1, conséquence pratique")),
   A("Durée de cycle typique : de 1 à 50 ms.", "valeur", "verifiee", ("cours-api", "§ cycle automate")),
   A("Entrées TOR (contacts, fins de course, pressostats) et entrées analogiques.", "fonctionnement", "verifiee", ("mila-api", "§ entrées-sorties")),
-  A("Forçage : traçabilité obligatoire, automates de sécurité distincts.", "fonctionnement", "a_verifier"),
+  A("Forçages : règles de traçabilité et d'autorisation propres à l'exploitant.", "fonctionnement", "pratique_site"),
+  A("Les automates de sécurité sont distincts ou redondants.", "fonctionnement", "a_verifier"),
  ],
  "auscultation-principes": [
   A("Grandeurs suivies : déplacements, pressions d'eau (piézomètres) et débits de fuite.", "fonctionnement", "verifiee2", ("cfbr-jde2023", "comportements mécanique et hydraulique"), ("bonelli-2005", "§ mesures")),
   A("La cote de retenue est une sollicitation principale ; les effets hydrostatiques en dépendent.", "relation", "verifiee2", ("bonelli-2005", "§ sollicitations"), ("cfbr-jde2023", "§ comportement hydraulique")),
   A("L'analyse sépare les effets réversibles (hydrostatique, saisonnier) des effets irréversibles (temps), par exemple avec le modèle HST utilisé à EDF.", "fonctionnement", "verifiee2", ("cfbr-hst-2012", "introduction"), ("cfbr-felix-2012", "résumé")),
-  A("Fréquences de relevé de quelques jours à quelques mois ; vérifier toute valeur inhabituelle par une nouvelle mesure.", "valeur", "a_verifier"),
+  A("Fréquences de relevé : fixées par les consignes de surveillance de chaque ouvrage.", "valeur", "pratique_site"),
+  A("Une valeur inhabituelle se vérifie par une nouvelle mesure avant d'être interprétée.", "fonctionnement", "a_verifier"),
  ],
  "piezometres": [
   A("Piézomètres ouverts (forage où l'on mesure l'eau) et fermés (manomètre ou capteur).", "fonctionnement", "verifiee2", ("msila-auscultation", "§ infiltrations et pressions"), ("swissdams-2005", "sommaire, § 3.05 à 3.07")),
