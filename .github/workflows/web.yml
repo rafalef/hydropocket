@@ -40,6 +40,31 @@ jobs:
       - name: Compiler la version web
         run: flutter build web --release --no-web-resources-cdn
 
+      - name: Poids publie dans l'appli (poids.json)
+        run: |
+          python3 - <<'PY'
+          import os, json, gzip, datetime
+          b = 'build/web'
+          appli = 0
+          for r, _, fs in os.walk(b):
+              for f in fs:
+                  p = os.path.join(r, f)
+                  if '/canvaskit' in p or f.endswith(('.map', '.symbols')):
+                      continue
+                  appli += os.path.getsize(p)
+          js = open(b + '/main.dart.js', 'rb').read()
+          poids = {
+              'version': os.environ.get('GITHUB_SHA', '')[:7],
+              'date': datetime.datetime.utcnow().isoformat() + 'Z',
+              'main_js': len(js),
+              'main_js_gzip': len(gzip.compress(js, 9)),
+              'appli': appli,
+              'moteur': os.path.getsize(b + '/canvaskit/canvaskit.wasm'),
+          }
+          json.dump(poids, open(b + '/poids.json', 'w'))
+          print(json.dumps(poids, indent=1))
+          PY
+
       - name: Mise en cache hors ligne
         run: python3 tools/generer_sw.py build/web
 

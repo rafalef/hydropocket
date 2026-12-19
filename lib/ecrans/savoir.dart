@@ -1,9 +1,11 @@
-// HydroPocket — Savoir : centrale virtuelle, encyclopédie, protections, phénomènes, schémas.
+// HydroPocket — Savoir : mes fiches de connaissance, centrale virtuelle, encyclopédie (à venir).
 
 import 'package:flutter/material.dart';
 
+import '../donnees/coffre.dart';
 import '../explorer.dart';
 import '../theme.dart';
+import 'savoir_fiches.dart';
 
 class SavoirPage extends StatelessWidget {
   const SavoirPage({super.key});
@@ -23,51 +25,51 @@ class SavoirPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
-          children: [
-            const TitreEcran('Savoir', surtitre: 'Comprendre'),
-            Carte(
-              accent: kViolet,
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ExplorerPage())),
-              child: Row(children: [
-                const Pictogramme(Icons.view_in_ar_rounded, couleur: kViolet, taille: 48),
-                const SizedBox(width: 14),
-                const Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('Centrale virtuelle', style: Typo.carte),
-                    SizedBox(height: 2),
-                    Text('Groupe Francis en coupe, organes et flux', style: Typo.discret),
-                    SizedBox(height: 8),
-                    Pastille('Illustration provisoire', couleur: kViolet),
-                  ]),
-                ),
-                const Icon(Icons.chevron_right_rounded, color: kGrisFonce),
-              ]),
-            ),
-            const TitreSection('Encyclopédie · bientôt'),
-            Bloc(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('Dix domaines, chacun avec ses fiches, illustrations, calculateurs et questions de révision. '
-                    'Tu pourras aussi y écrire tes propres fiches.',
-                    style: Typo.discret),
-                const SizedBox(height: 12),
-                Wrap(spacing: 6, runSpacing: 6, children: [
-                  for (final (icone, nom) in _domaines) Pastille(nom, icone: icone, couleur: kGris),
+    final c = Coffre.instance;
+    return ListenableBuilder(
+      listenable: c,
+      builder: (context, _) => Scaffold(
+        floatingActionButton: FloatingActionButton.extended(
+          heroTag: 'fiche-savoir',
+          onPressed: () => creerFicheDepuis(context),
+          icon: const Icon(Icons.add_rounded),
+          label: const Text('Fiche'),
+        ),
+        body: SafeArea(
+          bottom: false,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
+            children: [
+              const TitreEcran('Savoir', surtitre: 'Comprendre'),
+              TitreSection('Mes fiches · ${c.donnees.fiches.length}'),
+              const MesFiches(),
+              const TitreSection('Centrale virtuelle'),
+              Carte(
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ExplorerPage())),
+                child: const Row(children: [
+                  Pictogramme(Icons.view_in_ar_rounded, couleur: kViolet, taille: 44),
+                  SizedBox(width: 14),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('Groupe Francis', style: Typo.carte),
+                      SizedBox(height: 2),
+                      Text('Vue en coupe, organes et flux · illustration provisoire', style: Typo.discret),
+                    ]),
+                  ),
+                  Icon(Icons.chevron_right_rounded, color: kGrisFonce),
                 ]),
+              ),
+              const TitreSection('Encyclopédie · à venir'),
+              Wrap(spacing: 6, runSpacing: 6, children: [
+                for (final (icone, nom) in _domaines) Pastille(nom, icone: icone, couleur: kGrisFonce),
               ]),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Contenus génériques, datés et vérifiés avant d\u2019être marqués fiables. Ils ne remplacent jamais les procédures. '
-              'Tes notes du Carnet pourront être reliées aux fiches.',
-              style: Typo.discret,
-            ),
-          ],
+              const SizedBox(height: 10),
+              const Text(
+                'Fiches vérifiées et datées, distinctes de tes fiches personnelles. Elles ne remplacent jamais les procédures.',
+                style: Typo.discret,
+              ),
+            ],
+          ),
         ),
       ),
     );

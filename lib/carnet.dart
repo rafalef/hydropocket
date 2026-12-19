@@ -10,6 +10,7 @@ import 'ecrans/donnees_page.dart';
 import 'ecrans/modeles.dart';
 import 'ecrans/questions.dart';
 import 'ecrans/recherche.dart';
+import 'ecrans/savoir_fiches.dart';
 import 'theme.dart';
 
 void ouvrirTache(BuildContext context, Tache t) {
@@ -696,6 +697,7 @@ class _RubriqueVue extends StatelessWidget {
                 texte: e.repondue ? 'Modifier la réponse' : 'Noter la réponse',
                 onTap: () => Navigator.pop(ctx, 'repondre')),
           LigneAction(icone: Icons.edit_rounded, texte: 'Modifier', onTap: () => Navigator.pop(ctx, 'modifier')),
+          if (r.type == 'notes' || r.type == 'rex' || (r.type == 'questions' && e.repondue)) ...actionsSavoir(ctx, id: e.id),
           if (r.type == 'notes' || r.type == 'rex' || r.type == 'questions')
             LigneAction(
               icone: e.favori ? Icons.star_outline_rounded : Icons.star_rounded,
@@ -715,9 +717,22 @@ class _RubriqueVue extends StatelessWidget {
       ),
     );
     if (!context.mounted || choix == null) return;
+    final rex = [e.champs['contexte'], e.champs['faits'], e.champs['enseignement']].whereType<String>().join('\n\n');
+    if (await traiterChoixSavoir(
+      context,
+      choix,
+      source: Lien('entree', e.id),
+      titre: r.type == 'notes' ? (e.texte.split('\n').first.length > 70 ? '${e.texte.substring(0, 70)}…' : e.texte.split('\n').first) : e.texte,
+      contenu: switch (r.type) { 'questions' => e.reponse, 'rex' => rex, _ => e.texte },
+      recto: r.type == 'questions' ? e.texte : (r.type == 'rex' ? 'Enseignement : ${e.texte} ?' : ''),
+      verso: switch (r.type) { 'questions' => e.reponse, 'rex' => e.champs['enseignement'] ?? rex, _ => e.texte },
+    )) {
+      return;
+    }
+    if (!context.mounted) return;
     switch (choix) {
       case 'repondre':
-        await repondreQuestion(context, e);
+        await repondreQuestion(context, e, lien: Lien('entree', e.id));
       case 'modifier':
         if (r.type == 'rex') {
           final v = await formulaireRex(context, initial: e);
@@ -842,7 +857,10 @@ class _RubriqueVue extends StatelessWidget {
           for (final n in notes)
             Padding(
               padding: const EdgeInsets.only(bottom: 10, right: 12),
-              child: CarteNote(date: n.date ?? DateTime(2000), texte: n.texte, favori: n.favori, onTap: () => _options(context, n)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                CarteNote(date: n.date ?? DateTime(2000), texte: n.texte, favori: n.favori, onTap: () => _options(context, n)),
+                BadgesSavoir(n.id),
+              ]),
             ),
         ];
       case 'questions':
@@ -853,7 +871,13 @@ class _RubriqueVue extends StatelessWidget {
       case 'rex':
         return [
           for (final x in r.elements)
-            Padding(padding: const EdgeInsets.only(bottom: 10, right: 12), child: CarteRex(x, onTap: () => _options(context, x))),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10, right: 12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                CarteRex(x, onTap: () => _options(context, x)),
+                BadgesSavoir(x.id),
+              ]),
+            ),
         ];
       case 'references':
         return [

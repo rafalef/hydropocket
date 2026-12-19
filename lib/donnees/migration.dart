@@ -7,7 +7,7 @@ import 'dart:convert';
 import 'modele.dart' show modelesParDefaut;
 
 /// Format actuel des données.
-const kSchemaActuel = 3;
+const kSchemaActuel = 4;
 
 class ErreurDonnees implements Exception {
   ErreurDonnees(this.message);
@@ -34,6 +34,7 @@ Map<String, dynamic> migrer(Map<String, dynamic> brut) {
   }
   if (s < 2) j = _de1Vers2(j);
   if (s < 3) j = _de2Vers3(j);
+  if (s < 4) j = _de3Vers4(j);
   return j;
 }
 
@@ -164,6 +165,37 @@ Map<String, dynamic> _de2Vers3(Map<String, dynamic> v2) {
     ..['corbeille'] = corbeille;
 }
 
+// ------------------------------------------------------------------ 3 → 4
+// Les questions prises au vol deviennent des questions libres (plus besoin de les « classer »).
+// Ajout des fiches de connaissance et des cartes de révision (vides).
+
+Map<String, dynamic> _de3Vers4(Map<String, dynamic> v3) {
+  final aClasser = <Object>[];
+  final questions = <Map<String, dynamic>>[...((v3['questions'] as List?) ?? const []).whereType<Map>().map((m) => Map<String, dynamic>.from(m))];
+  for (final n in (v3['aClasser'] as List?) ?? const []) {
+    if (n is Map && n['q'] == true) {
+      final r = '${n['r'] ?? ''}';
+      questions.add({
+        'id': n['id'],
+        't': n['t'],
+        'c': false,
+        'd': r.isNotEmpty ? n['d'] : null,
+        'f': false,
+        'k': n['d'],
+        if (r.isNotEmpty) 'x': {'reponse': r},
+      });
+    } else if (n != null) {
+      aClasser.add(n);
+    }
+  }
+  return Map<String, dynamic>.from(v3)
+    ..['schema'] = 4
+    ..['aClasser'] = aClasser
+    ..['questions'] = questions
+    ..['fiches'] = (v3['fiches'] is List) ? v3['fiches'] : <Object>[]
+    ..['cartes'] = (v3['cartes'] is List) ? v3['cartes'] : <Object>[];
+}
+
 /// Tous les textes saisis par l'utilisateur, quel que soit le format
 /// (sert aux contrôles : aucun ne doit disparaître d'une migration).
 List<String> textesSaisis(Map<String, dynamic> j) {
@@ -197,7 +229,19 @@ List<String> textesSaisis(Map<String, dynamic> j) {
     }
   }
   for (final n in (j['aClasser'] as List?) ?? const []) {
-    if (n is Map) out.add('${n['t']}');
+    if (n is Map) {
+      out.add('${n['t']}');
+      if ('${n['r'] ?? ''}'.isNotEmpty) out.add('${n['r']}');
+    }
+  }
+  for (final q in (j['questions'] as List?) ?? const []) {
+    element(q);
+  }
+  for (final f in (j['fiches'] as List?) ?? const []) {
+    if (f is Map) out.addAll(['${f['titre']}', '${f['contenu']}']);
+  }
+  for (final c in (j['cartes'] as List?) ?? const []) {
+    if (c is Map) out.addAll(['${c['recto']}', '${c['verso']}']);
   }
   return out;
 }

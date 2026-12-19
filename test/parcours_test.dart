@@ -1,0 +1,146 @@
+// Test de bout en bout, dans l'interface réelle :
+// question → réponse → fiche de connaissance → carte de révision → révision,
+// puis relecture du stockage par une nouvelle instance (ce qui est affiché est bien ce qui est enregistré).
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hydropocket_pilote/donnees/coffre.dart';
+import 'package:hydropocket_pilote/donnees/modele.dart';
+import 'package:hydropocket_pilote/main.dart';
+
+const question = 'Pourquoi aère-t-on la roue à charge partielle ?';
+const reponse = 'Pour casser la torche de cavitation et limiter les vibrations.';
+
+Future<void> appuyer(WidgetTester t, Finder f) async {
+  await t.ensureVisible(f);
+  await t.pumpAndSettle();
+  await t.tap(f);
+  await t.pumpAndSettle();
+}
+
+Future<void> ecrireDansDialogue(WidgetTester t, String texte) async {
+  await t.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)).first, texte);
+  await t.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('parcours complet sans double saisie', (t) async {
+    t.view.physicalSize = const Size(1170, 2532);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+
+    final stockage = StockageMemoire();
+    final c = Coffre(stockage);
+    Coffre.instance = c;
+    await c.charger();
+    await t.pumpWidget(const HydroPocketApp());
+    await t.pumpAndSettle();
+
+    // 1. Question libre, sans aménagement ni fiche, depuis le Carnet › Toutes mes questions.
+    await appuyer(t, find.text('Carnet').last);
+    await appuyer(t, find.byTooltip('Plus').first);
+    await appuyer(t, find.text('Toutes mes questions'));
+    await appuyer(t, find.widgetWithText(FloatingActionButton, 'Question'));
+    await ecrireDansDialogue(t, question);
+    await appuyer(t, find.text('Enregistrer').last);
+    expect(c.donnees.questions.single.texte, question);
+    expect(c.donnees.nbQuestionsEnAttente, 1);
+    expect(find.text('En attente de réponse'), findsOneWidget);
+
+    // 2. Réponse du collègue.
+    await appuyer(t, find.text(question));
+    await appuyer(t, find.text('Noter la réponse'));
+    await ecrireDansDialogue(t, reponse);
+    await appuyer(t, find.text('Valider').last);
+    expect(c.donnees.questions.single.reponse, reponse);
+    expect(c.donnees.nbQuestionsEnAttente, 0);
+
+    // 3. Fiche de connaissance, pré-remplie, relue puis enregistrée.
+    await appuyer(t, find.text(question).first);
+    await appuyer(t, find.text('En faire une fiche de connaissance'));
+    expect(find.text('Nouvelle fiche'), findsOneWidget);
+    await appuyer(t, find.widgetWithText(ChoiceChip, 'Hydraulique'));
+    await appuyer(t, find.widgetWithText(FilledButton, 'Enregistrer'));
+    final fiche = c.donnees.fiches.single;
+    expect(fiche.titre, question);
+    expect(fiche.contenu, reponse);
+    expect(fiche.domaine, 'Hydraulique');
+    expect(fiche.personnelle, isTrue);
+    expect(fiche.sources.single.id, c.donnees.questions.single.id, reason: 'lien vers la question, pas de copie');
+
+    // 4. Carte de révision, liée à la question et à la fiche.
+    await appuyer(t, find.text(question).first);
+    await appuyer(t, find.text('En faire une carte de révision'));
+    await appuyer(t, find.text('Créer la carte'));
+    final carte = c.donnees.cartes.single;
+    expect(carte.recto, question);
+    expect(carte.verso, reponse);
+    expect(carte.ficheId, fiche.id);
+    expect(carte.source?.id, c.donnees.questions.single.id);
+    expect(c.donnees.cartesIssuesDe(fiche.id).single, same(carte));
+
+    // 5. Révision.
+    await t.pump(const Duration(seconds: 6)); // laisse partir les messages
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await appuyer(t, find.text('Réviser').last);
+    expect(find.text('Réviser maintenant'), findsOneWidget);
+    await appuyer(t, find.text('Réviser maintenant'));
+    expect(find.text(question), findsOneWidget);
+    await appuyer(t, find.text('Voir la réponse'));
+    expect(find.text(reponse), findsOneWidget);
+    await appuyer(t, find.text('Bien'));
+    expect(find.text('Séance terminée'), findsOneWidget);
+    expect(carte.revues, 1);
+    expect(carte.aRevoir(DateTime.now()), isFalse);
+    await appuyer(t, find.text('Terminer'));
+    expect(find.text('Tout est à jour'), findsOneWidget);
+
+    // 6. Relecture du stockage : tout est là et toujours relié.
+    final relu = Coffre(stockage);
+    await relu.charger();
+    final d = relu.donnees;
+    expect(d.questions.single.reponse, reponse);
+    expect(d.fiches.single.sources.single, isA<Lien>());
+    expect(d.entreeDe(d.fiches.single.sources.single)?.texte, question);
+    expect(d.cartes.single.ficheId, d.fiches.single.id);
+    expect(d.cartes.single.revues, 1);
+    expect(d.cartes.single.echeance.isAfter(DateTime.now()), isTrue);
+
+    await t.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('note de terrain → fiche et carte, badges visibles dans le carnet', (t) async {
+    t.view.physicalSize = const Size(1170, 2532);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+
+    final c = Coffre(StockageMemoire());
+    Coffre.instance = c;
+    await c.charger();
+    final a = Amenagement('a', 'Les Combes');
+    final tache = Tache('t', 'Auscultation');
+    final notes = Rubrique('r', 'Notes de formation', 'notes')
+      ..elements.add(Entree(id: 'n', texte: 'Toujours noter la météo des jours précédents.', date: DateTime.now()));
+    tache.rubriques.add(notes);
+    a.taches.add(tache);
+    await c.modifier(() => c.donnees.amenagements.add(a));
+
+    await t.pumpWidget(const HydroPocketApp());
+    await t.pumpAndSettle();
+    await appuyer(t, find.text('Carnet').last);
+    await appuyer(t, find.text('Les Combes'));
+    await appuyer(t, find.text('Auscultation').last);
+    await appuyer(t, find.text('Toujours noter la météo des jours précédents.'));
+    await appuyer(t, find.text('En faire une fiche de connaissance'));
+    await appuyer(t, find.widgetWithText(FilledButton, 'Enregistrer'));
+    expect(c.donnees.fiches.single.sources.single.type, 'entree');
+    expect(find.textContaining('Fiche :'), findsOneWidget, reason: 'badge sous la note');
+
+    await appuyer(t, find.text('Toujours noter la météo des jours précédents.'));
+    expect(find.textContaining('Ouvrir la fiche'), findsOneWidget, reason: 'pas de seconde fiche en double');
+    await t.tapAt(const Offset(10, 10));
+    await t.pumpAndSettle();
+    await t.pump(const Duration(seconds: 10));
+  });
+}

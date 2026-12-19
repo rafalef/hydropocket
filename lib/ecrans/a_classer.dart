@@ -6,7 +6,6 @@ import '../carnet.dart';
 import '../donnees/coffre.dart';
 import '../donnees/modele.dart';
 import '../theme.dart';
-import 'questions.dart';
 
 class BoutonNoteRapide extends StatelessWidget {
   const BoutonNoteRapide({super.key, required this.heroTag, this.cible});
@@ -53,10 +52,13 @@ Future<void> ouvrirNoteRapide(BuildContext context, {Tache? cible, bool question
   if (tache != null) {
     await c.modifier(() => rangerDans(tache, texte.trim(), question: estQuestion));
     if (context.mounted) annoncer(context, '$quoi ajoutée à « ${tache.nom} »');
+  } else if (estQuestion) {
+    // Une question n'a pas besoin d'être rangée : elle attend sa réponse dans « Questions ».
+    await c.modifier(() => c.donnees.questions.insert(0, Entree(id: nouvelId(), texte: texte.trim(), cree: DateTime.now())));
+    if (context.mounted) annoncer(context, 'Question enregistrée');
   } else {
-    await c.modifier(
-        () => c.donnees.aClasser.insert(0, NoteRapide(nouvelId(), DateTime.now(), texte.trim(), question: estQuestion)));
-    if (context.mounted) annoncer(context, '$quoi gardée dans « À classer »');
+    await c.modifier(() => c.donnees.aClasser.insert(0, NoteRapide(nouvelId(), DateTime.now(), texte.trim())));
+    if (context.mounted) annoncer(context, 'Note gardée dans « À classer »');
   }
 }
 
@@ -143,12 +145,12 @@ class _FeuilleNoteState extends State<_FeuilleNote> {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(color: kFondHaut, borderRadius: BorderRadius.circular(12), border: Border.all(color: kBord)),
                 child: Row(children: [
-                  Icon(_tache == null ? Icons.inbox_rounded : Icons.folder_open_rounded,
-                      size: 18, color: _tache == null ? kAmbre : kTurquoise),
+                  Icon(_tache == null ? (_question ? Icons.forum_outlined : Icons.inbox_rounded) : Icons.folder_open_rounded,
+                      size: 18, color: _tache == null ? (_question ? kBleu : kAmbre) : kTurquoise),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      _tache == null ? 'À classer' : '${a?.nom ?? ''} › ${_tache!.nom}',
+                      _tache == null ? (_question ? 'Question libre' : 'À classer') : '${a?.nom ?? ''} › ${_tache!.nom}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
@@ -226,11 +228,6 @@ class AClasserPage extends StatelessWidget {
       builder: (ctx) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           LigneAction(icone: Icons.drive_file_move_rounded, texte: 'Ranger dans une fiche', onTap: () => Navigator.pop(ctx, 'ranger')),
-          if (n.question)
-            LigneAction(
-                icone: Icons.check_circle_outline_rounded,
-                texte: n.reponse.isEmpty ? 'Noter la réponse' : 'Modifier la réponse',
-                onTap: () => Navigator.pop(ctx, 'repondre')),
           LigneAction(icone: Icons.edit_rounded, texte: 'Modifier', onTap: () => Navigator.pop(ctx, 'modifier')),
           LigneAction(
               icone: Icons.delete_outline_rounded,
@@ -245,8 +242,6 @@ class AClasserPage extends StatelessWidget {
     switch (choix) {
       case 'ranger':
         await rangerNoteRapide(context, n);
-      case 'repondre':
-        await repondreQuestionRapide(context, n);
       case 'modifier':
         final t = await saisir(context, 'Modifier', initial: n.texte, long: true);
         if (t != null && t.isNotEmpty) await c.modifier(() => n.texte = t);
@@ -275,14 +270,12 @@ class AClasserPage extends StatelessWidget {
                 icone: Icons.inbox_rounded,
                 couleur: kAmbre,
                 titre: 'Tout est rangé',
-                texte: 'Les notes et questions prises au vol arrivent ici. Touche-en une pour la ranger dans la bonne fiche.',
+                texte: 'Les notes prises au vol arrivent ici. Touche-en une pour la ranger dans la bonne fiche.',
               ),
             for (final n in c.donnees.aClasser)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: n.question
-                    ? QuestionRef.rapide(n).carte(context, onTap: () => _options(context, n))
-                    : CarteNote(date: n.date, texte: n.texte, onTap: () => _options(context, n)),
+                child: CarteNote(date: n.date, texte: n.texte, onTap: () => _options(context, n)),
               ),
           ],
         ),

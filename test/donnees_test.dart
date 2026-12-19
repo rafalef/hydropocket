@@ -224,6 +224,117 @@ void main() {
     });
   });
 
+  group('Migration 3 → 4', () {
+    Map<String, dynamic> v3() => migrer(jsonDecode(donneesV2) as Map<String, dynamic>)
+      ..['schema'] = 3
+      ..remove('questions')
+      ..remove('fiches')
+      ..remove('cartes')
+      ..['aClasser'] = [
+        {'id': 'r1', 'd': '2026-12-19T09:00:00.000', 't': 'Note à ranger'},
+        {'id': 'q1', 'd': '2026-12-19T09:05:00.000', 't': 'Question au vol ?', 'q': true},
+        {'id': 'q2', 'd': '2026-12-19T09:06:00.000', 't': 'Question répondue ?', 'q': true, 'r': 'Oui.'},
+      ];
+
+    test('les questions prises au vol deviennent des questions libres, sans perte', () {
+      final ancien = v3();
+      final v4 = migrer(ancien);
+      expect(v4['schema'], 4);
+      expect(textesSaisis(v4)..sort(), textesSaisis(ancien)..sort());
+      final d = Donnees.fromJson(v4);
+      expect(d.aClasser.single.texte, 'Note à ranger');
+      expect(d.questions.map((q) => q.texte), ['Question au vol ?', 'Question répondue ?']);
+      expect(d.questions.last.reponse, 'Oui.');
+      expect(d.questions.first.cree, DateTime(2026, 12, 19, 9, 5));
+      expect(d.nbQuestionsEnAttente, 1);
+    });
+
+    test('mise à jour 0.3 → 0.4 : copie exacte, relecture identique', () async {
+      final brut = jsonEncode(v3());
+      final s = StockageMemoire()
+        ..valeurs[kCleDonnees] = brut
+        ..valeurs[kCleVersion] = '0.3.0';
+      final c = Coffre(s, versionAppli: '0.4.0');
+      await c.charger();
+      final copie = c.sauvegardes().firstWhere((x) => x.raison.contains('0.3.0 → 0.4.0'));
+      expect(s.valeurs['$kPrefixeSauvegarde${copie.id}'], brut);
+      final c2 = Coffre(s, versionAppli: '0.4.0');
+      await c2.charger();
+      expect(contenu(c2.donnees), contenu(c.donnees));
+      expect(c2.donnees.questions.length, 2);
+    });
+  });
+
+  group('Parcours question → fiche → carte → révision', () {
+    test('liens sans copie, retrouvés dans les deux sens, persistés', () async {
+      final h = Horloge();
+      final s = StockageMemoire();
+      final c = Coffre(s, horloge: h.call);
+      await c.charger();
+      final q = Entree(id: 'q', texte: 'Pourquoi aère-t-on la roue ?', cree: h.t);
+      await c.modifier(() => c.donnees.questions.add(q));
+      await c.modifier(() => q.champs['reponse'] = 'Pour limiter les vibrations à charge partielle.');
+      final f = FicheSavoir(id: 'f', titre: q.texte, contenu: q.reponse, domaine: 'Hydraulique', cree: h.t)..sources.add(const Lien('question', 'q'));
+      final carte = CarteRevision(id: 'k', recto: q.texte, verso: q.reponse, ficheId: 'f', source: const Lien('question', 'q'), cree: h.t);
+      await c.modifier(() {
+        c.donnees.fiches.add(f);
+        c.donnees.cartes.add(carte);
+      });
+      expect(c.donnees.fichesIssuesDe('q').single.id, 'f');
+      expect(c.donnees.cartesIssuesDe('q').single.id, 'k');
+      expect(c.donnees.cartesIssuesDe('f').single.id, 'k');
+      expect(c.donnees.entreeDe(f.sources.single), same(q));
+
+      final relu = Coffre(s, horloge: h.call);
+      await relu.charger();
+      expect(contenu(relu.donnees), contenu(c.donnees));
+      expect(relu.donnees.fiches.single.sources.single.id, 'q');
+      expect(relu.donnees.cartes.single.ficheId, 'f');
+    });
+
+    test('révision espacée : intervalles croissants, oubli remis à aujourd\u2019hui', () {
+      final t0 = DateTime(2026, 12, 19, 10);
+      final k = CarteRevision(id: 'k', recto: 'R', verso: 'V', cree: t0);
+      expect(k.aRevoir(t0), isTrue);
+      k.noter(NoteRevision.bien, t0);
+      expect(k.echeance, DateTime(2026, 12, 20));
+      expect(k.aRevoir(t0), isFalse);
+      k.noter(NoteRevision.bien, DateTime(2026, 12, 20, 9));
+      expect(k.echeance, DateTime(2026, 12, 23));
+      k.noter(NoteRevision.bien, DateTime(2026, 12, 23, 9));
+      expect(k.intervalle, closeTo(7.5, 0.01));
+      k.noter(NoteRevision.aRevoir, DateTime(2026, 12, 31, 9));
+      expect(k.repetitions, 0);
+      expect(k.oublis, 1);
+      expect(k.aRevoir(DateTime(2026, 12, 31, 9)), isTrue);
+      expect(k.facilite, closeTo(2.3, 0.001));
+      expect(k.intervalleSi(NoteRevision.facile), greaterThan(k.intervalleSi(NoteRevision.bien)));
+    });
+
+    test('corbeille : question, fiche et carte récupérables', () async {
+      final c = Coffre(StockageMemoire());
+      await c.charger();
+      final q = Entree(id: 'q', texte: 'Q ?');
+      final f = FicheSavoir(id: 'f', titre: 'F');
+      final k = CarteRevision(id: 'k', recto: 'R', verso: 'V');
+      await c.modifier(() {
+        c.donnees.questions.add(q);
+        c.donnees.fiches.add(f);
+        c.donnees.cartes.add(k);
+      });
+      await c.supprimerQuestionLibre(q);
+      await c.supprimerFiche(f);
+      await c.supprimerCarte(k);
+      expect(c.donnees.questions.isEmpty && c.donnees.fiches.isEmpty && c.donnees.cartes.isEmpty, isTrue);
+      for (final e in [...c.donnees.corbeille]) {
+        await c.recuperer(e);
+      }
+      expect(c.donnees.questions.single.texte, 'Q ?');
+      expect(c.donnees.fiches.single.titre, 'F');
+      expect(c.donnees.cartes.single.recto, 'R');
+    });
+  });
+
   group('Mise à jour 0.2 → 0.3 sur l\u2019appareil', () {
     test('copie avant mise à jour identique à l\u2019octet près, puis données relues depuis le stockage', () async {
       final s = StockageMemoire()

@@ -8,6 +8,9 @@ import '../explorer.dart';
 import '../outils.dart';
 import '../theme.dart';
 import 'a_classer.dart';
+import 'questions.dart';
+import 'reviser.dart';
+import 'savoir_fiches.dart';
 
 class Resultat {
   Resultat(this.groupe, this.titre, this.chemin, this.extrait, this.icone, this.couleur, this.ouvrir, this.score);
@@ -89,6 +92,26 @@ List<Resultat> rechercher(String requete) {
           (ctx) => Navigator.push(ctx, MaterialPageRoute(builder: (_) => const AClasserPage())), 2));
     }
   }
+  for (final q in d.questions) {
+    if (trouve('${q.texte} ${q.reponse}')) {
+      r.add(Resultat('Questions', q.texte, 'Question libre', q.repondue ? q.reponse : 'En attente de réponse', Icons.help_outline_rounded,
+          q.repondue ? kVert : kBleu, (ctx) => optionsQuestion(ctx, QuestionRef.libre(q)), 3));
+    }
+  }
+  for (final f in d.fiches) {
+    if (trouve('${f.titre} ${f.contenu} ${f.domaine}')) {
+      r.add(Resultat('Savoir', f.titre, '${f.domaine} · ${f.personnelle ? 'fiche personnelle' : 'contenu vérifié'}', extrait(f.contenu),
+          Icons.menu_book_rounded, f.personnelle ? kAmbre : kVert,
+          (ctx) => Navigator.push(ctx, MaterialPageRoute(builder: (_) => FicheSavoirPage(f))), 4));
+    }
+  }
+  for (final k in d.cartes) {
+    if (trouve('${k.recto} ${k.verso}')) {
+      final f = d.ficheParId(k.ficheId);
+      r.add(Resultat('Révision', k.recto, 'Carte de révision', extrait(k.verso), Icons.style_outlined, kViolet,
+          (ctx) => Navigator.push(ctx, MaterialPageRoute(builder: (_) => f != null ? FicheSavoirPage(f) : const ReviserPage())), 2));
+    }
+  }
   for (final o in kOutils) {
     if (trouve('${o.nom} ${o.description} ${o.motsCles}')) {
       r.add(Resultat('Outils', o.nom, o.description, null, o.icone, kBleu,
@@ -119,7 +142,7 @@ class _RecherchePageState extends State<RecherchePage> {
   Widget build(BuildContext context) {
     final res = rechercher(_q);
     final groupes = <String, List<Resultat>>{};
-    for (final g in ['Carnet', 'Notes', 'Questions', 'Outils', 'Savoir']) {
+    for (final g in ['Savoir', 'Questions', 'Carnet', 'Notes', 'Révision', 'Outils']) {
       final l = res.where((r) => r.groupe == g).toList();
       if (l.isNotEmpty) groupes[g] = l;
     }

@@ -44,12 +44,13 @@ TypeRubrique typeRubrique(String id) =>
 ///  references : texte = titre, champs ref / ou.
 /// Les clés JSON (t, c, d, f) sont celles des anciennes lignes et notes : rien à convertir.
 class Entree {
-  Entree({required this.id, this.texte = '', this.coche = false, this.date, this.favori = false, Map<String, String>? champs})
+  Entree({required this.id, this.texte = '', this.coche = false, this.date, this.favori = false, this.cree, Map<String, String>? champs})
       : champs = champs ?? {};
   final String id;
   String texte;
   bool coche;
   DateTime? date;
+  DateTime? cree;
   bool favori;
   final Map<String, String> champs;
 
@@ -62,6 +63,7 @@ class Entree {
         'c': coche,
         'd': date?.toIso8601String(),
         'f': favori,
+        if (cree != null) 'k': cree!.toIso8601String(),
         if (champs.isNotEmpty) 'x': champs,
       };
 
@@ -71,6 +73,7 @@ class Entree {
         coche: j['c'] == true,
         date: _date(j['d']),
         favori: j['f'] == true,
+        cree: _date(j['k']),
         champs: j['x'] is Map ? (j['x'] as Map).map((k, v) => MapEntry('$k', _texte(v))) : null,
       );
 
@@ -294,6 +297,185 @@ List<Modele> modelesParDefaut() {
   ];
 }
 
+// ------------------------------------------------------------------ savoir personnel et révision
+
+const kDomaines = [
+  'Électrotechnique',
+  'Hydraulique',
+  'Mécanique',
+  'Auxiliaires',
+  'Protections électriques',
+  'Régulation et réseau',
+  'Instrumentation',
+  'Automatismes',
+  'Barrages et auscultation',
+  'Lecture de schémas',
+  'Autre',
+];
+
+/// Lien vers l'origine d'une fiche ou d'une carte (aucune copie : on garde l'identifiant).
+/// type : entree (note, question, REX… d'une fiche du carnet), question (question libre), fiche.
+class Lien {
+  const Lien(this.type, this.id);
+  final String type;
+  final String id;
+  Map<String, dynamic> toJson() => {'type': type, 'id': id};
+  static Lien? fromJson(Object? j) =>
+      j is Map && j['type'] is String && j['id'] is String ? Lien(j['type'] as String, j['id'] as String) : null;
+}
+
+/// Fiche de connaissance. Origine « personnelle » (écrite par moi) ou « pedagogique »
+/// (contenu fourni avec l'appli, vérifié). Les deux ne se confondent jamais.
+class FicheSavoir {
+  FicheSavoir({required this.id, required this.titre, this.domaine = 'Autre', this.contenu = '', this.origine = 'personnelle', DateTime? cree, DateTime? modifie})
+      : cree = cree ?? DateTime.now(),
+        modifie = modifie ?? cree ?? DateTime.now();
+  final String id;
+  String titre;
+  String domaine;
+  String contenu;
+  final String origine;
+  final DateTime cree;
+  DateTime modifie;
+  final List<Lien> sources = [];
+
+  bool get personnelle => origine != 'pedagogique';
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'titre': titre,
+        'domaine': domaine,
+        'contenu': contenu,
+        'origine': origine,
+        'cree': cree.toIso8601String(),
+        'modifie': modifie.toIso8601String(),
+        'sources': sources.map((l) => l.toJson()).toList(),
+      };
+
+  static FicheSavoir fromJson(Map<String, dynamic> j) {
+    final f = FicheSavoir(
+      id: _texte(j['id']),
+      titre: _texte(j['titre']),
+      domaine: _texte(j['domaine']).isEmpty ? 'Autre' : _texte(j['domaine']),
+      contenu: _texte(j['contenu']),
+      origine: _texte(j['origine']).isEmpty ? 'personnelle' : _texte(j['origine']),
+      cree: _date(j['cree']),
+      modifie: _date(j['modifie']),
+    );
+    for (final l in (j['sources'] as List?) ?? const []) {
+      final x = Lien.fromJson(l);
+      if (x != null) f.sources.add(x);
+    }
+    return f;
+  }
+}
+
+/// Note donnée en révision : 0 à revoir, 1 difficile, 2 bien, 3 facile.
+enum NoteRevision { aRevoir, difficile, bien, facile }
+
+/// Carte de révision espacée (algorithme dérivé de SM-2, simplifié).
+class CarteRevision {
+  CarteRevision({required this.id, required this.recto, required this.verso, this.ficheId, this.source, DateTime? cree, DateTime? echeance})
+      : cree = cree ?? DateTime.now(),
+        echeance = echeance ?? cree ?? DateTime.now();
+  final String id;
+  String recto;
+  String verso;
+  String? ficheId;
+  Lien? source;
+  final DateTime cree;
+  DateTime echeance;
+  double intervalle = 0; // jours
+  double facilite = 2.5;
+  int repetitions = 0;
+  int revues = 0;
+  int oublis = 0;
+  DateTime? derniere;
+
+  bool aRevoir(DateTime maintenant) => !echeance.isAfter(maintenant);
+  bool get maitrisee => intervalle >= 21;
+
+  static DateTime _jour(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  /// Intervalle (en jours) que donnerait chaque note, pour l'afficher sur les boutons.
+  double intervalleSi(NoteRevision n) => switch (n) {
+        NoteRevision.aRevoir => 0,
+        NoteRevision.difficile => (intervalle * 1.2).clamp(1, 36500).toDouble(),
+        NoteRevision.bien =>
+          repetitions == 0 ? 1 : (repetitions == 1 ? 3 : (intervalle * facilite).clamp(1, 36500).toDouble()),
+        NoteRevision.facile =>
+          repetitions == 0 ? 4 : ((repetitions == 1 ? 3 : intervalle * facilite) * 1.3).clamp(1, 36500).toDouble(),
+      };
+
+  void noter(NoteRevision n, DateTime maintenant) {
+    final suivant = intervalleSi(n);
+    revues++;
+    derniere = maintenant;
+    switch (n) {
+      case NoteRevision.aRevoir:
+        oublis++;
+        repetitions = 0;
+        facilite = (facilite - 0.2).clamp(1.3, 3.0);
+        intervalle = 0;
+        echeance = maintenant; // revue de nouveau aujourd'hui
+        return;
+      case NoteRevision.difficile:
+        facilite = (facilite - 0.15).clamp(1.3, 3.0);
+      case NoteRevision.bien:
+        break;
+      case NoteRevision.facile:
+        facilite = (facilite + 0.15).clamp(1.3, 3.0);
+    }
+    repetitions++;
+    intervalle = suivant;
+    echeance = _jour(maintenant).add(Duration(days: suivant.round()));
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'recto': recto,
+        'verso': verso,
+        'ficheId': ficheId,
+        'source': source?.toJson(),
+        'cree': cree.toIso8601String(),
+        'echeance': echeance.toIso8601String(),
+        'intervalle': intervalle,
+        'facilite': facilite,
+        'repetitions': repetitions,
+        'revues': revues,
+        'oublis': oublis,
+        'derniere': derniere?.toIso8601String(),
+      };
+
+  static CarteRevision fromJson(Map<String, dynamic> j) {
+    final c = CarteRevision(
+      id: _texte(j['id']),
+      recto: _texte(j['recto']),
+      verso: _texte(j['verso']),
+      ficheId: j['ficheId'] as String?,
+      source: Lien.fromJson(j['source']),
+      cree: _date(j['cree']),
+      echeance: _date(j['echeance']),
+    );
+    c.intervalle = (j['intervalle'] as num?)?.toDouble() ?? 0;
+    c.facilite = (j['facilite'] as num?)?.toDouble() ?? 2.5;
+    c.repetitions = (j['repetitions'] as num?)?.toInt() ?? 0;
+    c.revues = (j['revues'] as num?)?.toInt() ?? 0;
+    c.oublis = (j['oublis'] as num?)?.toInt() ?? 0;
+    c.derniere = _date(j['derniere']);
+    return c;
+  }
+}
+
+/// Où se trouve une entrée du carnet.
+class Emplacement {
+  Emplacement(this.amenagement, this.tache, this.rubrique, this.entree);
+  final Amenagement amenagement;
+  final Tache tache;
+  final Rubrique rubrique;
+  final Entree entree;
+}
+
 // ------------------------------------------------------------------ corbeille, réglages
 
 /// Élément supprimé, conservé 30 jours pour pouvoir le récupérer.
@@ -367,16 +549,22 @@ class Donnees {
   final List<Amenagement> amenagements = [];
   final List<NoteRapide> aClasser = [];
   final List<Modele> modeles = [];
+  final List<Entree> questions = []; // questions libres, sans fiche
+  final List<FicheSavoir> fiches = [];
+  final List<CarteRevision> cartes = [];
   final List<ElementCorbeille> corbeille = [];
   Reglages reglages = Reglages();
 
-  bool get estVide => amenagements.isEmpty && aClasser.isEmpty;
+  bool get estVide => amenagements.isEmpty && aClasser.isEmpty && questions.isEmpty && fiches.isEmpty && cartes.isEmpty;
 
   Map<String, dynamic> toJson() => {
-        'schema': 3,
+        'schema': 4,
         'amenagements': amenagements.map((a) => a.toJson()).toList(),
         'aClasser': aClasser.map((n) => n.toJson()).toList(),
         'modeles': modeles.map((m) => m.toJson()).toList(),
+        'questions': questions.map((q) => q.toJson()).toList(),
+        'fiches': fiches.map((f) => f.toJson()).toList(),
+        'cartes': cartes.map((c) => c.toJson()).toList(),
         'corbeille': corbeille.map((c) => c.toJson()).toList(),
         'reglages': reglages.toJson(),
       };
@@ -387,6 +575,9 @@ class Donnees {
     d.amenagements.addAll(_liste(j['amenagements']).map(Amenagement.fromJson));
     d.aClasser.addAll(_liste(j['aClasser']).map(NoteRapide.fromJson));
     d.modeles.addAll(_liste(j['modeles']).map(Modele.fromJson));
+    d.questions.addAll(_liste(j['questions']).map(Entree.fromJson));
+    d.fiches.addAll(_liste(j['fiches']).map(FicheSavoir.fromJson));
+    d.cartes.addAll(_liste(j['cartes']).map(CarteRevision.fromJson));
     d.corbeille.addAll(_liste(j['corbeille']).map(ElementCorbeille.fromJson));
     if (j['reglages'] is Map) d.reglages = Reglages.fromJson(Map<String, dynamic>.from(j['reglages'] as Map));
     return d;
@@ -405,8 +596,33 @@ class Donnees {
   int get nbTaches => amenagements.fold(0, (s, a) => s + a.taches.length);
   int get nbNotes => toutesTaches.fold(0, (s, x) => s + x.$2.notes.length) + aClasser.where((n) => !n.question).length;
   int get nbQuestionsEnAttente =>
-      toutesTaches.fold(0, (s, x) => s + x.$2.questionsEnAttente.length) +
-      aClasser.where((n) => n.question && n.reponse.isEmpty).length;
+      toutesTaches.fold(0, (s, x) => s + x.$2.questionsEnAttente.length) + questions.where((q) => !q.repondue).length;
+
+  // ---------------------------------------------------------------- liens
+
+  Emplacement? emplacement(String entreeId) {
+    for (final (a, t) in toutesTaches) {
+      for (final r in t.rubriques) {
+        for (final e in r.elements) {
+          if (e.id == entreeId) return Emplacement(a, t, r, e);
+        }
+      }
+    }
+    return null;
+  }
+
+  Entree? questionLibre(String id) => questions.where((q) => q.id == id).firstOrNull;
+  FicheSavoir? ficheParId(String? id) => id == null ? null : fiches.where((f) => f.id == id).firstOrNull;
+
+  /// Texte de l'origine d'un lien, ou null si elle a disparu.
+  Entree? entreeDe(Lien l) => switch (l.type) {
+        'entree' => emplacement(l.id)?.entree,
+        'question' => questionLibre(l.id),
+        _ => null,
+      };
+
+  List<FicheSavoir> fichesIssuesDe(String id) => fiches.where((f) => f.sources.any((l) => l.id == id)).toList();
+  List<CarteRevision> cartesIssuesDe(String id) => cartes.where((c) => c.source?.id == id || c.ficheId == id).toList();
 
   Tache? tacheParId(String id) {
     for (final (_, t) in toutesTaches) {

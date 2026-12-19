@@ -7,6 +7,7 @@ import '../donnees/coffre.dart';
 import '../donnees/migration.dart' show kSchemaActuel;
 import '../donnees/modele.dart';
 import '../plateforme/fichiers.dart';
+import '../plateforme/mesures.dart';
 import '../theme.dart';
 
 String _dateHeure(DateTime d) => '${dateCourte(d)} à ${d.hour.toString().padLeft(2, '0')}h${d.minute.toString().padLeft(2, '0')}';
@@ -270,6 +271,8 @@ class _DonneesPageState extends State<DonneesPage> {
                       ),
                     );
                   }),
+                const TitreSection('Performances'),
+                const _Performances(),
                 const TitreSection('Protection'),
                 Carte(
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CorbeillePage())),
@@ -374,6 +377,72 @@ class CorbeillePage extends StatelessWidget {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _Performances extends StatefulWidget {
+  const _Performances();
+
+  @override
+  State<_Performances> createState() => _PerformancesState();
+}
+
+class _PerformancesState extends State<_Performances> {
+  late final Future<Map<String, dynamic>?> _poids = lirePoids();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Coffre.instance;
+    final m = c.mesures().where((x) => x['v'] == kVersionAppli).toList();
+    final durees = m.map((x) => (x['ms'] as num).toInt()).toList()..sort();
+    final mediane = durees.isEmpty ? null : durees[durees.length ~/ 2];
+    final memoire = memoireJsOctets();
+    final cache = PaintingBinding.instance.imageCache.currentSizeBytes;
+
+    Widget ligne(String libelle, String valeur, {String? detail}) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(libelle, style: Typo.corps.copyWith(fontSize: 14.5)),
+                if (detail != null) Text(detail, style: Typo.discret.copyWith(fontSize: 12)),
+              ]),
+            ),
+            Text(valeur, style: Typo.chiffre.copyWith(fontSize: 14.5, color: kTurquoise)),
+          ]),
+        );
+
+    return Bloc(
+      child: FutureBuilder<Map<String, dynamic>?>(
+        future: _poids,
+        builder: (context, snap) {
+          final p = snap.data;
+          return Column(children: [
+            ligne('Démarrage', mediane == null ? '—' : '${(mediane / 1000).toStringAsFixed(2).replaceAll('.', ',')} s',
+                detail: durees.isEmpty
+                    ? 'Mesuré à chaque ouverture'
+                    : 'Médiane de ${durees.length} ouverture(s) en $kVersionAppli · dernière ${(m.last['ms'] as num) ~/ 1} ms'),
+            ligne('Mémoire JavaScript', memoire == null ? 'non fournie' : _taille(memoire),
+                detail: memoire == null ? 'Safari ne donne pas cette mesure' : null),
+            ligne('Images en mémoire', _taille(cache), detail: 'Plafond : 32 Mo'),
+            ligne('Données personnelles', _taille(c.tailleOctets)),
+            if (p != null) ...[
+              ligne('Code de l\u2019appli', _taille((p['main_js'] as num).toInt()),
+                  detail: 'Compressé pour le transfert : ${_taille((p['main_js_gzip'] as num).toInt())}'),
+              ligne('Appli hors ligne (sans moteur graphique)', _taille((p['appli'] as num).toInt())),
+              ligne('Moteur graphique chargé', _taille((p['moteur'] as num).toInt()), detail: 'Mis en cache au premier usage'),
+              if (p['version'] != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text('Compilation ${p['version']} du ${'${p['date']}'.split('T').first}',
+                      style: const TextStyle(color: kGrisFonce, fontSize: 12)),
+                ),
+            ] else
+              ligne('Poids de la version', '—', detail: 'Disponible sur la version publiée'),
+          ]);
+        },
       ),
     );
   }

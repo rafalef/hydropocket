@@ -67,10 +67,30 @@ Donnees _exemple() {
   las.taches.addAll([ausc, ronde, d.modeles[2].creerFiche('Essais périodiques')]);
   final b = Amenagement('a2', 'Aménagement B')..taches.add(d.modeles.last.creerFiche('Vanne de tête'));
   d.amenagements.addAll([las, b]);
-  d.aClasser.addAll([
-    NoteRapide('r1', DateTime.now().subtract(const Duration(minutes: 20)), 'Comment lit-on la courbe de tarage du déversoir ?',
-        question: true),
-    NoteRapide('r2', DateTime.now().subtract(const Duration(hours: 2)), 'Penser à la clé de 13 pour le coffret.'),
+  d.aClasser.add(NoteRapide('r2', DateTime.now().subtract(const Duration(hours: 2)), 'Penser à la clé de 13 pour le coffret.'));
+  d.questions.addAll([
+    Entree(id: 'ql1', texte: 'Comment lit-on la courbe de tarage du déversoir ?', cree: DateTime.now()),
+    Entree(
+        id: 'ql2',
+        texte: 'Pourquoi aère-t-on la roue à charge partielle ?',
+        cree: DateTime.now().subtract(const Duration(days: 3)),
+        date: DateTime.now().subtract(const Duration(days: 1)),
+        champs: {'reponse': 'Pour casser la torche de cavitation sous la roue et limiter les vibrations.'}),
+  ]);
+  final fiche = FicheSavoir(
+      id: 'fs1',
+      titre: 'Aération de la roue Francis',
+      domaine: 'Hydraulique',
+      contenu: 'À charge partielle, une torche tourbillonnaire se forme sous la roue, dans l\u2019aspirateur. '
+          'Elle provoque des fluctuations de pression et des vibrations.\n\nInjecter de l\u2019air la stabilise et amortit ces fluctuations.')
+    ..sources.add(const Lien('question', 'ql2'));
+  d.fiches.addAll([
+    fiche,
+    FicheSavoir(id: 'fs2', titre: 'Statisme : principe', domaine: 'Régulation et réseau', contenu: 'Notes personnelles.'),
+  ]);
+  d.cartes.addAll([
+    CarteRevision(id: 'k1', recto: 'Pourquoi aère-t-on la roue à charge partielle ?', verso: 'Pour casser la torche de cavitation et limiter les vibrations.', ficheId: 'fs1', source: const Lien('question', 'ql2')),
+    CarteRevision(id: 'k2', recto: 'Que faire si un piézomètre est noyé ?', verso: 'Le signaler et noter l\u2019observation, sans conclure seul.', echeance: DateTime.now().add(const Duration(days: 3)))..intervalle = 3,
   ]);
   d.reglages.raccourcis = ['action:noteRapide', 'action:question', 'outil:boucle420', 'tache:${ausc.id}'];
   return d;
@@ -147,8 +167,18 @@ void main() {
     await _ecran(t, donnees: _exemple());
     await t.tap(find.text('Savoir').last);
     await _photo(t, '14_savoir');
+    await t.tap(find.text('Aération de la roue Francis'));
+    await _photo(t, '18_fiche_savoir');
+    await t.pageBack();
+    await t.pumpAndSettle();
     await t.tap(find.text('Réviser').last);
     await _photo(t, '15_reviser');
+    await t.tap(find.text('Réviser maintenant'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Voir la réponse'));
+    await _photo(t, '19_session');
+    await t.pageBack();
+    await t.pumpAndSettle();
     await t.tap(find.text('Accueil').last);
     await t.pumpAndSettle();
     await t.tap(find.text('Rechercher partout…'));

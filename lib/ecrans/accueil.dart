@@ -12,6 +12,8 @@ import 'a_classer.dart';
 import 'donnees_page.dart';
 import 'questions.dart';
 import 'recherche.dart';
+import 'reviser.dart';
+import 'savoir_fiches.dart';
 
 const _jours = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
 const _mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -35,6 +37,7 @@ List<Raccourci> raccourcisDisponibles() {
     Raccourci('action:question', 'Question', Icons.help_outline_rounded, kBleu, (c) => ouvrirNoteRapide(c, question: true)),
     Raccourci('page:aClasser', 'À classer', Icons.inbox_rounded, kAmbre,
         (c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const AClasserPage()))),
+    Raccourci('action:fiche', 'Fiche de savoir', Icons.note_add_outlined, kAmbre, (c) => creerFicheDepuis(c)),
     Raccourci('page:questions', 'Questions', Icons.forum_outlined, kBleu,
         (c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const QuestionsPage()))),
     Raccourci('page:recherche', 'Rechercher', Icons.search_rounded, kTurquoise,
@@ -133,8 +136,12 @@ class AccueilPage extends StatelessWidget {
                   for (final q in enAttente.take(3))
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: q.carte(context, onTap: () => q.repondre(context)),
+                      child: q.carte(context, onTap: () => repondreQuestion(context, q.entree, lien: q.lien)),
                     ),
+                ],
+                if (d.cartes.isNotEmpty || d.fiches.isNotEmpty) ...[
+                  const TitreSection('Ma progression'),
+                  _Progression(d),
                 ],
                 if (aRefaire.isNotEmpty) ...[
                   const TitreSection('À refaire bientôt'),
@@ -266,6 +273,53 @@ class AccueilPage extends StatelessWidget {
         isScrollControlled: true,
         builder: (ctx) => const _EditeurRaccourcis(),
       );
+}
+
+class _Progression extends StatelessWidget {
+  const _Progression(this.d);
+  final Donnees d;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final dues = d.cartes.where((k) => k.aRevoir(now)).length;
+    final maitrisees = d.cartes.where((k) => k.maitrisee).length;
+    final repondues = toutesQuestions(d).where((q) => q.repondue).length;
+    Widget chiffre(String v, String l, Color c) => Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(v, style: Typo.chiffre.copyWith(fontSize: 24, color: c)),
+            Text(l, style: Typo.discret.copyWith(fontSize: 12)),
+          ]),
+        );
+    return Bloc(
+      accent: dues > 0 ? kViolet : null,
+      child: Column(children: [
+        Row(children: [
+          chiffre('$repondues', 'réponses\nobtenues', kVert),
+          chiffre('${d.fiches.length}', 'fiches\nécrites', kAmbre),
+          chiffre('${d.cartes.length}', 'cartes', kTexte),
+          chiffre('$maitrisees', 'cartes\nmaîtrisées', kVert),
+        ]),
+        if (d.cartes.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Row(children: [
+            Icon(Icons.style_rounded, color: dues > 0 ? kViolet : kGris, size: 20),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(dues > 0 ? '$dues carte${dues > 1 ? 's' : ''} à revoir aujourd\u2019hui' : 'Révisions à jour',
+                  style: Typo.carte.copyWith(fontSize: 14.5)),
+            ),
+            if (dues > 0)
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: kViolet, minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 16)),
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SessionPage())),
+                child: const Text('Réviser'),
+              ),
+          ]),
+        ],
+      ]),
+    );
+  }
 }
 
 class _BarreRecherche extends StatelessWidget {

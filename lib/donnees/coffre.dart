@@ -16,7 +16,7 @@ import 'migration.dart';
 import 'modele.dart';
 
 /// Version de l'appli. À augmenter à chaque publication : déclenche une copie « avant mise à jour ».
-const kVersionAppli = '0.3.0';
+const kVersionAppli = '0.4.0';
 
 const kCleV1 = 'hydropocket_carnet_v1';
 const kCleDonnees = 'hydropocket_donnees_v2';
@@ -24,6 +24,7 @@ const kCleVersion = 'hydropocket_version_appli';
 const kCleIndex = 'hydropocket_sauvegardes';
 const kPrefixeSauvegarde = 'hydropocket_sauvegarde_';
 const kPrefixeCorrompu = 'hydropocket_illisible_';
+const kCleMesures = 'hydropocket_mesures';
 
 const kMaxAuto = 10;
 const kMaxEvenements = 8;
@@ -226,8 +227,10 @@ class Coffre extends ChangeNotifier {
   String _resume(String contenu) {
     try {
       final d = Donnees.fromJson(lireEtMigrer(contenu));
-      return '${d.amenagements.length} aménagement${d.amenagements.length > 1 ? 's' : ''} · '
-          '${d.nbTaches} tâche${d.nbTaches > 1 ? 's' : ''} · ${d.nbNotes} note${d.nbNotes > 1 ? 's' : ''}';
+      return '${d.nbTaches} fiche${d.nbTaches > 1 ? 's' : ''} de terrain · ${d.nbNotes} note${d.nbNotes > 1 ? 's' : ''}'
+          '${d.questions.isNotEmpty ? ' · ${d.questions.length} question(s)' : ''}'
+          '${d.fiches.isNotEmpty ? ' · ${d.fiches.length} fiche(s) de savoir' : ''}'
+          '${d.cartes.isNotEmpty ? ' · ${d.cartes.length} carte(s)' : ''}';
     } catch (_) {
       return 'Contenu non lisible';
     }
@@ -408,6 +411,21 @@ class Coffre extends ChangeNotifier {
         () => donnees.modeles.remove(m),
       );
 
+  Future<void> supprimerQuestionLibre(Entree q) => _jeter(
+        ElementCorbeille(id: nouvelId(), type: 'question', supprimeLe: _maintenant(), libelle: q.texte, contenu: q.toJson()),
+        () => donnees.questions.remove(q),
+      );
+
+  Future<void> supprimerFiche(FicheSavoir f) => _jeter(
+        ElementCorbeille(id: nouvelId(), type: 'fiche', supprimeLe: _maintenant(), libelle: 'Fiche « ${f.titre} »', contenu: f.toJson()),
+        () => donnees.fiches.remove(f),
+      );
+
+  Future<void> supprimerCarte(CarteRevision c) => _jeter(
+        ElementCorbeille(id: nouvelId(), type: 'carte', supprimeLe: _maintenant(), libelle: c.recto, contenu: c.toJson()),
+        () => donnees.cartes.remove(c),
+      );
+
   /// Tâche d'origine d'un élément de la corbeille, ou tâche de secours si elle a disparu.
   Tache _tacheOuNouvelle(ElementCorbeille e) {
     final t = donnees.tacheParId(e.tacheId ?? '');
@@ -457,7 +475,18 @@ class Coffre extends ChangeNotifier {
               donnees.aClasser.insert(0, NoteRapide(nouvelId(), el.date ?? _maintenant(), el.texte));
             }
           case 'noteRapide':
-            donnees.aClasser.insert(0, NoteRapide.fromJson(e.contenu));
+            final n = NoteRapide.fromJson(e.contenu);
+            if (n.question) {
+              donnees.questions.insert(0, Entree(id: n.id, texte: n.texte, cree: n.date, champs: n.reponse.isEmpty ? null : {'reponse': n.reponse}));
+            } else {
+              donnees.aClasser.insert(0, n);
+            }
+          case 'question':
+            donnees.questions.insert(0, Entree.fromJson(e.contenu));
+          case 'fiche':
+            donnees.fiches.add(FicheSavoir.fromJson(e.contenu));
+          case 'carte':
+            donnees.cartes.add(CarteRevision.fromJson(e.contenu));
           case 'modele':
             donnees.modeles.add(Modele.fromJson(e.contenu));
         }
@@ -487,6 +516,27 @@ class Coffre extends ChangeNotifier {
   Future<void> reporterRappel() => modifier(() => donnees.reglages.rappelReporte = _maintenant());
 
   int get tailleOctets => (_stock.lire(kCleDonnees) ?? '').length;
+
+  // ---------------------------------------------------------------- mesures de performance (hors données)
+
+  List<Map<String, dynamic>> mesures() {
+    try {
+      return (jsonDecode(_stock.lire(kCleMesures) ?? '[]') as List).whereType<Map>().map((m) => Map<String, dynamic>.from(m)).toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> noterDemarrage(double ms, {int? memoire}) async {
+    final l = mesures()
+      ..add({'d': _maintenant().toIso8601String(), 'ms': ms.round(), 'v': versionAppli, if (memoire != null) 'mem': memoire});
+    while (l.length > 30) {
+      l.removeAt(0);
+    }
+    try {
+      await _stock.ecrire(kCleMesures, jsonEncode(l));
+    } catch (_) {}
+  }
 }
 
 String _date(DateTime d) =>

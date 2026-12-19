@@ -11,6 +11,7 @@ import 'ecrans/reviser.dart';
 import 'ecrans/savoir.dart';
 import 'outils.dart';
 import 'plateforme/fichiers.dart';
+import 'plateforme/mesures.dart';
 import 'theme.dart';
 
 Future<void> main() async {
@@ -22,6 +23,11 @@ Future<void> main() async {
   await coffre.charger();
   demanderStockagePersistant();
   runApp(const HydroPocketApp());
+  // Temps de démarrage : de l'ouverture de la page à la première image affichée.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    final ms = msDepuisOuverture();
+    if (ms != null) coffre.noterDemarrage(ms, memoire: memoireJsOctets());
+  });
 }
 
 class HydroPocketApp extends StatelessWidget {
