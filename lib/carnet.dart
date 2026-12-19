@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'ecrans/position.dart';
 import 'ecrans/reperes.dart';
 
 import 'donnees/coffre.dart';
@@ -258,6 +259,7 @@ class AmenagementPage extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
           children: [
             TitreEcran(amenagement.nom, surtitre: 'Aménagement'),
+            SectionPosition(amenagement),
             SectionReperes(amenagement),
             TitreSection('Fiches · ${amenagement.taches.length}'),
             if (amenagement.taches.isEmpty)

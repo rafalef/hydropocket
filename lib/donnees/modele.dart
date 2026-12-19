@@ -212,21 +212,76 @@ class Amenagement {
   final List<Tache> taches = [];
   final List<RepereSite> reperes = [];
 
+  /// Position GPS (degrés décimaux, WGS 84), gardée sur l'appareil seulement.
+  Position? position;
+
   Map<String, dynamic> toJson() => {
         'id': id,
         'nom': nom,
         'taches': taches.map((t) => t.toJson()).toList(),
         if (reperes.isNotEmpty) 'reperes': reperes.map((r) => r.toJson()).toList(),
+        if (position != null) 'position': position!.toJson(),
       };
 
   static Amenagement fromJson(Map<String, dynamic> j) {
     final a = Amenagement(_texte(j['id']), _texte(j['nom']));
     a.taches.addAll(_liste(j['taches']).map(Tache.fromJson));
     a.reperes.addAll(_liste(j['reperes']).map(RepereSite.fromJson));
+    a.position = Position.fromJson(j['position']);
     return a;
   }
 
   List<RepereSite> reperesDe(String categorie) => reperes.where((r) => r.categorie == categorie).toList();
+}
+
+/// Position GPS d'un aménagement.
+class Position {
+  const Position(this.lat, this.lon);
+  final double lat;
+  final double lon;
+
+  static bool valide(double lat, double lon) => lat.isFinite && lon.isFinite && lat.abs() <= 90 && lon.abs() <= 180 && !(lat == 0 && lon == 0);
+
+  Map<String, dynamic> toJson() => {'lat': lat, 'lon': lon};
+
+  static Position? fromJson(Object? j) {
+    if (j is! Map) return null;
+    final lat = (j['lat'] as num?)?.toDouble(), lon = (j['lon'] as num?)?.toDouble();
+    return lat != null && lon != null && valide(lat, lon) ? Position(lat, lon) : null;
+  }
+
+  String get texte => '${lat.toStringAsFixed(5)}, ${lon.toStringAsFixed(5)}';
+
+  /// Itinéraire dans Waze (lien universel : ouvre l'appli si elle est installée).
+  String get lienWaze => 'https://waze.com/ul?ll=${lat.toStringAsFixed(6)},${lon.toStringAsFixed(6)}&navigate=yes';
+  String get lienPlans => 'https://maps.apple.com/?daddr=${lat.toStringAsFixed(6)},${lon.toStringAsFixed(6)}&dirflg=d';
+  String get lienGoogle => 'https://www.google.com/maps/dir/?api=1&destination=${lat.toStringAsFixed(6)},${lon.toStringAsFixed(6)}';
+
+  /// Lit des coordonnées collées : « 45.12345, 2.34567 », « 45,12345 2,34567 »,
+  /// ou un lien Google Maps, Plans ou Waze qui contient les coordonnées.
+  static Position? lire(String brut) {
+    var t = brut.trim();
+    try {
+      t = Uri.decodeFull(t);
+    } catch (_) {}
+    t = t.replaceAll('\u00a0', ' ');
+    if (t.isEmpty) return null;
+    // Liens : @lat,lon  ll=lat,lon  q=lat,lon  daddr=lat,lon  destination=lat,lon
+    final lien = RegExp(r'(?:@|[?&](?:ll|q|daddr|destination|query|center)=)(-?\d{1,3}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)').firstMatch(t);
+    if (lien != null) return _de(lien.group(1)!, lien.group(2)!);
+    // Points décimaux : deux nombres séparés par une virgule, un point-virgule ou des espaces.
+    final points = RegExp(r'(-?\d{1,3}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)').firstMatch(t);
+    if (points != null) return _de(points.group(1)!, points.group(2)!);
+    // Virgules décimales à la française : « 45,12345 2,34567 » ou « 45,12345 ; 2,34567 ».
+    final fr = RegExp(r'(-?\d{1,3},\d+)\s*(?:;|\s)\s*(-?\d{1,3},\d+)').firstMatch(t);
+    if (fr != null) return _de(fr.group(1)!.replaceAll(',', '.'), fr.group(2)!.replaceAll(',', '.'));
+    return null;
+  }
+
+  static Position? _de(String a, String b) {
+    final lat = double.tryParse(a), lon = double.tryParse(b);
+    return lat != null && lon != null && valide(lat, lon) ? Position(lat, lon) : null;
+  }
 }
 
 /// Import de repères (fichier « hydropocket-reperes ») : ajoute sans rien remplacer.
@@ -246,6 +301,9 @@ class Amenagement {
       a = Amenagement(nouvelId(), nom);
       d.amenagements.add(a);
       crees++;
+    }
+    if (a.position == null) {
+      a.position = Position.fromJson(ja['position']);
     }
     final existants = a.reperes.map(empreinte).toSet();
     for (final jr in _liste(ja['reperes'])) {
