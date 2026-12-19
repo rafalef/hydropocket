@@ -61,8 +61,8 @@ for f in F:
             assert set(fo.get('etats', [])) <= etats, fo
         assert os.path.getsize(os.path.join(dossier, f['schema'] + '.json')) < 60_000
 for f in F:
-    ILLU = {'alternateur-synchrone': ['alternateur', 'excitation'], 'reglage-tension-reactif': ['excitation'], 'turbine-francis': ['francis', 'distributeur'], 'transformateur-groupe': ['transformateur'],
-            'centrale-huile-regulation': ['centrale-huile', 'accumulateur', 'verin'], 'pivot-butee': ['pivot'], 'sequences-demarrage-arret': ['robinet'], 'couplage-synchronisation': ['disjoncteur'], 'protections-synoptique': ['disjoncteur', 'tc', 'tt'], 'refroidissement': ['pompe'], 'freinage-groupe': ['freinage'], 'protection-differentielle': ['tc']}
+    ILLU = {'alternateur-synchrone': ['alternateur', 'excitation'], 'reglage-tension-reactif': ['excitation'], 'turbine-francis': ['francis', 'distributeur', 'aeration'], 'transformateur-groupe': ['transformateur'],
+            'centrale-huile-regulation': ['centrale-huile', 'accumulateur', 'verin'], 'pivot-butee': ['pivot'], 'sequences-demarrage-arret': ['robinet'], 'couplage-synchronisation': ['disjoncteur'], 'protections-synoptique': ['disjoncteur', 'tc', 'tt'], 'refroidissement': ['pompe'], 'freinage-groupe': ['freinage'], 'vibrations-groupe': ['aeration'], 'protection-differentielle': ['tc']}
     if f['id'] in ILLU:
         f['illustration'] = ILLU[f['id']][0]
         f['illustrations'] = ILLU[f['id']]

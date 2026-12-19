@@ -1,0 +1,84 @@
+{
+ "format": "hydropocket-illustration",
+ "version": 1,
+ "id": "aeration",
+ "titre": "Aération de la roue Francis",
+ "image": "assets/illustrations/aeration.webp",
+ "largeur": 1536,
+ "hauteur": 1024,
+ "origine": "Image générée par ChatGPT sur invite générique, sans texte ; repères ajoutés par HydroPocket.",
+ "reperes": [
+  {
+   "n": 1,
+   "x": 0.09,
+   "y": 0.38,
+   "nom": "Bâche spirale",
+   "texte": "Colimaçon qui répartit l'eau tout autour de la roue ; sa section diminue au fil du tour (grosse à gauche, petite à droite).",
+   "fiche": "turbine-francis"
+  },
+  {
+   "n": 2,
+   "x": 0.25,
+   "y": 0.4,
+   "nom": "Directrices",
+   "texte": "Pales orientables du distributeur : elles dosent le débit et donnent à l'eau sa rotation avant la roue.",
+   "fiche": "turbine-francis"
+  },
+  {
+   "n": 3,
+   "x": 0.42,
+   "y": 0.37,
+   "nom": "Roue Francis",
+   "texte": "L'eau traverse les aubes de l'extérieur vers le centre puis sort vers le bas ; elle cède son énergie à la roue.",
+   "fiche": "turbine-francis"
+  },
+  {
+   "n": 4,
+   "x": 0.51,
+   "y": 0.58,
+   "nom": "Ogive",
+   "texte": "Pointe sous la roue ; sur beaucoup de groupes, l'air admis sort par son extrémité.",
+   "fiche": null
+  },
+  {
+   "n": 5,
+   "x": 0.5,
+   "y": 0.03,
+   "nom": "Arbre creux",
+   "texte": "Selon les groupes, l'air arrive jusqu'à l'ogive par un conduit percé dans l'axe de l'arbre, ou par des passages dans le couvercle.",
+   "fiche": null
+  },
+  {
+   "n": 6,
+   "x": 0.3,
+   "y": 0.04,
+   "nom": "Clapet d'admission d'air",
+   "texte": "S'ouvre quand la pression sous la roue devient inférieure à la pression atmosphérique, et se ferme sinon pour que l'eau ne remonte pas.",
+   "fiche": null
+  },
+  {
+   "n": 7,
+   "x": 0.52,
+   "y": 0.78,
+   "nom": "Torche",
+   "texte": "Tourbillon qui se forme sous la roue à charge partielle. Sa rotation lente (environ 0,2 à 0,4 fois la vitesse du groupe) fait pulser la pression et vibrer le groupe ; l'air injecté l'amortit.",
+   "fiche": "vibrations-groupe"
+  },
+  {
+   "n": 8,
+   "x": 0.46,
+   "y": 0.66,
+   "nom": "Bulles d'air",
+   "texte": "L'air remplit le cœur du tourbillon : il calme les pulsations et limite la cavitation, au prix d'une petite perte de rendement.",
+   "fiche": "cavitation"
+  },
+  {
+   "n": 9,
+   "x": 0.33,
+   "y": 0.8,
+   "nom": "Aspirateur",
+   "texte": "Cône qui s'élargit vers le bas : il ralentit l'eau et récupère l'énergie qu'elle a encore en sortant de la roue.",
+   "fiche": null
+  }
+ ]
+}
