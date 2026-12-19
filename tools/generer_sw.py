@@ -7,7 +7,9 @@ fichiers, h = ["./"], hashlib.sha256()
 for dossier, _, noms in os.walk(racine):
     for n in sorted(noms):
         chemin = os.path.relpath(os.path.join(dossier, n), racine).replace(os.sep, "/")
-        if chemin.endswith(exclus) or chemin.startswith("canvaskit/chromium/") or "skwasm" in chemin:
+        # Le moteur graphique (canvaskit) n'est pas précaché : seule la variante réellement
+        # chargée par l'appareil est mise en cache à la première ouverture.
+        if chemin.endswith(exclus) or chemin.startswith("canvaskit/"):
             continue
         fichiers.append("./" + chemin)
         with open(os.path.join(racine, chemin), "rb") as f:
