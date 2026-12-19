@@ -1,0 +1,92 @@
+{
+ "format": "hydropocket-illustration",
+ "version": 1,
+ "id": "pelton",
+ "titre": "Turbine Pelton",
+ "image": "assets/illustrations/pelton.webp",
+ "largeur": 1536,
+ "hauteur": 1024,
+ "origine": "Image générée par ChatGPT sur invite générique, sans texte ; repères ajoutés par HydroPocket.",
+ "reperes": [
+  {
+   "n": 1,
+   "x": 0.05,
+   "y": 0.62,
+   "nom": "Conduite d'arrivée",
+   "texte": "Amène l'eau sous forte pression : la Pelton est la turbine des hautes chutes.",
+   "fiche": null
+  },
+  {
+   "n": 2,
+   "x": 0.33,
+   "y": 0.62,
+   "nom": "Pointeau",
+   "texte": "Ogive qui avance ou recule dans la tuyère pour régler le débit du jet, comme un robinet. Il se ferme lentement pour limiter le coup de bélier.",
+   "fiche": "coup-de-belier"
+  },
+  {
+   "n": 3,
+   "x": 0.41,
+   "y": 0.57,
+   "nom": "Tuyère",
+   "texte": "Rétrécissement où la pression de l'eau se transforme en vitesse.",
+   "fiche": null
+  },
+  {
+   "n": 4,
+   "x": 0.47,
+   "y": 0.62,
+   "nom": "Jet",
+   "texte": "Jet compact et très rapide, à la pression de l'air : toute l'énergie est sous forme de vitesse.",
+   "fiche": null
+  },
+  {
+   "n": 5,
+   "x": 0.4,
+   "y": 0.44,
+   "nom": "Déflecteur",
+   "texte": "Plaque qui peut basculer dans le jet pour le dévier en quelques instants hors des augets, sans fermer brutalement le pointeau : on arrête la puissance sans coup de bélier.",
+   "fiche": "coup-de-belier"
+  },
+  {
+   "n": 6,
+   "x": 0.53,
+   "y": 0.58,
+   "nom": "Arête de l'auget",
+   "texte": "Coupe le jet en deux nappes qui repartent vers l'arrière de chaque côté : c'est ce demi-tour de l'eau qui pousse la roue.",
+   "fiche": null
+  },
+  {
+   "n": 7,
+   "x": 0.55,
+   "y": 0.3,
+   "nom": "Augets doubles",
+   "texte": "Une vingtaine d'augets en forme de double cuillère tout autour de la roue.",
+   "fiche": null
+  },
+  {
+   "n": 8,
+   "x": 0.75,
+   "y": 0.38,
+   "nom": "Arbre et palier",
+   "texte": "Arbre horizontal qui entraîne l'alternateur, guidé par ses paliers.",
+   "fiche": "paliers-hydrodynamiques"
+  },
+  {
+   "n": 9,
+   "x": 0.45,
+   "y": 0.8,
+   "nom": "Nappes d'eau",
+   "texte": "Après l'auget, l'eau n'a presque plus de vitesse et retombe dans la fosse.",
+   "fiche": null
+  },
+  {
+   "n": 10,
+   "x": 0.62,
+   "y": 0.91,
+   "nom": "Fosse",
+   "texte": "Recueille l'eau sous la roue, qui tourne à l'air libre : le niveau doit rester bas pour que les augets ne barbotent pas.",
+   "fiche": null
+  }
+ ]
+}
