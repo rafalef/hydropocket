@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../carnet.dart';
 import '../donnees/coffre.dart';
+import '../donnees/encyclopedie.dart';
+import 'encyclopedie.dart';
 import '../explorer.dart';
 import '../outils.dart';
 import '../theme.dart';
@@ -96,6 +98,12 @@ List<Resultat> rechercher(String requete) {
     if (trouve('${q.texte} ${q.reponse}')) {
       r.add(Resultat('Questions', q.texte, 'Question libre', q.repondue ? q.reponse : 'En attente de réponse', Icons.help_outline_rounded,
           q.repondue ? kVert : kBleu, (ctx) => optionsQuestion(ctx, QuestionRef.libre(q)), 3));
+    }
+  }
+  for (final f in Encyclopedie.fiches) {
+    if (trouve(f.texteComplet)) {
+      r.add(Resultat('Savoir', f.titre, '${f.domaine} · encyclopédie', f.resume, Icons.school_outlined, kBleu,
+          (ctx) => Navigator.push(ctx, MaterialPageRoute(builder: (_) => EncycloFichePage(f))), trouve(f.titre) ? 5 : 3));
     }
   }
   for (final f in d.fiches) {

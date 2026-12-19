@@ -10,6 +10,7 @@ import '../outils.dart';
 import '../theme.dart';
 import 'a_classer.dart';
 import 'donnees_page.dart';
+import 'encyclopedie.dart';
 import 'questions.dart';
 import 'recherche.dart';
 import 'reviser.dart';
@@ -139,6 +140,8 @@ class AccueilPage extends StatelessWidget {
                       child: q.carte(context, onTap: () => repondreQuestion(context, q.entree, lien: q.lien)),
                     ),
                 ],
+                const TitreSection('Question du jour'),
+                const QuestionDuJour(),
                 if (d.cartes.isNotEmpty || d.fiches.isNotEmpty) ...[
                   const TitreSection('Ma progression'),
                   _Progression(d),

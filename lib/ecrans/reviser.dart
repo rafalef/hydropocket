@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../donnees/coffre.dart';
+import '../donnees/encyclopedie.dart';
 import '../donnees/modele.dart';
 import '../theme.dart';
 import 'savoir_fiches.dart';
@@ -25,9 +26,13 @@ String libelleEcheance(CarteRevision k, DateTime maintenant) {
 
 /// D'où vient une carte : elle reste une carte personnelle, jamais une procédure.
 String provenance(CarteRevision k, Donnees d) {
+  final src = k.source;
+  if (src != null && src.type == 'encyclo') {
+    final e = Encyclopedie.parId(src.id.split('#').first);
+    return 'Encyclopédie${e != null ? ' · ${e.titre}' : ''}';
+  }
   final morceaux = <String>['Carte personnelle'];
   final f = d.ficheParId(k.ficheId);
-  final src = k.source;
   if (src != null && src.type == 'entree') {
     final e = d.emplacement(src.id);
     morceaux.add(e != null ? '${e.amenagement.nom} › ${e.tache.nom}' : 'origine supprimée');

@@ -3,6 +3,8 @@
 import 'package:flutter/material.dart';
 
 import '../donnees/coffre.dart';
+import '../donnees/encyclopedie.dart';
+import 'encyclopedie.dart';
 import '../explorer.dart';
 import '../theme.dart';
 import 'savoir_fiches.dart';
@@ -10,18 +12,6 @@ import 'savoir_fiches.dart';
 class SavoirPage extends StatelessWidget {
   const SavoirPage({super.key});
 
-  static const _domaines = [
-    (Icons.bolt_rounded, 'Électrotechnique'),
-    (Icons.water_drop_outlined, 'Hydraulique'),
-    (Icons.settings_outlined, 'Mécanique'),
-    (Icons.oil_barrel_outlined, 'Auxiliaires'),
-    (Icons.shield_outlined, 'Protections électriques'),
-    (Icons.tune_rounded, 'Régulation et réseau'),
-    (Icons.speed_rounded, 'Instrumentation'),
-    (Icons.memory_rounded, 'Automatismes'),
-    (Icons.landscape_outlined, 'Barrages et auscultation'),
-    (Icons.schema_outlined, 'Lecture de schémas'),
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +31,8 @@ class SavoirPage extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
             children: [
               const TitreEcran('Savoir', surtitre: 'Comprendre'),
+              TitreSection('Encyclopédie · ${Encyclopedie.fiches.length} fiches'),
+              const DomainesEncyclo(),
               TitreSection('Mes fiches · ${c.donnees.fiches.length}'),
               const MesFiches(),
               const TitreSection('Centrale virtuelle'),
@@ -59,13 +51,10 @@ class SavoirPage extends StatelessWidget {
                   Icon(Icons.chevron_right_rounded, color: kGrisFonce),
                 ]),
               ),
-              const TitreSection('Encyclopédie · à venir'),
-              Wrap(spacing: 6, runSpacing: 6, children: [
-                for (final (icone, nom) in _domaines) Pastille(nom, icone: icone, couleur: kGrisFonce),
-              ]),
-              const SizedBox(height: 10),
+              const SizedBox(height: 14),
               const Text(
-                'Fiches vérifiées et datées, distinctes de tes fiches personnelles. Elles ne remplacent jamais les procédures.',
+                'Encyclopédie : contenu pédagogique générique, daté, à relire et valider par toi. Tes fiches personnelles restent distinctes. '
+                'Ni l\u2019une ni les autres ne remplacent les procédures.',
                 style: Typo.discret,
               ),
             ],

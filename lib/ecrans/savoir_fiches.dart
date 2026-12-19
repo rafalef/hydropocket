@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 
 import '../carnet.dart';
 import '../donnees/coffre.dart';
+import '../donnees/encyclopedie.dart';
+import 'encyclopedie.dart';
 import '../donnees/modele.dart';
 import '../theme.dart';
 import 'reviser.dart';
@@ -309,6 +311,27 @@ class _Origine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final d = Coffre.instance.donnees;
+    if (l.type == 'encyclo') {
+      final fe = Encyclopedie.parId(l.id);
+      if (fe == null) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Carte(
+          padding: const EdgeInsets.all(14),
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => EncycloFichePage(fe))),
+          child: Row(children: [
+            const Icon(Icons.school_outlined, color: kBleu, size: 19),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('Encyclopédie', style: TextStyle(color: kBleu, fontSize: 12, fontWeight: FontWeight.w800)),
+                Text(fe.titre, style: Typo.corps.copyWith(fontSize: 14.5)),
+              ]),
+            ),
+          ]),
+        ),
+      );
+    }
     final e = d.entreeDe(l);
     if (e == null) {
       return const Padding(

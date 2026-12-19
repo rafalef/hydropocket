@@ -2,6 +2,8 @@
 
 import 'dart:math' as math;
 
+import 'calculs.dart';
+
 import 'package:flutter/material.dart';
 
 import 'theme.dart';
@@ -10,8 +12,9 @@ double? lireNombre(String s) => double.tryParse(s.trim().replaceAll(',', '.').re
 String fr(double x, [int d = 2]) => x.isFinite ? x.toStringAsFixed(d).replaceAll('.', ',') : '—';
 
 class OutilInfo {
-  const OutilInfo(this.id, this.nom, this.description, this.icone, this.motsCles, this.page, {this.court});
+  const OutilInfo(this.id, this.nom, this.description, this.icone, this.motsCles, this.page, {this.court, this.categorie = 'Électricité'});
   final String id;
+  final String categorie;
   final String? court;
   final String nom;
   final String description;
@@ -22,11 +25,25 @@ class OutilInfo {
 
 final kOutils = <OutilInfo>[
   OutilInfo('boucle420', 'Boucle 4–20 mA', 'Courant et grandeur mesurée, dans les deux sens', Icons.speed_rounded,
-      'capteur transmetteur echelle courant milliampere boucle instrumentation', () => const Boucle420Page(), court: '4–20 mA'),
+      'capteur transmetteur echelle courant milliampere boucle instrumentation', () => const Boucle420Page(),
+      court: '4–20 mA', categorie: 'Mesure et instrumentation'),
+  OutilInfo('pt100', 'Sonde PT100', 'Résistance et température (CEI 60751)', Icons.thermostat_rounded,
+      'pt100 sonde platine resistance temperature palier', pt100Page, court: 'PT100', categorie: 'Mesure et instrumentation'),
+  OutilInfo('signal010', 'Signal 0–10 V', 'Tension et grandeur mesurée', Icons.show_chart_rounded, 'tension 0 10 volts signal analogique',
+      page010, court: '0–10 V', categorie: 'Mesure et instrumentation'),
   OutilInfo('pressions', 'Pressions', 'bar, mbar, kPa, MPa, mCE, psi', Icons.compress_rounded,
-      'conversion pression hauteur colonne eau metre mce bar psi pascal', () => const PressionsPage()),
+      'conversion pression hauteur colonne eau metre mce bar psi pascal', () => const PressionsPage(), categorie: 'Conversions'),
   OutilInfo('puissances', 'Puissances triphasées', 'U, I, cos φ et P, Q, S, dans les deux sens', Icons.bolt_rounded,
-      'puissance active reactive apparente triphase cos phi mw mvar mva courant tension', () => const PuissancesPage(), court: 'Puissances'),
+      'puissance active reactive apparente triphase cos phi mw mvar mva courant tension', () => const PuissancesPage(),
+      court: 'Puissances', categorie: 'Électricité'),
+  OutilInfo('synchronisme', 'Vitesse de synchronisme', 'Fréquence, pôles et vitesse', Icons.autorenew_rounded,
+      'vitesse synchronisme poles frequence tours minute alternateur', synchronismePage, court: 'Synchronisme', categorie: 'Machines et réseau'),
+  OutilInfo('statisme', 'Statisme', 'Écart de fréquence et puissance', Icons.tune_rounded, 'statisme frequence reglage primaire puissance',
+      statismePage, categorie: 'Machines et réseau'),
+  OutilInfo('hydraulique', 'Puissance hydraulique', 'Débit, chute et rendement', Icons.water_drop_outlined,
+      'puissance hydraulique debit chute rendement turbine', hydrauliquePage, court: 'P hydraulique', categorie: 'Hydraulique'),
+  OutilInfo('belier', 'Coup de bélier', 'Surpression de Joukowsky, aller-retour de l\u2019onde', Icons.waves_rounded,
+      'coup belier surpression joukowsky celerite conduite forcee', belierPage, court: 'Bélier', categorie: 'Hydraulique'),
 ];
 
 OutilInfo? outilParId(String id) => kOutils.where((o) => o.id == id).firstOrNull;
@@ -43,7 +60,9 @@ class OutilsPage extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
           children: [
             const TitreEcran('Outils', surtitre: 'Calculs et mesures'),
-            for (final o in kOutils)
+            for (final cat in const ['Mesure et instrumentation', 'Électricité', 'Machines et réseau', 'Hydraulique', 'Conversions']) ...[
+              TitreSection(cat),
+              for (final o in kOutils.where((o) => o.categorie == cat))
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Carte(
@@ -62,14 +81,12 @@ class OutilsPage extends StatelessWidget {
                   ]),
                 ),
               ),
+            ],
             const SizedBox(height: 8),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
-                'Prochain lot : classement par catégories, épingles, PT100, 0–10 V, statisme, vitesse de synchronisme, '
-                'TC/TT, chute de tension, puissance hydraulique, coup de bélier.',
-                style: Typo.discret,
-              ),
+              child: Text('Formules vérifiées par des tests sur des valeurs de référence. Résultats indicatifs : '
+                  'les valeurs du site et les procédures prévalent.', style: Typo.discret),
             ),
           ],
         ),
@@ -378,3 +395,219 @@ class _PuissancesPageState extends State<PuissancesPage> {
     );
   }
 }
+
+// ------------------------------------------------------------------ calculateur générique (formules dans calculs.dart)
+
+class ChampCalcul {
+  const ChampCalcul(this.cle, this.label, this.unite, this.defaut);
+  final String cle;
+  final String label;
+  final String unite;
+  final String defaut;
+}
+
+class ModeCalcul {
+  const ModeCalcul({required this.nom, required this.champs, required this.calcul, required this.formule});
+  final String nom;
+  final List<ChampCalcul> champs;
+
+  /// Renvoie les résultats (libellé, valeur formatée, mis en avant) ; null si une entrée manque.
+  final List<(String, String, bool)>? Function(Map<String, double> v) calcul;
+  final List<String> Function(Map<String, double> v) formule;
+}
+
+class CalculateurPage extends StatefulWidget {
+  const CalculateurPage({super.key, required this.titre, required this.modes, this.note});
+  final String titre;
+  final List<ModeCalcul> modes;
+  final String? note;
+
+  @override
+  State<CalculateurPage> createState() => _CalculateurPageState();
+}
+
+class _CalculateurPageState extends State<CalculateurPage> {
+  int _mode = 0;
+  final Map<String, TextEditingController> _ctrl = {};
+
+  TextEditingController _c(ChampCalcul ch) => _ctrl.putIfAbsent(ch.cle, () => TextEditingController(text: ch.defaut));
+
+  @override
+  void dispose() {
+    for (final c in _ctrl.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final m = widget.modes[_mode];
+    final valeurs = <String, double>{};
+    var complet = true;
+    for (final ch in m.champs) {
+      final v = lireNombre(_c(ch).text);
+      if (v == null) {
+        complet = false;
+      } else {
+        valeurs[ch.cle] = v;
+      }
+    }
+    List<(String, String, bool)>? res;
+    if (complet) {
+      try {
+        res = m.calcul(valeurs);
+      } catch (_) {
+        res = null;
+      }
+    }
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.titre)),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+        children: [
+          if (widget.modes.length > 1) ...[
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (var i = 0; i < widget.modes.length; i++)
+                ChoiceChip(label: Text(widget.modes[i].nom), selected: i == _mode, onSelected: (_) => setState(() => _mode = i)),
+            ]),
+            const SizedBox(height: 14),
+          ],
+          for (final ch in m.champs) Champ(label: ch.label, ctrl: _c(ch), unite: ch.unite, onChanged: (_) => setState(() {})),
+          Bloc(
+            child: res == null
+                ? const Text('Renseigne toutes les valeurs.', style: Typo.discret)
+                : Column(children: [for (final (l, v, grand) in res) Resultat(label: l, valeur: v, grand: grand)]),
+          ),
+          if (res != null) Formule(m.formule(valeurs)),
+          if (widget.note != null)
+            Padding(padding: const EdgeInsets.only(top: 12), child: Text(widget.note!, style: Typo.discret.copyWith(fontSize: 12.5))),
+        ],
+      ),
+    );
+  }
+}
+
+Widget pt100Page() => CalculateurPage(
+      titre: 'Sonde PT100',
+      note: 'Norme CEI 60751 (R0 = 100 Ω). Mesure 2 fils : la résistance des câbles s\u2019ajoute (≈ 0,385 Ω par °C).',
+      modes: [
+        ModeCalcul(
+          nom: 'Résistance → température',
+          champs: const [ChampCalcul('r', 'Résistance mesurée', 'Ω', '107,79')],
+          calcul: (v) => [('Température', '${fr(pt100Temperature(v['r']!), 2)} °C', true)],
+          formule: (v) => ['R = R0 (1 + A·t + B·t²)  (t ≥ 0 °C)', 'A = 3,9083·10⁻³ ; B = −5,775·10⁻⁷', 'Inversion pour R = ${fr(v['r']!, 2)} Ω'],
+        ),
+        ModeCalcul(
+          nom: 'Température → résistance',
+          champs: const [ChampCalcul('t', 'Température', '°C', '20')],
+          calcul: (v) => [('Résistance', '${fr(pt100Resistance(v['t']!), 3)} Ω', true)],
+          formule: (v) => ['R = 100 × (1 + A·t + B·t²${v['t']! < 0 ? ' + C·(t − 100)·t³' : ''})', 't = ${fr(v['t']!, 1)} °C'],
+        ),
+      ],
+    );
+
+Widget synchronismePage() => CalculateurPage(
+      titre: 'Vitesse de synchronisme',
+      modes: [
+        ModeCalcul(
+          nom: 'Pôles → vitesse',
+          champs: const [ChampCalcul('f', 'Fréquence', 'Hz', '50'), ChampCalcul('p', 'Paires de pôles', 'p', '10')],
+          calcul: (v) => v['p']! <= 0
+              ? null
+              : [
+                  ('Vitesse', '${fr(vitesseSynchronisme(v['f']!, v['p']!), 1)} tr/min', true),
+                  ('Fréquence de rotation', '${fr(vitesseSynchronisme(v['f']!, v['p']!) / 60, 2)} Hz', false),
+                ],
+          formule: (v) => ['n = 60 × f / p', 'n = 60 × ${fr(v['f']!, 1)} / ${fr(v['p']!, 0)}'],
+        ),
+        ModeCalcul(
+          nom: 'Vitesse → pôles',
+          champs: const [ChampCalcul('f', 'Fréquence', 'Hz', '50'), ChampCalcul('n', 'Vitesse', 'tr/min', '300')],
+          calcul: (v) => v['n']! <= 0 ? null : [('Paires de pôles', fr(paresDePolesPour(v['f']!, v['n']!), 2), true)],
+          formule: (v) => ['p = 60 × f / n'],
+        ),
+      ],
+    );
+
+Widget hydrauliquePage() => CalculateurPage(
+      titre: 'Puissance hydraulique',
+      note: 'Chute nette (pertes de charge déduites). ρ = 1000 kg/m³ ; g = 9,80665 m/s².',
+      modes: [
+        ModeCalcul(
+          nom: 'Q, H → P',
+          champs: const [
+            ChampCalcul('q', 'Débit', 'm³/s', '10'),
+            ChampCalcul('h', 'Chute nette', 'm', '100'),
+            ChampCalcul('r', 'Rendement global', '%', '90'),
+          ],
+          calcul: (v) => [
+            ('Puissance utile', '${fr(puissanceHydraulique(v['q']!, v['h']!, rendement: v['r']! / 100) / 1e6, 2)} MW', true),
+            ('Puissance hydraulique', '${fr(puissanceHydraulique(v['q']!, v['h']!) / 1e6, 2)} MW', false),
+          ],
+          formule: (v) => ['P = ρ × g × Q × H × η', '= 1000 × 9,81 × ${fr(v['q']!, 2)} × ${fr(v['h']!, 1)} × ${fr(v['r']! / 100, 2)}'],
+        ),
+      ],
+    );
+
+Widget belierPage() => CalculateurPage(
+      titre: 'Coup de bélier',
+      note: 'Majorant pour une fermeture plus rapide qu\u2019un aller-retour de l\u2019onde. Ordre de grandeur pédagogique : '
+          'il ne remplace pas les études de l\u2019ouvrage.',
+      modes: [
+        ModeCalcul(
+          nom: 'Surpression',
+          champs: const [
+            ChampCalcul('a', 'Célérité de l\u2019onde', 'm/s', '1000'),
+            ChampCalcul('dv', 'Variation de vitesse de l\u2019eau', 'm/s', '1'),
+            ChampCalcul('l', 'Longueur de conduite', 'm', '1000'),
+          ],
+          calcul: (v) => v['a']! <= 0
+              ? null
+              : [
+                  ('Surpression maximale', '${fr(surpressionJoukowsky(v['a']!, v['dv']!) / 1e5, 1)} bar', true),
+                  ('Soit', '${fr(surpressionJoukowsky(v['a']!, v['dv']!) / (rhoEau * g), 0)} mCE', false),
+                  ('Aller-retour de l\u2019onde (2L/a)', '${fr(tempsAllerRetour(v['l']!, v['a']!), 2)} s', false),
+                ],
+          formule: (v) => ['ΔP = ρ × a × Δv  (Joukowsky)', 'T = 2L / a'],
+        ),
+      ],
+    );
+
+Widget statismePage() => CalculateurPage(
+      titre: 'Statisme',
+      modes: [
+        ModeCalcul(
+          nom: 'Écart de fréquence → puissance',
+          champs: const [
+            ChampCalcul('pn', 'Puissance nominale', 'MW', '100'),
+            ChampCalcul('s', 'Statisme', '%', '4'),
+            ChampCalcul('df', 'Écart de fréquence', 'Hz', '-0,1'),
+            ChampCalcul('fn', 'Fréquence nominale', 'Hz', '50'),
+          ],
+          calcul: (v) => v['s']! <= 0 || v['fn']! <= 0
+              ? null
+              : [
+                  ('Variation de puissance', '${fr(deltaPuissanceStatisme(pn: v['pn']!, fn: v['fn']!, deltaF: v['df']!, statismePct: v['s']!), 2)} MW', true),
+                  ('En % de Pn', '${fr(deltaPuissanceStatisme(pn: 100, fn: v['fn']!, deltaF: v['df']!, statismePct: v['s']!), 2)} %', false),
+                ],
+          formule: (v) => ['ΔP / Pn = −(Δf / fn) / s', 'Une baisse de fréquence augmente la puissance.'],
+        ),
+      ],
+    );
+
+Widget page010() => CalculateurPage(
+      titre: 'Signal 0–10 V',
+      modes: [
+        ModeCalcul(
+          nom: 'Tension → grandeur',
+          champs: const [
+            ChampCalcul('debut', 'Début d\u2019échelle', '', '0'),
+            ChampCalcul('fin', 'Fin d\u2019échelle', '', '100'),
+            ChampCalcul('u', 'Tension mesurée', 'V', '5'),
+          ],
+          calcul: (v) => [('Grandeur', fr(grandeurDepuis010(v['u']!, v['debut']!, v['fin']!), 3), true), ('Échelle', '${fr(v['u']! * 10, 1)} %', false)],
+          formule: (v) => ['x = début + U / 10 × (fin − début)', 'Pas de zéro vivant : 0 V ne distingue pas le minimum d\u2019un câble coupé.'],
+        ),
+      ],
+    );

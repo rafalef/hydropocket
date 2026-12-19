@@ -2,9 +2,12 @@
 // question → réponse → fiche de connaissance → carte de révision → révision,
 // puis relecture du stockage par une nouvelle instance (ce qui est affiché est bien ce qui est enregistré).
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hydropocket_pilote/donnees/coffre.dart';
+import 'package:hydropocket_pilote/donnees/encyclopedie.dart';
 import 'package:hydropocket_pilote/donnees/modele.dart';
 import 'package:hydropocket_pilote/main.dart';
 
@@ -24,6 +27,55 @@ Future<void> ecrireDansDialogue(WidgetTester t, String texte) async {
 }
 
 void main() {
+  setUpAll(() => Encyclopedie.charger(File('assets/savoir/encyclopedie.json').readAsStringSync()));
+
+  testWidgets('encyclopédie : lecture, cartes, validation, fiche personnelle liée', (t) async {
+    t.view.physicalSize = const Size(1170, 2532);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    final s = StockageMemoire();
+    final c = Coffre(s);
+    Coffre.instance = c;
+    await c.charger();
+    await t.pumpWidget(const HydroPocketApp());
+    await t.pumpAndSettle();
+
+    await appuyer(t, find.text('Savoir').last);
+    await appuyer(t, find.text('Hydraulique').first);
+    await appuyer(t, find.text('Le coup de bélier'));
+    expect(find.text('Contenu pédagogique'), findsOneWidget);
+    expect(find.text('À relire'), findsOneWidget);
+
+    await appuyer(t, find.text('Tout ajouter à mes révisions'));
+    final n = Encyclopedie.parId('coup-de-belier')!.questions.length;
+    expect(c.donnees.cartesEncyclo('coup-de-belier').length, n);
+    await appuyer(t, find.text('Tout ajouter à mes révisions'));
+    expect(c.donnees.cartesEncyclo('coup-de-belier').length, n, reason: 'pas de doublon');
+
+    await appuyer(t, find.text('Je l\u2019ai relue : je la valide'));
+    await appuyer(t, find.text('Valider'));
+    expect(c.donnees.encyclo['coup-de-belier']!.validee, isNotNull);
+
+    await appuyer(t, find.text('Écrire ma fiche'));
+    await t.enterText(find.byType(TextField).last, 'Chez nous, temps de fermeture réglé à la mise en service.');
+    await t.pumpAndSettle();
+    await appuyer(t, find.widgetWithText(FilledButton, 'Enregistrer'));
+    expect(c.donnees.fichesPersoLieesA('coup-de-belier').single.personnelle, isTrue);
+
+    // Calculateur lié depuis la fiche.
+    await appuyer(t, find.text('Coup de bélier').last);
+    expect(find.textContaining('10,0 bar'), findsOneWidget);
+    await t.pageBack();
+    await t.pumpAndSettle();
+
+    final relu = Coffre(s);
+    await relu.charger();
+    expect(relu.donnees.cartesEncyclo('coup-de-belier').length, n);
+    expect(relu.donnees.encyclo['coup-de-belier']!.validee, isNotNull);
+    expect(relu.donnees.fichesPersoLieesA('coup-de-belier').length, 1);
+    await t.pump(const Duration(seconds: 10));
+  });
+
   testWidgets('parcours complet sans double saisie', (t) async {
     t.view.physicalSize = const Size(1170, 2532);
     t.view.devicePixelRatio = 3;

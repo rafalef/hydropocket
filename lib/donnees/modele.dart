@@ -479,6 +479,15 @@ class CarteRevision {
   }
 }
 
+/// Mon regard sur une fiche pédagogique : validation personnelle et correction éventuelle.
+class SuiviEncyclo {
+  SuiviEncyclo({this.validee, this.correction = ''});
+  DateTime? validee;
+  String correction;
+  Map<String, dynamic> toJson() => {'validee': validee?.toIso8601String(), 'correction': correction};
+  static SuiviEncyclo fromJson(Map<String, dynamic> j) => SuiviEncyclo(validee: _date(j['validee']), correction: _texte(j['correction']));
+}
+
 /// Où se trouve une entrée du carnet.
 class Emplacement {
   Emplacement(this.amenagement, this.tache, this.rubrique, this.entree);
@@ -564,6 +573,7 @@ class Donnees {
   final List<Entree> questions = []; // questions libres, sans fiche
   final List<FicheSavoir> fiches = [];
   final List<CarteRevision> cartes = [];
+  final Map<String, SuiviEncyclo> encyclo = {};
   final List<ElementCorbeille> corbeille = [];
   Reglages reglages = Reglages();
 
@@ -577,6 +587,7 @@ class Donnees {
         'questions': questions.map((q) => q.toJson()).toList(),
         'fiches': fiches.map((f) => f.toJson()).toList(),
         'cartes': cartes.map((c) => c.toJson()).toList(),
+        'encyclo': encyclo.map((k, v) => MapEntry(k, v.toJson())),
         'corbeille': corbeille.map((c) => c.toJson()).toList(),
         'reglages': reglages.toJson(),
       };
@@ -590,6 +601,11 @@ class Donnees {
     d.questions.addAll(_liste(j['questions']).map(Entree.fromJson));
     d.fiches.addAll(_liste(j['fiches']).map(FicheSavoir.fromJson));
     d.cartes.addAll(_liste(j['cartes']).map(CarteRevision.fromJson));
+    if (j['encyclo'] is Map) {
+      (j['encyclo'] as Map).forEach((k, v) {
+        if (v is Map) d.encyclo['$k'] = SuiviEncyclo.fromJson(Map<String, dynamic>.from(v));
+      });
+    }
     d.corbeille.addAll(_liste(j['corbeille']).map(ElementCorbeille.fromJson));
     if (j['reglages'] is Map) d.reglages = Reglages.fromJson(Map<String, dynamic>.from(j['reglages'] as Map));
     return d;
@@ -635,6 +651,12 @@ class Donnees {
 
   List<FicheSavoir> fichesIssuesDe(String id) => fiches.where((f) => f.sources.any((l) => l.id == id)).toList();
   List<CarteRevision> cartesIssuesDe(String id) => cartes.where((c) => c.source?.id == id || c.ficheId == id).toList();
+
+  /// Cartes créées depuis une fiche de l'encyclopédie (source « encyclo », id « fiche#n »).
+  List<CarteRevision> cartesEncyclo(String ficheId) =>
+      cartes.where((c) => c.source?.type == 'encyclo' && c.source!.id.split('#').first == ficheId).toList();
+  List<FicheSavoir> fichesPersoLieesA(String encycloId) =>
+      fiches.where((f) => f.sources.any((l) => l.type == 'encyclo' && l.id == encycloId)).toList();
 
   Tache? tacheParId(String id) {
     for (final (_, t) in toutesTaches) {

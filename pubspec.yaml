@@ -1,7 +1,7 @@
 name: hydropocket_pilote
 description: HydroPocket - compagnon personnel du technicien d'exploitation hydraulique.
 publish_to: 'none'
-version: 0.2.0+2
+version: 0.5.0+5
 
 environment:
   sdk: ^3.5.0
@@ -22,6 +22,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/centrale/
+    - assets/savoir/
   fonts:
     - family: Manrope
       fonts:

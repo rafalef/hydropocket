@@ -2,9 +2,11 @@
 // Accueil · Carnet · Savoir · Outils · Réviser. Entièrement hors ligne ; les données restent sur l'appareil.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 import 'carnet.dart';
 import 'donnees/coffre.dart';
+import 'donnees/encyclopedie.dart';
 import 'donnees/stockage_appareil.dart';
 import 'ecrans/accueil.dart';
 import 'ecrans/reviser.dart';
@@ -21,6 +23,11 @@ Future<void> main() async {
   final coffre = Coffre(await StockageAppareil.ouvrir());
   Coffre.instance = coffre;
   await coffre.charger();
+  try {
+    Encyclopedie.charger(await rootBundle.loadString('assets/savoir/encyclopedie.json'));
+  } catch (_) {
+    // L'appli reste utilisable sans l'encyclopédie.
+  }
   demanderStockagePersistant();
   runApp(const HydroPocketApp());
   // Temps de démarrage : de l'ouverture de la page à la première image affichée.

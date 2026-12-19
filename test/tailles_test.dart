@@ -1,9 +1,12 @@
 // Contrôle de mise en page : chaque écran principal, sur plusieurs tailles d'iPhone et avec un texte agrandi,
 // avec des textes très longs. Un débordement (texte, bouton ou conteneur rogné) fait échouer le test.
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hydropocket_pilote/donnees/coffre.dart';
+import 'package:hydropocket_pilote/donnees/encyclopedie.dart';
 import 'package:hydropocket_pilote/donnees/modele.dart';
 import 'package:hydropocket_pilote/main.dart';
 
@@ -108,9 +111,21 @@ Future<void> tout(WidgetTester t) async {
   await t.pumpAndSettle();
   await aller(find.text(questionLongue).first);
   await defiler();
+  // Encyclopédie : domaine au nom long, fiche complète dépliée.
+  await t.tap(find.text('Savoir').last);
+  await t.pumpAndSettle();
+  await aller(find.text('Barrages et auscultation').first);
+  await aller(find.text('Pourquoi ausculter un barrage'));
+  await aller(find.text('Approfondir'));
+  await defiler();
+  // Calculateur.
+  await aller(find.text('Outils').last);
+  await aller(find.text('Coup de bélier'));
+  await defiler();
 }
 
 void main() {
+  setUpAll(() => Encyclopedie.charger(File('assets/savoir/encyclopedie.json').readAsStringSync()));
   const tailles = {
     'iPhone SE (320 × 568)': Size(320, 568),
     'iPhone 8 (375 × 667)': Size(375, 667),
