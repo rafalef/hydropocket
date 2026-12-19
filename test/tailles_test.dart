@@ -47,7 +47,8 @@ Future<void> tout(WidgetTester t) async {
     }
     await t.ensureVisible(f);
     await t.pumpAndSettle();
-    await t.tap(f);
+    // Appui en haut à gauche de l'élément : jamais sous le bouton flottant.
+    await t.tapAt(t.getTopLeft(f) + const Offset(6, 6));
     await t.pumpAndSettle();
   }
 
