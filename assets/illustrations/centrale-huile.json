@@ -114,10 +114,10 @@
   },
   {
    "n": 14,
-   "x": 0.62,
-   "y": 0.83,
+   "x": 0.85,
+   "y": 0.74,
    "nom": "Eau de refroidissement",
-   "texte": "Raccords d'eau de l'échangeur. Simplification de l'image : le tuyau bleu relie directement les deux raccords ; en réalité, l'eau arrive du circuit de réfrigération et y repart.",
+   "texte": "Arrivée et retour d'eau de l'échangeur, reliés au circuit de réfrigération. Un débit d'eau insuffisant se voit d'abord sur la température de l'huile.",
    "fiche": "refroidissement"
   }
  ]
