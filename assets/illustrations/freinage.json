@@ -1,0 +1,84 @@
+{
+ "format": "hydropocket-illustration",
+ "version": 1,
+ "id": "freinage",
+ "titre": "Freinage mécanique du groupe",
+ "image": "assets/illustrations/freinage.webp",
+ "largeur": 1536,
+ "hauteur": 1024,
+ "origine": "Image générée par ChatGPT sur invite générique, sans texte ; repères ajoutés par HydroPocket.",
+ "reperes": [
+  {
+   "n": 1,
+   "x": 0.45,
+   "y": 0.1,
+   "nom": "Jante du rotor",
+   "texte": "Le bas du rotor de l'alternateur, qui tourne avec toute la ligne d'arbre.",
+   "fiche": "alternateur-synchrone"
+  },
+  {
+   "n": 2,
+   "x": 0.25,
+   "y": 0.25,
+   "nom": "Piste de freinage",
+   "texte": "Couronne d'acier lisse fixée sous la jante, contre laquelle frottent les patins.",
+   "fiche": null
+  },
+  {
+   "n": 3,
+   "x": 0.63,
+   "y": 0.32,
+   "nom": "Patin garni",
+   "texte": "Garniture de friction poussée contre la piste ; elle s'use et produit de la poussière, d'où son contrôle régulier.",
+   "fiche": null
+  },
+  {
+   "n": 4,
+   "x": 0.63,
+   "y": 0.45,
+   "nom": "Ressort de rappel",
+   "texte": "Comprimé quand le frein serre ; dès que la pression tombe, il ramène le piston et décolle le patin de la piste.",
+   "fiche": null
+  },
+  {
+   "n": 5,
+   "x": 0.63,
+   "y": 0.55,
+   "nom": "Piston",
+   "texte": "Poussé vers le haut par la pression, il applique le patin contre la piste.",
+   "fiche": null
+  },
+  {
+   "n": 6,
+   "x": 0.63,
+   "y": 0.66,
+   "nom": "Chambre de pression",
+   "texte": "Reçoit l'air comprimé (ou l'huile, selon les groupes) qui fait monter le piston.",
+   "fiche": null
+  },
+  {
+   "n": 7,
+   "x": 0.65,
+   "y": 0.8,
+   "nom": "Arrivée de pression",
+   "texte": "Alimentation commune à tous les freins, pilotée par la séquence d'arrêt.",
+   "fiche": "sequences-demarrage-arret"
+  },
+  {
+   "n": 8,
+   "x": 0.2,
+   "y": 0.53,
+   "nom": "Frein au repos",
+   "texte": "Patin légèrement écarté de la piste : le groupe tourne librement. Un frein qui reste collé chauffe et use la piste.",
+   "fiche": null
+  },
+  {
+   "n": 9,
+   "x": 0.25,
+   "y": 0.78,
+   "nom": "Socle",
+   "texte": "Support fixe ancré dans le béton, qui reprend l'effort de freinage.",
+   "fiche": null
+  }
+ ]
+}
