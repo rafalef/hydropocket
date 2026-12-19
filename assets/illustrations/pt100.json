@@ -1,0 +1,84 @@
+{
+ "format": "hydropocket-illustration",
+ "version": 1,
+ "id": "pt100",
+ "titre": "Sonde PT100 en doigt de gant",
+ "image": "assets/illustrations/pt100.webp",
+ "largeur": 1536,
+ "hauteur": 1024,
+ "origine": "Image générée par ChatGPT sur invite générique, sans texte ; repères ajoutés par HydroPocket.",
+ "reperes": [
+  {
+   "n": 1,
+   "x": 0.05,
+   "y": 0.33,
+   "nom": "Fluide mesuré",
+   "texte": "Huile (ou eau, ou air) dont on veut la température.",
+   "fiche": null
+  },
+  {
+   "n": 2,
+   "x": 0.1,
+   "y": 0.47,
+   "nom": "Élément sensible",
+   "texte": "Petite résistance de platine : 100 Ω à 0 °C, environ 138,5 Ω à 100 °C. Sa résistance monte avec la température, de façon presque linéaire.",
+   "fiche": null
+  },
+  {
+   "n": 3,
+   "x": 0.145,
+   "y": 0.505,
+   "nom": "Poudre isolante",
+   "texte": "Isole l'élément électriquement tout en lui transmettant la chaleur.",
+   "fiche": null
+  },
+  {
+   "n": 4,
+   "x": 0.3,
+   "y": 0.43,
+   "nom": "Doigt de gant",
+   "texte": "Tube fermé qui protège la sonde : on peut la retirer sans vidanger le circuit. En contrepartie, il ralentit la réponse en température.",
+   "fiche": null
+  },
+  {
+   "n": 5,
+   "x": 0.38,
+   "y": 0.48,
+   "nom": "Fils de liaison",
+   "texte": "Trois fils : le troisième sert à mesurer la résistance des fils pour la soustraire, sinon une longue liaison fausserait la mesure.",
+   "fiche": null
+  },
+  {
+   "n": 6,
+   "x": 0.53,
+   "y": 0.36,
+   "nom": "Raccord fileté",
+   "texte": "Se visse dans un piquage de la tuyauterie ou du palier.",
+   "fiche": null
+  },
+  {
+   "n": 7,
+   "x": 0.79,
+   "y": 0.54,
+   "nom": "Bornier",
+   "texte": "Trois bornes où arrivent les fils de la sonde et le câble vers l'automate ou le transmetteur.",
+   "fiche": "boucle-4-20"
+  },
+  {
+   "n": 8,
+   "x": 0.82,
+   "y": 0.22,
+   "nom": "Tête de raccordement",
+   "texte": "Boîtier étanche qui protège le bornier.",
+   "fiche": null
+  },
+  {
+   "n": 9,
+   "x": 0.8,
+   "y": 0.77,
+   "nom": "Presse-étoupe",
+   "texte": "Fait entrer le câble en gardant la tête étanche.",
+   "fiche": null
+  }
+ ]
+}
