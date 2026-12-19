@@ -1,0 +1,108 @@
+{
+ "format": "hydropocket-illustration",
+ "version": 1,
+ "id": "excitation",
+ "titre": "Excitation sans balais à diodes tournantes",
+ "image": "assets/illustrations/excitation.webp",
+ "largeur": 1536,
+ "hauteur": 1024,
+ "origine": "Image générée par ChatGPT sur invite générique, sans texte ; repères ajoutés par HydroPocket.",
+ "reperes": [
+  {
+   "n": 1,
+   "x": 0.08,
+   "y": 0.3,
+   "nom": "Carcasse de l'excitatrice",
+   "texte": "Partie fixe qui porte l'inducteur de l'excitatrice.",
+   "fiche": null
+  },
+  {
+   "n": 2,
+   "x": 0.23,
+   "y": 0.34,
+   "nom": "Inducteur fixe de l'excitatrice",
+   "texte": "Bobines fixes alimentées en courant continu par le régulateur de tension : c'est le seul réglage de l'excitation, et il se fait sur une partie fixe, sans contact glissant.",
+   "fiche": "reglage-tension-reactif"
+  },
+  {
+   "n": 3,
+   "x": 0.26,
+   "y": 0.5,
+   "nom": "Induit tournant de l'excitatrice",
+   "texte": "Enroulement qui tourne avec l'arbre dans le champ de l'inducteur : il produit un courant alternatif.",
+   "fiche": "alternateur-synchrone"
+  },
+  {
+   "n": 4,
+   "x": 0.09,
+   "y": 0.52,
+   "nom": "Palier",
+   "texte": "Partie fixe qui supporte l'arbre.",
+   "fiche": null
+  },
+  {
+   "n": 5,
+   "x": 0.42,
+   "y": 0.4,
+   "nom": "Roue de diodes",
+   "texte": "Disque monté sur l'arbre qui tourne avec lui : il porte le pont de diodes qui redresse le courant de l'induit.",
+   "fiche": "alternateur-synchrone"
+  },
+  {
+   "n": 6,
+   "x": 0.46,
+   "y": 0.42,
+   "nom": "Diodes",
+   "texte": "Redressent le courant alternatif de l'induit en courant continu pour les pôles de l'alternateur.",
+   "fiche": null
+  },
+  {
+   "n": 7,
+   "x": 0.48,
+   "y": 0.56,
+   "nom": "Fusibles",
+   "texte": "Protègent le pont : une diode en défaut est isolée par son fusible.",
+   "fiche": null
+  },
+  {
+   "n": 8,
+   "x": 0.535,
+   "y": 0.62,
+   "nom": "Anneaux de liaison",
+   "texte": "Barres en cuivre qui collectent le courant redressé.",
+   "fiche": null
+  },
+  {
+   "n": 9,
+   "x": 0.63,
+   "y": 0.47,
+   "nom": "Conducteurs le long de l'arbre",
+   "texte": "Fixés sur l'arbre, ils amènent le courant continu à la roue polaire. Tout, de l'induit de l'excitatrice aux pôles, tourne ensemble : pas de balais ni de bagues.",
+   "fiche": "alternateur-synchrone"
+  },
+  {
+   "n": 10,
+   "x": 0.7,
+   "y": 0.45,
+   "nom": "Palier de l'alternateur",
+   "texte": "Partie fixe que l'arbre traverse, avec les conducteurs qui tournent avec lui.",
+   "fiche": null
+  },
+  {
+   "n": 11,
+   "x": 0.88,
+   "y": 0.3,
+   "nom": "Pôle de la roue polaire",
+   "texte": "Pôle bobiné de l'alternateur, alimenté par le courant continu venu des diodes : il crée le champ tournant.",
+   "fiche": "alternateur-synchrone"
+  },
+  {
+   "n": 12,
+   "x": 0.4,
+   "y": 0.83,
+   "nom": "Bâti",
+   "texte": "Structure fixe commune.",
+   "fiche": null
+  }
+ ]
+}
