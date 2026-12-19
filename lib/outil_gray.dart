@@ -8,7 +8,11 @@ import 'theme.dart';
 import 'outils.dart';
 
 class CodeGrayPage extends StatefulWidget {
-  const CodeGrayPage({super.key});
+  const CodeGrayPage({super.key, this.titre, this.talon, this.resolution});
+  /// Réglages d'un codeur enregistré dans les repères d'un aménagement (facultatif).
+  final String? titre;
+  final String? talon;
+  final String? resolution;
 
   @override
   State<CodeGrayPage> createState() => _CodeGrayPageState();
@@ -16,8 +20,8 @@ class CodeGrayPage extends StatefulWidget {
 
 class _CodeGrayPageState extends State<CodeGrayPage> {
   final _bits = TextEditingController(text: '000110101101');
-  final _resolution = TextEditingController(text: '0,01');
-  final _talon = TextEditingController(text: '100');
+  late final _resolution = TextEditingController(text: (widget.resolution?.isNotEmpty ?? false) ? widget.resolution : '0,01');
+  late final _talon = TextEditingController(text: (widget.talon?.isNotEmpty ?? false) ? widget.talon : '100');
 
   @override
   void dispose() {
@@ -43,7 +47,7 @@ class _CodeGrayPageState extends State<CodeGrayPage> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 60),
         children: [
-          const TitreEcran('Code de Gray', surtitre: 'Calculateur'),
+          TitreEcran(widget.titre ?? 'Code de Gray', surtitre: widget.titre == null ? 'Calculateur' : 'Décoder une lecture'),
           Bloc(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               TextField(
@@ -102,9 +106,11 @@ class _CodeGrayPageState extends State<CodeGrayPage> {
               ]),
             ),
           const SizedBox(height: 12),
-          const Text(
-            'Exemple fictif. La résolution et le talon d\u2019un codeur réel sont ceux de sa documentation : le talon saisi ici n\u2019est pas enregistré.',
-            style: TextStyle(color: kGrisFonce, fontSize: 12.5, height: 1.4),
+          Text(
+            widget.titre == null
+                ? 'Exemple fictif. La résolution et le talon d\u2019un codeur réel sont ceux de sa documentation : le talon saisi ici n\u2019est pas enregistré.'
+                : 'Talon et résolution repris des repères de l\u2019aménagement.',
+            style: const TextStyle(color: kGrisFonce, fontSize: 12.5, height: 1.4),
           ),
         ],
       ),

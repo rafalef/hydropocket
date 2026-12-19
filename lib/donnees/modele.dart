@@ -161,19 +161,104 @@ class Tache {
   }
 }
 
+/// Catégories de repères d'un aménagement (données saisies par l'utilisateur, gardées sur l'appareil).
+const kCategoriesReperes = {'cote': 'Cotes', 'qr': 'Débits réservés', 'codeur': 'Codeurs', 'info': 'Autres repères'};
+
+/// Valeur de référence propre à un aménagement : cote, débit réservé, codeur, autre.
+class RepereSite {
+  RepereSite({required this.id, required this.categorie, this.libelle = '', Map<String, String>? champs, this.source = ''})
+      : champs = champs ?? {};
+  final String id;
+  String categorie; // cote | qr | codeur | info
+  String libelle;
+  final Map<String, String> champs;
+  /// Document d'origine et sa date, pour savoir d'où vient la valeur.
+  String source;
+
+  String champ(String c) => champs[c] ?? '';
+
+  Map<String, dynamic> toJson() => {'id': id, 'c': categorie, 'l': libelle, if (champs.isNotEmpty) 'x': champs, if (source.isNotEmpty) 's': source};
+  static RepereSite fromJson(Map<String, dynamic> j) => RepereSite(
+        id: _texte(j['id']).isEmpty ? nouvelId() : _texte(j['id']),
+        categorie: _texte(j['c']).isEmpty ? 'info' : _texte(j['c']),
+        libelle: _texte(j['l']),
+        champs: j['x'] is Map ? {for (final e in (j['x'] as Map).entries) '${e.key}': _texte(e.value)} : null,
+        source: _texte(j['s']),
+      );
+
+  /// Débit réservé en vigueur à une date (période jj/mm → jj/mm, éventuellement à cheval sur l'année).
+  /// Sans période : en vigueur toute l'année.
+  bool enVigueur(DateTime jour) {
+    if (categorie != 'qr') return false;
+    final du = _jourMois(champ('du')), au = _jourMois(champ('au'));
+    if (du == null || au == null) return true;
+    final x = jour.month * 100 + jour.day;
+    return du <= au ? (x >= du && x <= au) : (x >= du || x <= au);
+  }
+
+  static int? _jourMois(String t) {
+    final m = RegExp(r'^\s*(\d{1,2})\s*/\s*(\d{1,2})\s*$').firstMatch(t);
+    if (m == null) return null;
+    final j = int.parse(m[1]!), mo = int.parse(m[2]!);
+    if (j < 1 || j > 31 || mo < 1 || mo > 12) return null;
+    return mo * 100 + j;
+  }
+}
+
 class Amenagement {
   Amenagement(this.id, this.nom);
   final String id;
   String nom;
   final List<Tache> taches = [];
+  final List<RepereSite> reperes = [];
 
-  Map<String, dynamic> toJson() => {'id': id, 'nom': nom, 'taches': taches.map((t) => t.toJson()).toList()};
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'nom': nom,
+        'taches': taches.map((t) => t.toJson()).toList(),
+        if (reperes.isNotEmpty) 'reperes': reperes.map((r) => r.toJson()).toList(),
+      };
 
   static Amenagement fromJson(Map<String, dynamic> j) {
     final a = Amenagement(_texte(j['id']), _texte(j['nom']));
     a.taches.addAll(_liste(j['taches']).map(Tache.fromJson));
+    a.reperes.addAll(_liste(j['reperes']).map(RepereSite.fromJson));
     return a;
   }
+
+  List<RepereSite> reperesDe(String categorie) => reperes.where((r) => r.categorie == categorie).toList();
+}
+
+/// Import de repères (fichier « hydropocket-reperes ») : ajoute sans rien remplacer.
+/// Rapproche les aménagements par leur nom (sans tenir compte des accents ni de la casse),
+/// crée ceux qui manquent, ignore les repères déjà présents à l'identique.
+({int amenagementsCrees, int reperesAjoutes, int doublons}) importerReperes(Donnees d, Map<String, dynamic> j) {
+  if (j['format'] != 'hydropocket-reperes') throw const FormatException('Ce fichier n\u2019est pas un fichier de repères HydroPocket.');
+  String cle(String s) => s.toLowerCase().replaceAll(RegExp(r'[àâä]'), 'a').replaceAll(RegExp(r'[éèêë]'), 'e').replaceAll(RegExp(r'[îï]'), 'i')
+      .replaceAll(RegExp(r'[ôö]'), 'o').replaceAll(RegExp(r'[ùûü]'), 'u').replaceAll('ç', 'c').replaceAll(RegExp(r'[^a-z0-9]'), '');
+  String empreinte(RepereSite r) => '${r.categorie}|${cle(r.libelle)}|${(r.champs.entries.toList()..sort((a, b) => a.key.compareTo(b.key))).map((e) => '${e.key}=${e.value}').join(';')}';
+  var crees = 0, ajoutes = 0, doublons = 0;
+  for (final ja in _liste(j['amenagements'])) {
+    final nom = _texte(ja['nom']).trim();
+    if (nom.isEmpty) continue;
+    var a = d.amenagements.where((x) => cle(x.nom) == cle(nom)).firstOrNull;
+    if (a == null) {
+      a = Amenagement(nouvelId(), nom);
+      d.amenagements.add(a);
+      crees++;
+    }
+    final existants = a.reperes.map(empreinte).toSet();
+    for (final jr in _liste(ja['reperes'])) {
+      final r = RepereSite.fromJson({...jr, 'id': nouvelId()});
+      if (existants.add(empreinte(r))) {
+        a.reperes.add(r);
+        ajoutes++;
+      } else {
+        doublons++;
+      }
+    }
+  }
+  return (amenagementsCrees: crees, reperesAjoutes: ajoutes, doublons: doublons);
 }
 
 /// Note ou question prise au vol, pas encore rangée (« À classer »).
@@ -626,7 +711,7 @@ class Donnees {
   bool get estVide => amenagements.isEmpty && aClasser.isEmpty && questions.isEmpty && fiches.isEmpty && cartes.isEmpty;
 
   Map<String, dynamic> toJson() => {
-        'schema': 5,
+        'schema': 6,
         'amenagements': amenagements.map((a) => a.toJson()).toList(),
         'aClasser': aClasser.map((n) => n.toJson()).toList(),
         'modeles': modeles.map((m) => m.toJson()).toList(),

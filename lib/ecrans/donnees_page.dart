@@ -1,5 +1,7 @@
 // HydroPocket — données et sauvegardes : copies automatiques, intégrité, export chiffré, restauration, corbeille.
 
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 import '../donnees/chiffrement.dart';
@@ -137,6 +139,40 @@ class _DonneesPageState extends State<DonneesPage> {
     }
   }
 
+  /// Ajoute des repères (cotes, débits réservés, codeurs…) sans rien remplacer.
+  Future<void> _importerReperes() async {
+    var texte = await choisirFichier();
+    if (texte == null || !mounted) return;
+    try {
+      if (estChiffre(texte)) {
+        final mdp = await saisir(context, 'Mot de passe du fichier', secret: true, valider: 'Déchiffrer');
+        if (mdp == null || !mounted) return;
+        texte = await dechiffrer(texte, mdp);
+      }
+      final j = jsonDecode(texte) as Map<String, dynamic>;
+      final essai = Donnees.fromJson(c.donnees.toJson());
+      final apercu = importerReperes(essai, j);
+      if (!mounted) return;
+      final ok = await confirmer(
+        context,
+        '${apercu.reperesAjoutes} repère(s) à ajouter, ${apercu.amenagementsCrees} aménagement(s) à créer'
+        '${apercu.doublons > 0 ? ', ${apercu.doublons} déjà présent(s) ignoré(s)' : ''}.\n\nRien n\u2019est remplacé ni supprimé. '
+        'Une copie de l\u2019état actuel est faite avant.',
+        titre: 'Importer ?',
+        action: 'Importer',
+      );
+      if (!ok) return;
+      await c.creerSauvegarde('Avant import de repères');
+      late ({int amenagementsCrees, int reperesAjoutes, int doublons}) r;
+      await c.modifier(() => r = importerReperes(c.donnees, j));
+      if (mounted) annoncer(context, '${r.reperesAjoutes} repère(s) importé(s)');
+    } on MotDePasseIncorrect catch (e) {
+      if (mounted) annoncer(context, '$e');
+    } catch (e) {
+      if (mounted) annoncer(context, 'Import impossible : $e');
+    }
+  }
+
   Future<void> _collerTexte() async {
     final t = await saisir(context, 'Coller une sauvegarde', long: true, aide: 'Texte d\u2019une ancienne sauvegarde copiée');
     if (t == null || t.isEmpty) return;
@@ -240,6 +276,11 @@ class _DonneesPageState extends State<DonneesPage> {
                         child: const Text('Coller un texte', style: TextStyle(color: kGris)),
                       ),
                     ]),
+                    TextButton.icon(
+                      onPressed: _occupe ? null : _importerReperes,
+                      icon: const Icon(Icons.playlist_add_rounded, size: 19),
+                      label: const Text('Importer des repères d\u2019aménagements'),
+                    ),
                   ]),
                 ),
                 TitreSection('Copies dans le téléphone · ${copies.length}', action: 'Vérifier', onAction: _verifierTout),

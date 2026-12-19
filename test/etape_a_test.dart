@@ -45,8 +45,7 @@ void main() {
       final v4 = d.toJson()..['schema'] = 4;
       v4.remove('resultats');
       final v5 = migrer(jsonDecode(jsonEncode(v4)) as Map<String, dynamic>);
-      expect(v5['schema'], 5);
-      expect(kSchemaActuel, 5);
+      expect(v5['schema'], kSchemaActuel);
       expect(textesSaisis(v5)..sort(), textesSaisis(v4)..sort());
       final relu = Donnees.fromJson(v5);
       expect(relu.resultats, isEmpty);

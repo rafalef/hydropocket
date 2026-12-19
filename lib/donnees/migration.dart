@@ -7,7 +7,7 @@ import 'dart:convert';
 import 'modele.dart' show modelesParDefaut;
 
 /// Format actuel des données.
-const kSchemaActuel = 5;
+const kSchemaActuel = 6;
 
 class ErreurDonnees implements Exception {
   ErreurDonnees(this.message);
@@ -36,6 +36,7 @@ Map<String, dynamic> migrer(Map<String, dynamic> brut) {
   if (s < 3) j = _de2Vers3(j);
   if (s < 4) j = _de3Vers4(j);
   if (s < 5) j = _de4Vers5(j);
+  if (s < 6) j = Map<String, dynamic>.from(j)..['schema'] = 6; // format 6 : repères par aménagement, champ facultatif
   return j;
 }
 
@@ -215,6 +216,11 @@ List<String> textesSaisis(Map<String, dynamic> j) {
   for (final a in (j['amenagements'] as List?) ?? const []) {
     if (a is! Map) continue;
     out.add('${a['nom']}');
+    for (final r in (a['reperes'] as List?) ?? const []) {
+      if (r is! Map) continue;
+      out.add('${r['l']}');
+      if (r['x'] is Map) out.addAll((r['x'] as Map).values.map((v) => '$v'));
+    }
     for (final t in (a['taches'] as List?) ?? const []) {
       if (t is! Map) continue;
       out.add('${t['nom']}');

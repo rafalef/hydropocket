@@ -3,6 +3,8 @@
 
 import 'package:flutter/material.dart';
 
+import 'reperes.dart';
+
 import '../carnet.dart';
 import '../donnees/coffre.dart';
 import '../donnees/modele.dart';
@@ -140,6 +142,7 @@ class AccueilPage extends StatelessWidget {
                       child: q.carte(context, onTap: () => repondreQuestion(context, q.entree, lien: q.lien)),
                     ),
                 ],
+                const DebitsReservesDuJour(),
                 const TitreSection('Question du jour'),
                 const QuestionDuJour(),
                 if (d.cartes.isNotEmpty || d.fiches.isNotEmpty) ...[

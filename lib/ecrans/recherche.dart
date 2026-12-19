@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../carnet.dart';
 import '../donnees/coffre.dart';
 import '../donnees/encyclopedie.dart';
+import '../donnees/modele.dart';
 import 'encyclopedie.dart';
 import '../explorer.dart';
 import '../outils.dart';
@@ -13,6 +14,7 @@ import 'a_classer.dart';
 import 'questions.dart';
 import 'reviser.dart';
 import 'savoir_fiches.dart';
+import 'reperes.dart';
 
 class Resultat {
   Resultat(this.groupe, this.titre, this.chemin, this.extrait, this.icone, this.couleur, this.ouvrir, this.score);
@@ -61,6 +63,12 @@ List<Resultat> rechercher(String requete) {
     if (trouve(a.nom)) {
       r.add(Resultat('Carnet', a.nom, 'Aménagement', null, Icons.water_rounded, kTurquoise,
           (ctx) => Navigator.push(ctx, MaterialPageRoute(builder: (_) => AmenagementPage(a))), 3));
+    }
+    for (final rp in a.reperes) {
+      final tout = '${rp.libelle} ${a.nom} ${kCategoriesReperes[rp.categorie] ?? ''} ${rp.champs.values.join(' ')} ${rp.source}';
+      if (!trouve(tout)) continue;
+      r.add(Resultat('Repères', '${a.nom} · ${rp.libelle}', kCategoriesReperes[rp.categorie] ?? '', resumeRepere(rp), Icons.push_pin_outlined,
+          kTurquoise, (ctx) => Navigator.push(ctx, MaterialPageRoute(builder: (_) => AmenagementPage(a))), 4));
     }
     for (final t in a.taches) {
       void ouvrir(BuildContext ctx) => Navigator.push(ctx, MaterialPageRoute(builder: (_) => TachePage(a, t)));
@@ -150,7 +158,7 @@ class _RecherchePageState extends State<RecherchePage> {
   Widget build(BuildContext context) {
     final res = rechercher(_q);
     final groupes = <String, List<Resultat>>{};
-    for (final g in ['Savoir', 'Questions', 'Carnet', 'Notes', 'Révision', 'Outils']) {
+    for (final g in ['Repères', 'Savoir', 'Questions', 'Carnet', 'Notes', 'Révision', 'Outils']) {
       final l = res.where((r) => r.groupe == g).toList();
       if (l.isNotEmpty) groupes[g] = l;
     }
