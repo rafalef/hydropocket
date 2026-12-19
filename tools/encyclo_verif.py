@@ -60,6 +60,24 @@ SOURCES = {
  "doc-freinage-elec": {"titre": "Information on electrical braking (document de fabricant LA 2675EN, diffusé sur Scribd)", "auteur": "Fabricant non précisé", "annee": "s. d.", "url": "https://es.scribd.com/document/290953370/Information-on-Electrical-Braking", "acces": "ouvert"},
  "ets-sabourin-dd": {"titre": "ENR811 Hydraulique et hydroélectricité : les enjeux du développement durable (notes de cours, licence CC BY 4.0)", "auteur": "M. Sabourin, ÉTS Montréal", "annee": "2021", "url": "https://ena.etsmtl.ca/pluginfile.php/1364223/mod_resource/content/1/15.2_PubPapier.pdf", "acces": "ouvert"},
  "spunei-2025": {"titre": "Study on determining the efficiency of a high-power hydrogenerator using the calorimetric method (Energies 18, 4813)", "auteur": "E. Spunei et al.", "annee": "2025", "url": "https://www.mdpi.com/1996-1073/18/18/4813", "acces": "ouvert"},
+ "accessscience-hg": {"titre": "Hydroelectric generator (extrait d'encyclopédie)", "auteur": "AccessScience, McGraw-Hill", "annee": "s. d.", "url": "https://static-as-mhp.semcs.net/content/hydroelectric-generator/328300", "acces": "ouvert"},
+ "msila-tension": {"titre": "Réglage de la tension (support de cours)", "auteur": "Université de M'Sila", "annee": "s. d.", "url": "https://elearning.univ-msila.dz/moodle/mod/resource/view.php?id=78656", "acces": "ouvert"},
+ "mooc-grenoble": {"titre": "MOOC Énergie électrique, retour sur la semaine 1 (production et consommation de réactif)", "auteur": "Université Grenoble Alpes (FUN MOOC)", "annee": "s. d.", "url": "https://lms.fun-mooc.fr/asset-v1:grenoblealpes+92005+session02+type@asset+block/retour_semaine_1.pdf", "acces": "ouvert"},
+ "maroc-ms": {"titre": "Fonction convertir : machines synchrones triphasées (cours)", "auteur": "Moutamadris", "annee": "2022", "url": "https://moutamadris.ma/wp-content/uploads/2022/05/Fonction-Convertir-Machines-synchrones-triphases-Cours.pdf", "acces": "ouvert"},
+ "lhb-1972": {"titre": "Article sur les lois de fermeture du distributeur, surpression et survitesse (La Houille Blanche, 1972, n° 5)", "auteur": "La Houille Blanche", "annee": "1972", "url": "https://www.shf-lhb.org/articles/lhb/pdf/1972/05/lhb1972038.pdf", "acces": "ouvert"},
+ "lhb-1998": {"titre": "Article sur le déclenchement des groupes Kaplan : survitesse et durées de fermeture (La Houille Blanche, 1998, n° 3)", "auteur": "La Houille Blanche", "annee": "1998", "url": "https://www.shf-lhb.org/articles/lhb/pdf/1998/03/lhb1998052.pdf", "acces": "ouvert"},
+ "ets-sabourin-roles": {"titre": "ENR811 : rôle hydraulique des composantes de la turbine (notes de cours, CC BY 4.0)", "auteur": "M. Sabourin, ÉTS Montréal", "annee": "2021", "url": "https://ena.etsmtl.ca/pluginfile.php/1365663/mod_resource/content/1/15.5_PubPapier.pdf", "acces": "ouvert"},
+ "poly-francis": {"titre": "Turbines Francis (support de cours)", "auteur": "Polytechnique Montréal", "annee": "s. d.", "url": "https://moodle.polymtl.ca/mod/resource/view.php?id=401736", "acces": "ouvert"},
+ "gunt-turbines": {"titre": "Connaissances de base en turbines hydrauliques", "auteur": "GUNT Hamburg", "annee": "s. d.", "url": "https://gunt.de/images/download/Connaissances-de-base-en-turbines-hydrauliques_french.pdf", "acces": "ouvert"},
+ "se-onan": {"titre": "FAQ FA180175 : classes de refroidissement des transformateurs", "auteur": "Schneider Electric", "annee": "s. d.", "url": "https://www.se.com/vn/en/faqs/FA180175/", "acces": "ouvert"},
+ "us12488928": {"titre": "Brevet US 12 488 928 — séchage d'un transformateur à refroidissement multiétagé (définitions ONAN, ODAF)", "auteur": "USPTO", "annee": "s. d.", "url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12488928", "acces": "ouvert"},
+ "ensicaen-transfo": {"titre": "Électrotechnique, chapitre 4 : le transformateur", "auteur": "ENSICAEN", "annee": "s. d.", "url": "https://foad.ensicaen.fr/pluginfile.php/67227/mod_folder/content/0/cm/ch4_transformateur.pdf", "acces": "ouvert"},
+ "uclouvain-transfo": {"titre": "ELEC2753, chapitre 1 : le transformateur monophasé", "auteur": "E. Matagne, UCLouvain", "annee": "s. d.", "url": "https://perso.uclouvain.be/ernest.matagne/ELEC2753/SEM00/2753C01.DOC", "acces": "ouvert"},
+ "ti-elec-schema": {"titre": "Électricien industriel, module 2, chapitre 2 : lire un schéma électrique", "auteur": "Travail-Industrie (formation en ligne)", "annee": "consulté en décembre 2026", "url": "https://travail-industrie.com/nos-formations/formation-electricien-electrotechnicien-industriel/module/2/chapitre/2", "acces": "ouvert"},
+ "abcclim-schema": {"titre": "Lecture d'un schéma électrique", "auteur": "ABCclim", "annee": "s. d.", "url": "https://www.abcclim.net/lecture-schema-electrique.html", "acces": "ouvert"},
+ "msila-schemas": {"titre": "Schémas électriques : représentations unifilaire, multifilaire, développée", "auteur": "Université de M'Sila", "annee": "s. d.", "url": "https://elearning.univ-msila.dz/moodle/mod/resource/view.php?id=134403", "acces": "ouvert"},
+ "umc-hydraulique": {"titre": "Introduction à l'hydraulique, annexe 2 : symboles NF ISO 1219-1", "auteur": "H. Hamdi, Université Frères Mentouri Constantine 1", "annee": "2019-2020", "url": "https://telum.umc.edu.dz/pluginfile.php/161784/mod_resource/content/7/introduction_hydraulique_v4.pdf", "acces": "ouvert"},
+ "wiki-protection": {"titre": "Power system protection (zones de protection)", "auteur": "Wikipédia (anglais)", "annee": "consulté en décembre 2026", "url": "https://en.wikipedia.org/wiki/Power_system_protection", "acces": "ouvert"},
  "franc-michel": {"titre": "Fundamentals of Cavitation (ISBN 978-1-4020-2232-6)", "auteur": "J.-P. Franc, J.-M. Michel", "annee": "Kluwer, 2004", "url": "", "acces": "ouvrage, non consulté ici"},
  "avellan-2004": {"titre": "Introduction to Cavitation in Hydraulic Machinery", "auteur": "F. Avellan, EPFL", "annee": "2004", "url": "https://infoscience.epfl.ch/record/254965", "acces": "ouvert, texte intégral non consulté ici"},
 }
@@ -69,6 +87,9 @@ def A(texte, type, etat, *refs):
 
 # Textes modifiés lors de la vérification (remplacements exacts dans les fiches générées).
 CORRECTIONS = {
+ "alternateur-synchrone": {"Rendement d'un grand alternateur : souvent supérieur à 97 %.": "Rendement d'un alternateur hydraulique : supérieur à 98 %."},
+ "puissances-active-reactive": {"cos φ nominal fréquent d'un alternateur : de l'ordre de 0,85 à 0,95.": "cos φ nominal courant d'un grand alternateur hydraulique : de l'ordre de 0,9 à 0,95."},
+ "transformateur-groupe": {"Rendement d'un grand transformateur : souvent au-delà de 99 %.": "Rendement d'un transformateur : supérieur à 98 %, davantage pour les grandes unités."},
  "paliers-hydrodynamiques": {
   "Épaisseur du film d'huile : quelques dizaines de micromètres.": "Épaisseur du film d'huile : de quelques dizaines à une centaine de micromètres.",
   "il flotte sur un film de quelques dizaines de micromètres.": "il flotte sur un film de quelques dizaines à une centaine de micromètres.",
@@ -152,8 +173,8 @@ AFFIRMATIONS = {
   A("La puissance active fournie vient de la puissance mécanique de la turbine (aux pertes près) ; le réactif dépend du courant d'excitation.", "relation", "verifiee2", ("lorraine-dufour", "diapositive « Alternateur synchrone : puissances », Pa = Pm − PJs"), ("mila-ms", "p. 12–13")),
   A("À P égale, un cos φ plus faible impose un courant plus élevé, donc plus de pertes (proportionnelles à I²).", "relation", "demontree", ("mila-elt", "P = U·I·cos φ, d'où I = P / (U·cos φ)")),
   A("Énergie = puissance × durée : 1 MW pendant 1 h = 1 MWh.", "relation", "demontree"),
-  A("cos φ nominal fréquent d'un alternateur : de l'ordre de 0,85 à 0,95.", "valeur", "a_verifier"),
-  A("Moteurs, transformateurs et lignes consomment du réactif ; le réseau en a besoin pour tenir sa tension.", "fonctionnement", "a_verifier"),
+  A("Facteur de puissance nominal courant des grands alternateurs hydrauliques : 0,9 à 0,95.", "valeur", "verifiee", ("accessscience-hg", "§ caractéristiques nominales")),
+  A("Les éléments inductifs (bobines, donc moteurs et transformateurs) consomment du réactif ; il faut en produire localement (alternateurs, condensateurs) pour tenir la tension.", "fonctionnement", "verifiee2", ("mooc-grenoble", "§ puissance réactive"), ("msila-tension", "§ chute de tension dans une ligne")),
  ],
  "alternateur-synchrone": [
   A("f = p·n / 60 (f en Hz, n en tr/min, p en paires de pôles).", "relation", "verifiee2", ("umc-ms", "« Relation entre vitesse de rotation et fréquence »"), ("biskra-ms", "§ 2.1, équation (1)")),
@@ -161,8 +182,8 @@ AFFIRMATIONS = {
   A("Les alternateurs hydrauliques tournent lentement et ont beaucoup de pôles (exemple : p = 40 à 75 tr/min).", "valeur", "verifiee2", ("umc-ms", "« Remarques »"), ("biskra-ms", "§ 1 (jusqu'à 60 pôles à 100 tr/min)")),
   A("La vitesse de rotation est liée à la fréquence : couplé, l'alternateur tourne au synchronisme imposé par le réseau.", "relation", "verifiee", ("lorraine-dufour", "diapositive « Polarité » : Ω = ω / p")),
   A("Ouvrir la turbine augmente la puissance active fournie ; l'excitation agit surtout sur le réactif.", "relation", "verifiee2", ("lorraine-dufour", "Pa = Pm − PJs"), ("mila-ms", "p. 12–13")),
-  A("Rendement d'un grand alternateur : souvent supérieur à 97 %.", "valeur", "a_verifier"),
-  A("La tension produite dépend surtout du courant d'excitation et de la vitesse.", "relation", "a_verifier", ("biskra-ms", "expression de la f.é.m., à relire")),
+  A("Rendement d'un alternateur hydraulique : supérieur à 98 %.", "valeur", "verifiee", ("ets-sabourin-dd", "§ 1, efficacité énergétique et environnementale")),
+  A("La f.é.m. vaut E = K·f·N·Φ : elle dépend de la vitesse (via f) et du flux, lui-même proportionnel au courant d'excitation hors saturation.", "relation", "verifiee2", ("umc-ms", "§ f.é.m. : Φ proportionnel au courant inducteur"), ("maroc-ms", "§ valeur efficace de la f.é.m.")),
  ],
  "coup-de-belier": [
   A("Fermeture brusque (T < 2L/a) : surpression maximale b = a·u0 / g, soit Δp = ρ·a·Δv.", "relation", "verifiee", ("bejaia-hyd3", "§ 3.9.1, équation (20)")),
@@ -170,7 +191,7 @@ AFFIRMATIONS = {
   A("La célérité de l'onde dans une conduite en acier est de l'ordre de 1 000 m/s.", "valeur", "demontree", ("bejaia-hyd3", "§ 3.7, formule d'Allievi, équation (13), avec K = 0,5 pour l'acier et D/e ≈ 100")),
   A("Protections : loi de fermeture des organes, soupapes de décharge, cheminées d'équilibre.", "fonctionnement", "verifiee", ("bejaia-hyd3", "§ 3.5 et 3.9 (durée de fermeture), § 4.3 (soupapes), § 4.7 (cheminées)")),
   A("1 m/s arrêté instantanément : environ 10 bar ; aller-retour de l'onde dans 1 km : environ 2 s.", "valeur", "demontree", ("bejaia-hyd3", "calculs avec les équations (20) et 2L/a ; testés dans l'appli")),
-  A("Au déclenchement, la loi de fermeture du vannage est un compromis entre survitesse et coup de bélier.", "fonctionnement", "a_verifier"),
+  A("Au déclenchement, la loi de fermeture du vannage (souvent à une ou deux pentes) est un compromis entre survitesse et surpression.", "fonctionnement", "verifiee2", ("lhb-1972", "discussion des lois de fermeture à plusieurs pentes"), ("lhb-1998", "§ 1 : durées de fermeture de 6 à 15 s, simple ou double pente")),
  ],
  "turbine-francis": [
   A("Puissance hydraulique : P = ρ·g·Q·H.", "relation", "verifiee", ("ets-sabourin", "p. 3 (E = g·H) et p. 5 (Ph = ρ·Q·E)")),
@@ -178,8 +199,8 @@ AFFIRMATIONS = {
   A("Le calage de la roue par rapport au niveau aval fixe la marge à la cavitation ; une roue plus noyée cavite moins mais coûte plus en génie civil.", "relation", "verifiee", ("ets-sabourin", "p. 11–12")),
   A("À charge partielle apparaissent une torche et des vortex sous la roue.", "fonctionnement", "verifiee", ("ets-sabourin", "p. 8 et p. 10")),
   A("1 m³/s sous 100 m : 0,98 MW avant rendement.", "valeur", "demontree", ("ets-sabourin", "calcul avec P = ρ·g·Q·H ; testé dans l'appli")),
-  A("L'aspirateur ralentit l'eau et récupère une partie de son énergie cinétique.", "fonctionnement", "a_verifier"),
-  A("Rendement au meilleur point souvent supérieur à 90 % ; turbine des moyennes chutes, de quelques dizaines à plusieurs centaines de mètres.", "valeur", "a_verifier", ("ets-sabourin", "p. 48 : exemple à 92–94 %, insuffisant pour une généralité")),
+  A("L'aspirateur ralentit l'eau et récupère une partie de son énergie cinétique.", "fonctionnement", "verifiee2", ("ets-sabourin-roles", "§ 6, l'aspirateur"), ("poly-francis", "§ aspirateur ou diffuseur")),
+  A("Les turbines hydrauliques fonctionnent généralement au-dessus de 90 % de rendement ; la Francis couvre les moyennes chutes, d'environ 40 m à plus de 700 m.", "valeur", "verifiee2", ("ets-sabourin-dd", "§ 1, efficacité énergétique"), ("gunt-turbines", "§ domaines d'emploi des turbines")),
  ],
 
  "transformateur-groupe": [
@@ -189,26 +210,29 @@ AFFIRMATIONS = {
   A("Les pertes en ligne valent R·I² : doubler la tension divise le courant par deux et ces pertes par quatre.", "relation", "demontree", ("ofen-ravel", "pertes Joule proportionnelles à I², § 2.2")),
   A("Un défaut interne décompose l'huile ; les gaz montent vers le conservateur à travers le relais Buchholz, sensible aux gaz comme aux mouvements d'huile.", "fonctionnement", "verifiee", ("annaba-protections", "§ 7.7.1 a)")),
   A("Le conservateur permet le remplissage complet de la cuve et réduit la surface d'huile en contact avec l'air.", "fonctionnement", "verifiee", ("ummto-transfo", "§ d « Le conservateur d'huile »")),
-  A("L'huile isole et évacue la chaleur ; codes de refroidissement ONAN, ONAF, OFAF, ODAF.", "fonctionnement", "a_verifier", ("iec-60076", "CEI 60076-2, non consultée")),
-  A("Rendement d'un grand transformateur souvent au-delà de 99 % ; surcharge brève admissible, pas durable ; ronflement normal à 100 Hz.", "valeur", "a_verifier"),
+  A("L'huile de la cuve assure le refroidissement ; codes ONAN, ONAF, OFAF, ODAF (huile naturelle, forcée ou dirigée ; air naturel ou forcé).", "fonctionnement", "verifiee2", ("se-onan", "tableau des classes"), ("us12488928", "définitions ONAN et ODAF")),
+  A("Rendement d'un transformateur : supérieur à 98 %, davantage pour les grandes unités.", "valeur", "verifiee", ("ensicaen-transfo", "introduction, transfert de puissance")),
+  A("Surcharge brève admissible mais pas durable ; ronflement normal à 100 Hz (magnétostriction, deux fois la fréquence du réseau).", "valeur", "a_verifier"),
  ],
  "symboles-electriques": [
   A("Les fonctions de protection ont des numéros normalisés (IEEE C37.2) : 87 différentielle, 40 perte d'excitation, 32 puissance directionnelle (retour de puissance), 50 / 51 surintensité instantanée / temporisée, 64 défaut à la terre.", "valeur", "verifiee2", ("wiki-ansi", "liste des numéros 32, 40, 50/51, 64, 87"), ("ge-ansi", "liste des numéros de fonctions")),
-  A("Sur les schémas, les organes sont représentés au repos (hors tension, non actionnés).", "fonctionnement", "a_verifier", ("iec-60617", "règles de représentation, non consultées")),
-  A("Une bobine et ses contacts portent le même repère ; des renvois indiquent les folios et colonnes des contacts ; les bornes sont repérées par bornier et numéro.", "fonctionnement", "a_verifier", ("iec-81346", "désignation de référence, non consultée")),
+  A("Sur les schémas, les organes sont représentés au repos (hors tension, non actionnés).", "fonctionnement", "verifiee2", ("ti-elec-schema", "point d'attention"), ("abcclim-schema", "§ norme et réglementation")),
+  A("Bobines et contacts portent des repères de bornes normalisés qui relient le symbole au matériel ; bobine et contacts d'un même appareil peuvent être dessinés à des endroits différents du schéma.", "fonctionnement", "verifiee", ("ti-elec-schema", "§ repère de borne et séparation puissance / commande")),
+  A("Des renvois indiquent les folios et colonnes des contacts ; les bornes sont repérées par bornier et numéro.", "fonctionnement", "a_verifier", ("iec-81346", "désignation de référence, non consultée")),
  ],
  "schema-unifilaire": [
   A("Le sectionneur n'a pas de pouvoir de coupure : il ne se manœuvre pas en charge ; il isole une partie de l'installation.", "fonctionnement", "verifiee2", ("oqlf-sectionneur", "note de la fiche"), ("umc-appareillage", "définition du sectionneur")),
   A("Le disjoncteur peut couper en charge et interrompre un courant de défaut, dans la limite de son pouvoir de coupure.", "fonctionnement", "verifiee2", ("oqlf-sectionneur", "note : par opposition au disjoncteur"), ("schneider-ct193", "glossaire : pouvoir de coupure")),
   A("D'où l'ordre de principe : le courant est d'abord interrompu par le disjoncteur, puis les sectionneurs sont ouverts.", "relation", "demontree", ("oqlf-sectionneur", "conséquence de l'absence de pouvoir de coupure")),
-  A("Un trait représente les trois phases ; sectionneurs de terre et transformateurs de mesure ont leurs symboles ; la position des TC délimite ce que voit chaque protection.", "fonctionnement", "a_verifier", ("iec-60617", "symboles graphiques, non consultés")),
+  A("En unifilaire, plusieurs conducteurs sont représentés par un trait unique, surtout en triphasé.", "fonctionnement", "verifiee", ("msila-schemas", "§ 3.1, représentation unifilaire")),
+  A("Sectionneurs de terre et transformateurs de mesure ont leurs symboles ; la position des TC délimite ce que voit chaque protection.", "fonctionnement", "a_verifier", ("iec-60617", "symboles graphiques, non consultés")),
  ],
  "schema-hydraulique": [
   A("Les schémas hydrauliques utilisent les symboles de l'ISO 1219 ; un circuit est représenté en position de repos.", "fonctionnement", "verifiee2", ("jijel-hydraulique", "§ II.1"), ("mila-hydraulique", "schématisation ISO 1219 : distributeurs dessinés en position repos")),
   A("Un distributeur est une suite de cases, une par position ; les canalisations sont raccordées à la case de repos.", "fonctionnement", "verifiee2", ("ti-pneu-hyd", "règles graphiques fondamentales"), ("mila-hydraulique", "position repos, canalisations raccordées")),
   A("Trait plein : ligne principale ; trait interrompu : pilotage ou drain.", "fonctionnement", "verifiee", ("ti-pneu-hyd", "règles graphiques fondamentales")),
   A("Le clapet anti-retour n'autorise le passage que dans un sens.", "fonctionnement", "verifiee2", ("jijel-hydraulique", "tableau des composants, ligne 13"), ("mila-hydraulique", "définition du clapet anti-retour")),
-  A("Symboles de la pompe, du limiteur de pression et de l'accumulateur tels que décrits dans la fiche.", "fonctionnement", "a_verifier", ("iso-1219", "ISO 1219-1, non consultée")),
+  A("Symboles normalisés NF ISO 1219-1 ; la pompe génère un débit ; le limiteur de pression, en dérivation, est fermé au repos et s'ouvre en surcharge vers le réservoir.", "fonctionnement", "verifiee2", ("umc-hydraulique", "§ 2.3 et annexe 2"), ("jijel-hydraulique", "§ II.1, limiteur de pression")),
  ],
 
  "debit-reserve": [
@@ -230,7 +254,8 @@ AFFIRMATIONS = {
  "protections-synoptique": [
   A("Codes IEEE C37.2 : 24 V/Hz, 27 minimum de tension, 32 puissance directionnelle, 40 perte d'excitation, 46 déséquilibre, 49 thermique, 50/51 surintensité, 59 maximum de tension, 64 terre, 64R/64F masse rotor, 76 surintensité continue, 78 perte de synchronisme, 81 fréquence, 87G/87T différentielles alternateur et transformateur.", "valeur", "verifiee2", ("wiki-ansi", "liste des numéros"), ("ge-ansi", "liste des numéros")),
   A("Un même appareil de protection assure souvent plusieurs fonctions.", "fonctionnement", "verifiee", ("control-com", "« multiple functions performed by a single device »")),
-  A("Chaque protection voit la zone délimitée par ses transformateurs de mesure ; les différentielles ne voient que leur zone, le maximum de courant voit plus large et sert de secours.", "fonctionnement", "a_verifier"),
+  A("Le réseau est découpé en zones de protection : un défaut dans une zone fait isoler cette zone seulement.", "fonctionnement", "verifiee", ("wiki-protection", "§ coordination")),
+  A("Chaque zone est délimitée par des transformateurs de courant ; les différentielles ne voient que leur zone, le maximum de courant voit plus large et sert de secours.", "fonctionnement", "a_verifier"),
  ],
 
  "paliers-hydrodynamiques": [

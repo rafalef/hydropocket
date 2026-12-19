@@ -84,12 +84,12 @@ void main() {
     });
 
     test('lot 1 : statisme et cavitation vérifiés ; les fiches incomplètes restent en développement', () {
-      for (final id in ['statisme', 'cavitation']) {
+      for (final id in ['statisme', 'cavitation', 'alternateur-synchrone', 'puissances-active-reactive', 'turbine-francis', 'coup-de-belier']) {
         final f = Encyclopedie.parId(id)!;
         expect(f.statut, StatutTechnique.verifiee, reason: id);
         expect(f.affirmations.every((a) => a.verifiee), isTrue, reason: id);
       }
-      for (final id in ['alternateur-synchrone', 'puissances-active-reactive', 'turbine-francis', 'coup-de-belier']) {
+      for (final id in ['transformateur-groupe', 'symboles-electriques', 'schema-unifilaire', 'protections-synoptique']) {
         final f = Encyclopedie.parId(id)!;
         expect(f.statut, StatutTechnique.aVerifier, reason: id);
         expect(f.affirmations.where((a) => !a.verifiee), isNotEmpty, reason: id);

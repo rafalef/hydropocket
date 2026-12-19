@@ -57,6 +57,12 @@ void main() {
       }
     });
 
+    test('lot 1 : valeurs resserrées sur les sources', () {
+      expect(fiche('alternateur-synchrone'), contains('supérieur à 98 %'));
+      expect(fiche('puissances-active-reactive'), contains('0,9 à 0,95'));
+      expect(fiche('transformateur-groupe'), isNot(contains('au-delà de 99 %')));
+    });
+
     test('exemples des formules recalculés avec les calculateurs', () {
       expect(puissanceHydraulique(1, 100) / 1e6, closeTo(0.98, 0.005));
       expect(surpressionJoukowsky(1000, 1) / 1e5, closeTo(10, 1e-9));
@@ -74,7 +80,7 @@ void main() {
       expect(f.role, isNotEmpty, reason: f.id);
       expect(f.sources, isNotEmpty, reason: f.id);
       expect(kNiveaux.containsKey(f.niveau), isTrue, reason: f.id);
-      expect(f.statut, const {'pt100', 'statisme', 'cavitation', 'debit-reserve', 'code-gray'}.contains(f.id) ? StatutTechnique.verifiee : StatutTechnique.aVerifier, reason: f.id);
+      expect(f.statut, const {'pt100', 'statisme', 'cavitation', 'debit-reserve', 'code-gray', 'alternateur-synchrone', 'puissances-active-reactive', 'turbine-francis', 'coup-de-belier', 'schema-hydraulique'}.contains(f.id) ? StatutTechnique.verifiee : StatutTechnique.aVerifier, reason: f.id);
       for (final p in f.prerequis) {
         expect(Encyclopedie.parId(p), isNotNull, reason: '${f.id} → $p');
       }
