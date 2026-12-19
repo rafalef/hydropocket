@@ -1,0 +1,92 @@
+{
+ "format": "hydropocket-illustration",
+ "version": 1,
+ "id": "papillon",
+ "titre": "Vanne papillon",
+ "image": "assets/illustrations/papillon.webp",
+ "largeur": 1536,
+ "hauteur": 1024,
+ "origine": "Image générée par ChatGPT sur invite générique, sans texte ; repères ajoutés par HydroPocket.",
+ "reperes": [
+  {
+   "n": 1,
+   "x": 0.4,
+   "y": 0.55,
+   "nom": "Lentille",
+   "texte": "Disque profilé qui pivote dans le passage : en travers de l'écoulement, il ferme ; dans l'axe, il ouvre. Même ouverte, elle reste dans l'eau et crée une perte de charge.",
+   "fiche": null
+  },
+  {
+   "n": 2,
+   "x": 0.45,
+   "y": 0.38,
+   "nom": "Arbre",
+   "texte": "Traverse le passage selon un diamètre, perpendiculaire à l'écoulement. La lentille est souvent montée décalée de l'arbre (excentrée), ce qui l'aide à bien appuyer sur son joint.",
+   "fiche": null
+  },
+  {
+   "n": 3,
+   "x": 0.42,
+   "y": 0.7,
+   "nom": "Joint de lentille",
+   "texte": "Garniture sur le pourtour de la lentille, qui vient serrer contre le siège du corps en fermeture.",
+   "fiche": null
+  },
+  {
+   "n": 4,
+   "x": 0.45,
+   "y": 0.29,
+   "nom": "Palier supérieur",
+   "texte": "Guide l'arbre et assure l'étanchéité de sa traversée.",
+   "fiche": null
+  },
+  {
+   "n": 5,
+   "x": 0.45,
+   "y": 0.82,
+   "nom": "Palier inférieur",
+   "texte": "Second palier, qui reprend la poussée de l'eau sur la lentille.",
+   "fiche": null
+  },
+  {
+   "n": 6,
+   "x": 0.62,
+   "y": 0.38,
+   "nom": "Corps et brides",
+   "texte": "Corps annulaire boulonné entre deux tronçons de conduite.",
+   "fiche": null
+  },
+  {
+   "n": 7,
+   "x": 0.56,
+   "y": 0.2,
+   "nom": "Levier",
+   "texte": "Calé sur le haut de l'arbre, il transforme la poussée du vérin en rotation de la lentille.",
+   "fiche": null
+  },
+  {
+   "n": 8,
+   "x": 0.6,
+   "y": 0.07,
+   "nom": "Vérin d'ouverture",
+   "texte": "Alimenté en huile sous pression, il ouvre la vanne en levant le contrepoids.",
+   "fiche": "centrale-huile-regulation"
+  },
+  {
+   "n": 9,
+   "x": 0.86,
+   "y": 0.19,
+   "nom": "Contrepoids",
+   "texte": "Ferme la vanne par gravité dès que l'huile est relâchée, même sans énergie : c'est une sécurité. La vitesse de fermeture est freinée pour limiter le coup de bélier.",
+   "fiche": "coup-de-belier"
+  },
+  {
+   "n": 10,
+   "x": 0.15,
+   "y": 0.62,
+   "nom": "Écoulement",
+   "texte": "L'eau passe de part et d'autre de la lentille entrouverte, avec de la turbulence en aval.",
+   "fiche": null
+  }
+ ]
+}
