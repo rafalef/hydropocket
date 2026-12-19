@@ -1,0 +1,92 @@
+{
+ "format": "hydropocket-illustration",
+ "version": 1,
+ "id": "verin",
+ "titre": "Vérin hydraulique double effet",
+ "image": "assets/illustrations/verin.webp",
+ "largeur": 1536,
+ "hauteur": 1024,
+ "origine": "Image générée par ChatGPT sur invite générique, sans texte ; repères ajoutés par HydroPocket.",
+ "reperes": [
+  {
+   "n": 1,
+   "x": 0.09,
+   "y": 0.6,
+   "nom": "Chape arrière",
+   "texte": "Articulation du fond du vérin sur une partie fixe (par exemple le couvercle de turbine).",
+   "fiche": null
+  },
+  {
+   "n": 2,
+   "x": 0.21,
+   "y": 0.17,
+   "nom": "Orifice côté fond",
+   "texte": "Quand l'huile sous pression arrive ici, elle pousse le piston et fait sortir la tige.",
+   "fiche": "centrale-huile-regulation"
+  },
+  {
+   "n": 3,
+   "x": 0.28,
+   "y": 0.58,
+   "nom": "Chambre côté fond",
+   "texte": "Pleine d'huile sous pression : la pression agit sur toute la surface du piston.",
+   "fiche": null
+  },
+  {
+   "n": 4,
+   "x": 0.43,
+   "y": 0.48,
+   "nom": "Piston et joints",
+   "texte": "Sépare les deux chambres ; ses joints empêchent l'huile de passer d'un côté à l'autre. Un joint usé laisse fuir en interne : le vérin devient mou ou dérive.",
+   "fiche": null
+  },
+  {
+   "n": 5,
+   "x": 0.6,
+   "y": 0.42,
+   "nom": "Chambre côté tige",
+   "texte": "Côté tige, la surface utile est plus petite (on retire la section de la tige) : à même pression, l'effort en rentrée est plus faible qu'en sortie.",
+   "fiche": null
+  },
+  {
+   "n": 6,
+   "x": 0.7,
+   "y": 0.17,
+   "nom": "Orifice côté tige",
+   "texte": "Quand l'huile sous pression arrive ici, la tige rentre ; l'autre orifice renvoie alors l'huile vers la bâche. Un distributeur hydraulique choisit lequel est alimenté.",
+   "fiche": "centrale-huile-regulation"
+  },
+  {
+   "n": 7,
+   "x": 0.6,
+   "y": 0.5,
+   "nom": "Tige chromée",
+   "texte": "Transmet l'effort ; son chromage résiste à l'usure et à la corrosion.",
+   "fiche": null
+  },
+  {
+   "n": 8,
+   "x": 0.74,
+   "y": 0.46,
+   "nom": "Tête et joints de tige",
+   "texte": "Guide la tige et la rend étanche ; le joint racleur arrête poussière et eau.",
+   "fiche": null
+  },
+  {
+   "n": 9,
+   "x": 0.42,
+   "y": 0.75,
+   "nom": "Tirants",
+   "texte": "Longues vis qui serrent fond et tête contre le cylindre.",
+   "fiche": null
+  },
+  {
+   "n": 10,
+   "x": 0.92,
+   "y": 0.42,
+   "nom": "Œil de tige",
+   "texte": "Articulation vers la pièce à déplacer, par exemple le cercle de vannage du distributeur.",
+   "fiche": "turbine-francis"
+  }
+ ]
+}
