@@ -7,7 +7,7 @@ import 'dart:convert';
 import 'modele.dart' show modelesParDefaut;
 
 /// Format actuel des données.
-const kSchemaActuel = 4;
+const kSchemaActuel = 5;
 
 class ErreurDonnees implements Exception {
   ErreurDonnees(this.message);
@@ -35,6 +35,7 @@ Map<String, dynamic> migrer(Map<String, dynamic> brut) {
   if (s < 2) j = _de1Vers2(j);
   if (s < 3) j = _de2Vers3(j);
   if (s < 4) j = _de3Vers4(j);
+  if (s < 5) j = _de4Vers5(j);
   return j;
 }
 
@@ -195,6 +196,11 @@ Map<String, dynamic> _de3Vers4(Map<String, dynamic> v3) {
     ..['fiches'] = (v3['fiches'] is List) ? v3['fiches'] : <Object>[]
     ..['cartes'] = (v3['cartes'] is List) ? v3['cartes'] : <Object>[];
 }
+
+/// Format 5 : résultats d'exercices et de simulateurs (formation). Rien n'est converti.
+Map<String, dynamic> _de4Vers5(Map<String, dynamic> v4) => Map<String, dynamic>.from(v4)
+  ..['schema'] = 5
+  ..['resultats'] = (v4['resultats'] is List) ? v4['resultats'] : <Object>[];
 
 /// Tous les textes saisis par l'utilisateur, quel que soit le format
 /// (sert aux contrôles : aucun ne doit disparaître d'une migration).

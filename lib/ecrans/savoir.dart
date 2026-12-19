@@ -19,7 +19,7 @@ class SavoirPage extends StatelessWidget {
     return ListenableBuilder(
       listenable: c,
       builder: (context, _) {
-        final epinglees = Encyclopedie.fiches.where((f) => c.donnees.encyclo[f.id]?.epinglee == true).toList();
+        final epinglees = Encyclopedie.fiches.where((f) => c.donnees.encyclo[f.id]?.epinglee == true && ficheVisible(f)).toList();
         return Scaffold(
         body: SafeArea(
           bottom: false,

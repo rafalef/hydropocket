@@ -27,7 +27,53 @@ class Formule {
 }
 
 /// Statut technique du contenu, indépendant de la progression personnelle.
-enum StatutTechnique { brouillon, aVerifier, verifiee, validee, aReviser }
+/// « publiee » = toutes les affirmations vérifiées ET la fiche relue et validée par moi.
+enum StatutTechnique { brouillon, aVerifier, verifiee, publiee, aReviser }
+
+/// Document de référence (catalogue commun à toutes les fiches).
+class SourceDoc {
+  SourceDoc.fromJson(this.id, Map<String, dynamic> j)
+      : titre = j['titre'] as String,
+        auteur = j['auteur'] as String? ?? '',
+        annee = j['annee'] as String? ?? '',
+        url = j['url'] as String? ?? '',
+        acces = j['acces'] as String? ?? '';
+  final String id;
+  final String titre;
+  final String auteur;
+  final String annee;
+  final String url;
+  final String acces;
+  String get libelle => [auteur, titre, annee].where((x) => x.isNotEmpty).join(', ');
+}
+
+class RefAffirmation {
+  const RefAffirmation(this.source, this.localisation);
+  final String source;
+  final String localisation;
+}
+
+/// Affirmation vérifiable d'une fiche, avec ses références localisées.
+class Affirmation {
+  Affirmation.fromJson(Map<String, dynamic> j)
+      : texte = j['t'] as String,
+        type = j['type'] as String? ?? '',
+        etat = j['etat'] as String? ?? 'a_verifier',
+        refs = [for (final r in (j['refs'] as List?) ?? const []) RefAffirmation(r['src'] as String, r['loc'] as String? ?? '')];
+  final String texte;
+  final String type;
+  final String etat;
+  final List<RefAffirmation> refs;
+  bool get verifiee => etat == 'verifiee' || etat == 'verifiee2' || etat == 'demontree';
+}
+
+const kEtatsAffirmation = {
+  'a_verifier': 'À vérifier',
+  'verifiee': 'Vérifiée (1 source)',
+  'verifiee2': 'Vérifiée (2 sources)',
+  'demontree': 'Démontrée (calcul)',
+  'contestee': 'Contestée',
+};
 
 const kNiveaux = {'F': 'Fondamental', 'I': 'Intermédiaire', 'A': 'Avancé'};
 
@@ -57,7 +103,10 @@ class FicheEncyclo {
           'a_reviser' => StatutTechnique.aReviser,
           _ => StatutTechnique.aVerifier,
         },
-        schema = j['schema'] as String?;
+        schema = j['schema'] as String?,
+        illustration = j['illustration'] as String?,
+        simulateurs = List<String>.from((j['simulateurs'] as List?) ?? const []),
+        affirmations = [for (final a in (j['affirmations'] as List?) ?? const []) Affirmation.fromJson(Map<String, dynamic>.from(a as Map))];
 
   final String id;
   final String domaine;
@@ -79,6 +128,9 @@ class FicheEncyclo {
   final List<String> sources;
   final StatutTechnique statut;
   final String? schema;
+  final String? illustration;
+  final List<String> simulateurs;
+  final List<Affirmation> affirmations;
 
   String get nomNiveau => kNiveaux[niveau] ?? 'Fondamental';
 
@@ -94,6 +146,7 @@ class Encyclopedie {
   static List<FicheEncyclo> fiches = const [];
   static String date = '';
   static String audit = '';
+  static Map<String, SourceDoc> sources = const {};
   static String avertissement = '';
 
   static void charger(String json) {
@@ -101,6 +154,9 @@ class Encyclopedie {
     fiches = [for (final f in j['fiches'] as List) FicheEncyclo.fromJson(Map<String, dynamic>.from(f as Map))];
     date = j['date'] as String? ?? '';
     audit = j['audit'] as String? ?? date;
+    sources = {
+      for (final e in ((j['sources'] as Map?) ?? const {}).entries) '${e.key}': SourceDoc.fromJson('${e.key}', Map<String, dynamic>.from(e.value as Map)),
+    };
     avertissement = j['avertissement'] as String? ?? '';
   }
 

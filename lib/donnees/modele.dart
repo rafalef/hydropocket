@@ -573,8 +573,23 @@ class ElementCorbeille {
 
 const kRaccourcisParDefaut = ['action:noteRapide', 'outil:boucle420', 'outil:pressions', 'outil:puissances'];
 
+/// Résultat d'un exercice ou d'un scénario de simulateur (niveau « appliqué »).
+class ResultatExercice {
+  ResultatExercice({required this.exercice, required this.date, required this.score});
+  final String exercice;
+  final DateTime date;
+  /// Entre 0 et 1.
+  final double score;
+  bool get reussi => score >= 0.8;
+  Map<String, dynamic> toJson() => {'e': exercice, 'd': date.toIso8601String(), 's': score};
+  static ResultatExercice fromJson(Map<String, dynamic> j) =>
+      ResultatExercice(exercice: _texte(j['e']), date: _date(j['d']) ?? DateTime(2026), score: (j['s'] as num?)?.toDouble() ?? 0);
+}
+
 class Reglages {
   List<String> raccourcis = [...kRaccourcisParDefaut];
+  /// Afficher les fiches encore en développement (avec leur bandeau).
+  bool afficherDev = true;
   DateTime? derniereExport;
   DateTime? rappelReporte;
 
@@ -582,6 +597,7 @@ class Reglages {
         'raccourcis': raccourcis,
         'derniereExport': derniereExport?.toIso8601String(),
         'rappelReporte': rappelReporte?.toIso8601String(),
+        if (!afficherDev) 'afficherDev': false,
       };
 
   static Reglages fromJson(Map<String, dynamic> j) {
@@ -589,6 +605,7 @@ class Reglages {
     if (j['raccourcis'] is List) r.raccourcis = (j['raccourcis'] as List).whereType<String>().toList();
     r.derniereExport = _date(j['derniereExport']);
     r.rappelReporte = _date(j['rappelReporte']);
+    r.afficherDev = j['afficherDev'] != false;
     return r;
   }
 }
@@ -602,13 +619,14 @@ class Donnees {
   final List<FicheSavoir> fiches = [];
   final List<CarteRevision> cartes = [];
   final Map<String, SuiviEncyclo> encyclo = {};
+  final List<ResultatExercice> resultats = [];
   final List<ElementCorbeille> corbeille = [];
   Reglages reglages = Reglages();
 
   bool get estVide => amenagements.isEmpty && aClasser.isEmpty && questions.isEmpty && fiches.isEmpty && cartes.isEmpty;
 
   Map<String, dynamic> toJson() => {
-        'schema': 4,
+        'schema': 5,
         'amenagements': amenagements.map((a) => a.toJson()).toList(),
         'aClasser': aClasser.map((n) => n.toJson()).toList(),
         'modeles': modeles.map((m) => m.toJson()).toList(),
@@ -618,6 +636,7 @@ class Donnees {
         'encyclo': encyclo.map((k, v) => MapEntry(k, v.toJson())),
         'corbeille': corbeille.map((c) => c.toJson()).toList(),
         'reglages': reglages.toJson(),
+        'resultats': resultats.map((r) => r.toJson()).toList(),
       };
 
   /// Attend des données déjà au format actuel (voir migration.dart).
@@ -635,6 +654,7 @@ class Donnees {
       });
     }
     d.corbeille.addAll(_liste(j['corbeille']).map(ElementCorbeille.fromJson));
+    d.resultats.addAll(_liste(j['resultats']).map(ResultatExercice.fromJson));
     if (j['reglages'] is Map) d.reglages = Reglages.fromJson(Map<String, dynamic>.from(j['reglages'] as Map));
     return d;
   }

@@ -272,6 +272,17 @@ class _DonneesPageState extends State<DonneesPage> {
                       ),
                     );
                   }),
+                const TitreSection('Encyclopédie'),
+                Bloc(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
+                  child: SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: d.reglages.afficherDev,
+                    onChanged: (v) => Coffre.instance.modifier(() => d.reglages.afficherDev = v),
+                    title: const Text('Afficher les fiches en développement', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                    subtitle: const Text('Elles restent signalées par un bandeau tant que leurs affirmations ne sont pas toutes vérifiées.', style: Typo.discret),
+                  ),
+                ),
                 const TitreSection('Performances'),
                 const _Performances(),
                 const TitreSection('Protection'),

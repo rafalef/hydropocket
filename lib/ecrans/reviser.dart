@@ -2,6 +2,8 @@
 
 import 'package:flutter/material.dart';
 
+import 'formation.dart';
+
 import '../donnees/coffre.dart';
 import '../donnees/encyclopedie.dart';
 import '../donnees/modele.dart';
@@ -70,6 +72,8 @@ class ReviserPage extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
               children: [
                 const TitreEcran('Réviser', surtitre: 'Mémoriser'),
+                const CarteFormation(),
+                const SizedBox(height: 14),
                 if (cartes.isEmpty)
                   const EcranVide(
                     icone: Icons.style_rounded,

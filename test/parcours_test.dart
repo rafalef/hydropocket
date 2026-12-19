@@ -65,7 +65,8 @@ void main() {
     await appuyer(t, find.text('Hydraulique').first);
     await appuyer(t, find.text('Le coup de bélier'));
     expect(find.text('Intermédiaire'), findsOneWidget);
-    expect(find.text('Rédigée, à vérifier'), findsOneWidget);
+    expect(find.text('En développement'), findsOneWidget);
+    expect(find.byKey(const ValueKey('bandeau-dev')), findsOneWidget);
     await t.pumpAndSettle();
     expect(c.donnees.encyclo['coup-de-belier']!.progression, Progression.lue, reason: 'ouverte = lue');
 

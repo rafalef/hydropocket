@@ -61,7 +61,7 @@ void main() {
       expect(f.role, isNotEmpty, reason: f.id);
       expect(f.sources, isNotEmpty, reason: f.id);
       expect(kNiveaux.containsKey(f.niveau), isTrue, reason: f.id);
-      expect(f.statut, StatutTechnique.aVerifier, reason: f.id);
+      expect(f.statut, f.id == 'pt100' ? StatutTechnique.verifiee : StatutTechnique.aVerifier, reason: f.id);
       for (final p in f.prerequis) {
         expect(Encyclopedie.parId(p), isNotNull, reason: '${f.id} → $p');
       }
@@ -99,7 +99,7 @@ void main() {
     final f = Encyclopedie.parId('pendules')!;
     expect(statutEffectif(f), StatutTechnique.aVerifier);
     await c.modifier(() => c.donnees.encyclo[f.id] = SuiviEncyclo(validee: DateTime(2026, 12, 19), progression: Progression.memorisee));
-    expect(statutEffectif(f), StatutTechnique.validee);
+    expect(statutEffectif(f), StatutTechnique.aVerifier, reason: 'contenu non vérifié : ma relecture ne suffit pas à publier');
     await c.modifier(() => c.donnees.encyclo[f.id]!.correction = 'Erreur repérée');
     expect(statutEffectif(f), StatutTechnique.aReviser, reason: 'un signalement l\u2019emporte');
     expect(c.donnees.encyclo[f.id]!.progression, Progression.memorisee, reason: 'la progression ne bouge pas');

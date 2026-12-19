@@ -1,0 +1,140 @@
+{
+ "format": "hydropocket-illustration",
+ "version": 1,
+ "id": "francis",
+ "titre": "Groupe Francis vertical",
+ "image": "assets/illustrations/francis.webp",
+ "largeur": 1024,
+ "hauteur": 1536,
+ "origine": "Image générée par ChatGPT sur invite générique, sans texte ; repères ajoutés par HydroPocket.",
+ "reperes": [
+  {
+   "n": 1,
+   "x": 0.4785,
+   "y": 0.0488,
+   "nom": "Excitation",
+   "texte": "Fournit le courant continu qui alimente les pôles du rotor ; il règle la tension et la puissance réactive.",
+   "fiche": "reglage-tension-reactif"
+  },
+  {
+   "n": 2,
+   "x": 0.293,
+   "y": 0.2148,
+   "nom": "Stator",
+   "texte": "Partie fixe : tôles magnétiques et enroulements en cuivre, où naît la tension triphasée.",
+   "fiche": "alternateur-synchrone"
+  },
+  {
+   "n": 3,
+   "x": 0.5078,
+   "y": 0.2148,
+   "nom": "Rotor à pôles saillants",
+   "texte": "Électroaimants tournants alimentés par l'excitation ; nombreux pôles car le groupe tourne lentement.",
+   "fiche": "alternateur-synchrone"
+  },
+  {
+   "n": 4,
+   "x": 0.5518,
+   "y": 0.3008,
+   "nom": "Palier guide supérieur",
+   "texte": "Guide radialement l'arbre sur un film d'huile, sans contact métal sur métal.",
+   "fiche": "paliers-hydrodynamiques"
+  },
+  {
+   "n": 5,
+   "x": 0.5,
+   "y": 0.3613,
+   "nom": "Pivot (butée)",
+   "texte": "Porte le poids des parties tournantes et la poussée hydraulique, sur des patins oscillants.",
+   "fiche": "pivot-butee"
+  },
+  {
+   "n": 6,
+   "x": 0.5,
+   "y": 0.4069,
+   "nom": "Ligne d'arbre",
+   "texte": "Transmet le couple de la roue au rotor de l'alternateur.",
+   "fiche": null
+  },
+  {
+   "n": 7,
+   "x": 0.5,
+   "y": 0.4525,
+   "nom": "Accouplement",
+   "texte": "Assemblage boulonné entre l'arbre turbine et l'arbre alternateur.",
+   "fiche": null
+  },
+  {
+   "n": 8,
+   "x": 0.4395,
+   "y": 0.5208,
+   "nom": "Palier guide turbine",
+   "texte": "Guide l'arbre au plus près de la roue.",
+   "fiche": "paliers-hydrodynamiques"
+  },
+  {
+   "n": 9,
+   "x": 0.5859,
+   "y": 0.5729,
+   "nom": "Couvercle de turbine",
+   "texte": "Ferme le haut de la roue et supporte le palier guide turbine.",
+   "fiche": "turbine-francis"
+  },
+  {
+   "n": 10,
+   "x": 0.1855,
+   "y": 0.5729,
+   "nom": "Servomoteur de vannage",
+   "texte": "Vérin hydraulique alimenté par l'huile de régulation ; il fait tourner le cercle de vannage.",
+   "fiche": "centrale-huile-regulation"
+  },
+  {
+   "n": 11,
+   "x": 0.625,
+   "y": 0.6367,
+   "nom": "Cercle de vannage",
+   "texte": "Anneau relié à chaque aube directrice par une biellette : il les fait pivoter toutes ensemble.",
+   "fiche": "turbine-francis"
+  },
+  {
+   "n": 12,
+   "x": 0.459,
+   "y": 0.6673,
+   "nom": "Aubes directrices",
+   "texte": "Aubes réglables qui dosent le débit et orientent l'eau vers la roue.",
+   "fiche": "turbine-francis"
+  },
+  {
+   "n": 13,
+   "x": 0.293,
+   "y": 0.7129,
+   "nom": "Avant-distributeur",
+   "texte": "Couronne d'aubes fixes qui tient la bâche spirale et redresse l'écoulement. En réalité à la même hauteur que les aubes directrices, autour d'elles : l'angle de vue la fait paraître plus bas.",
+   "fiche": "turbine-francis"
+  },
+  {
+   "n": 14,
+   "x": 0.1074,
+   "y": 0.6836,
+   "nom": "Bâche spirale",
+   "texte": "Conduit en colimaçon qui répartit l'eau tout autour du distributeur, à vitesse régulière.",
+   "fiche": "turbine-francis"
+  },
+  {
+   "n": 15,
+   "x": 0.5,
+   "y": 0.7715,
+   "nom": "Roue Francis",
+   "texte": "Aubes fixes qui transforment la pression et la vitesse de l'eau en couple ; zone sensible à la cavitation.",
+   "fiche": "cavitation"
+  },
+  {
+   "n": 16,
+   "x": 0.625,
+   "y": 0.9245,
+   "nom": "Aspirateur",
+   "texte": "Conduit qui s'élargit : il ralentit l'eau et récupère une partie de son énergie avant le canal de fuite.",
+   "fiche": "turbine-francis"
+  }
+ ]
+}

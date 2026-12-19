@@ -4,6 +4,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
+import 'formation/formation.dart';
+
 import 'carnet.dart';
 import 'donnees/coffre.dart';
 import 'donnees/encyclopedie.dart';
@@ -25,6 +27,10 @@ Future<void> main() async {
   await coffre.charger();
   try {
     Encyclopedie.charger(await rootBundle.loadString('assets/savoir/encyclopedie.json'));
+    Formation.charger(
+      parcours: await rootBundle.loadString('assets/formation/parcours.json'),
+      listeExercices: await rootBundle.loadString('assets/formation/exercices.json'),
+    );
   } catch (_) {
     // L'appli reste utilisable sans l'encyclopédie.
   }

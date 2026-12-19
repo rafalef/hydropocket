@@ -1,0 +1,130 @@
+{
+ "format": "hydropocket-exercices",
+ "version": 1,
+ "avertissement": "Situation fictive — exercice de compréhension. Ne constitue pas une procédure et ne s'applique à aucune installation réelle.",
+ "exercices": [
+  {
+   "id": "ex-centrale-puissance",
+   "titre": "Puissance et énergie d'un groupe fictif",
+   "module": "m1",
+   "fiches": [
+    "puissances-active-reactive",
+    "turbine-francis"
+   ],
+   "duree": 4,
+   "contexte": "Un groupe fictif reçoit un débit constant sous une chute nette constante pendant 4 heures.",
+   "donnees": [
+    {
+     "nom": "Débit",
+     "valeur": "12 m³/s"
+    },
+    {
+     "nom": "Chute nette",
+     "valeur": "85 m"
+    },
+    {
+     "nom": "Rendement global",
+     "valeur": "0,90"
+    },
+    {
+     "nom": "Durée",
+     "valeur": "4 h"
+    },
+    {
+     "nom": "ρ · g",
+     "valeur": "1 000 × 9,81 N/m³"
+    }
+   ],
+   "questions": [
+    {
+     "type": "calcul",
+     "q": "Puissance hydraulique disponible, avant rendement ?",
+     "reponse": 10.0,
+     "tolerance": 0.02,
+     "unite": "MW",
+     "explication": "P = ρ · g · Q · H = 1 000 × 9,81 × 12 × 85 ≈ 10,0 MW."
+    },
+    {
+     "type": "calcul",
+     "q": "Puissance électrique fournie, avec le rendement ?",
+     "reponse": 9.0,
+     "tolerance": 0.02,
+     "unite": "MW",
+     "explication": "10,0 MW × 0,90 ≈ 9,0 MW."
+    },
+    {
+     "type": "calcul",
+     "q": "Énergie produite pendant les 4 heures ?",
+     "reponse": 36.0,
+     "tolerance": 0.02,
+     "unite": "MWh",
+     "explication": "E = P × t = 9,0 MW × 4 h = 36 MWh. La puissance est un débit d'énergie ; l'énergie est ce débit accumulé dans le temps."
+    },
+    {
+     "type": "choix",
+     "q": "Un compteur affiche « 36 » pour cette période. Quelle unité est la bonne ?",
+     "options": [
+      "MW",
+      "MWh",
+      "MVA"
+     ],
+     "bonne": 1,
+     "explication": "Une quantité accumulée sur une durée est une énergie : des MWh. Les MW et les MVA sont des puissances, instantanées."
+    }
+   ]
+  },
+  {
+   "id": "ex-statisme-partage",
+   "titre": "Deux groupes fictifs face à une baisse de fréquence",
+   "module": "m7",
+   "fiches": [
+    "statisme"
+   ],
+   "duree": 4,
+   "contexte": "Deux groupes fictifs couplés au même réseau participent au réglage primaire. La fréquence passe de 50,00 à 49,95 Hz. On néglige bande morte, limites et dynamique.",
+   "donnees": [
+    {
+     "nom": "Groupe A",
+     "valeur": "40 MW nominaux, statisme 4 %"
+    },
+    {
+     "nom": "Groupe B",
+     "valeur": "80 MW nominaux, statisme 5 %"
+    },
+    {
+     "nom": "Écart de fréquence",
+     "valeur": "− 0,05 Hz"
+    }
+   ],
+   "questions": [
+    {
+     "type": "calcul",
+     "q": "Variation de puissance du groupe A ?",
+     "reponse": 1.0,
+     "tolerance": 0.02,
+     "unite": "MW",
+     "explication": "ΔP = Pn · (|Δf| / fn) / s = 40 × (0,05 / 50) / 0,04 = 1,0 MW, en hausse."
+    },
+    {
+     "type": "calcul",
+     "q": "Variation de puissance du groupe B ?",
+     "reponse": 1.6,
+     "tolerance": 0.02,
+     "unite": "MW",
+     "explication": "80 × (0,05 / 50) / 0,05 = 1,6 MW, en hausse."
+    },
+    {
+     "type": "choix",
+     "q": "Lequel varie le plus en pourcentage de sa puissance nominale ?",
+     "options": [
+      "Le groupe A",
+      "Le groupe B",
+      "Les deux autant"
+     ],
+     "bonne": 0,
+     "explication": "A : 1,0 / 40 = 2,5 % ; B : 1,6 / 80 = 2 %. Le statisme le plus faible donne la réaction relative la plus forte."
+    }
+   ]
+  }
+ ]
+}

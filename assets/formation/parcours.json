@@ -1,0 +1,292 @@
+{
+ "format": "hydropocket-parcours",
+ "version": 1,
+ "titre": "Technicien d'exploitation hydroélectrique",
+ "avertissement": "Formation générique de compréhension. Elle ne remplace ni la formation de l'entreprise, ni les consignes et procédures du site.",
+ "modules": [
+  {
+   "id": "m1",
+   "titre": "Comprendre une centrale",
+   "sousTitre": "De la retenue au réseau électrique",
+   "prerequis": [],
+   "objectifs": [
+    "décrire le chemin de l'énergie, de la retenue au réseau",
+    "distinguer puissance (MW) et énergie (MWh)",
+    "reconnaître les organes d'un groupe et lire un unifilaire simple"
+   ],
+   "etapes": [
+    {
+     "type": "fiche",
+     "id": "puissances-active-reactive"
+    },
+    {
+     "type": "fiche",
+     "id": "turbine-francis"
+    },
+    {
+     "type": "fiche",
+     "id": "alternateur-synchrone"
+    },
+    {
+     "type": "fiche",
+     "id": "transformateur-groupe"
+    },
+    {
+     "type": "fiche",
+     "id": "symboles-electriques"
+    },
+    {
+     "type": "fiche",
+     "id": "schema-unifilaire"
+    },
+    {
+     "type": "outil",
+     "id": "hydraulique"
+    },
+    {
+     "type": "exercice",
+     "id": "ex-centrale-puissance"
+    }
+   ]
+  },
+  {
+   "id": "m2",
+   "titre": "Maîtriser l'hydraulique",
+   "sousTitre": "Pressions, débits et turbines",
+   "prerequis": [
+    "m1"
+   ],
+   "objectifs": [
+    "relier chute, débit et puissance",
+    "expliquer la cavitation et le coup de bélier",
+    "lire un schéma hydraulique"
+   ],
+   "etapes": [
+    {
+     "type": "fiche",
+     "id": "cavitation"
+    },
+    {
+     "type": "fiche",
+     "id": "coup-de-belier"
+    },
+    {
+     "type": "fiche",
+     "id": "schema-hydraulique"
+    },
+    {
+     "type": "outil",
+     "id": "belier"
+    }
+   ]
+  },
+  {
+   "id": "m3",
+   "titre": "Comprendre la machine",
+   "sousTitre": "Alternateur, paliers et mécanique",
+   "prerequis": [
+    "m1"
+   ],
+   "objectifs": [
+    "expliquer le rôle des paliers et du pivot",
+    "interpréter une température ou une vibration"
+   ],
+   "etapes": [
+    {
+     "type": "fiche",
+     "id": "paliers-hydrodynamiques"
+    },
+    {
+     "type": "fiche",
+     "id": "pivot-butee"
+    },
+    {
+     "type": "fiche",
+     "id": "vibrations-groupe"
+    }
+   ]
+  },
+  {
+   "id": "m4",
+   "titre": "Les circuits auxiliaires",
+   "sousTitre": "Huile, eau et freinage",
+   "prerequis": [
+    "m2"
+   ],
+   "objectifs": [
+    "expliquer la centrale d'huile, le refroidissement et le freinage"
+   ],
+   "etapes": [
+    {
+     "type": "fiche",
+     "id": "centrale-huile-regulation"
+    },
+    {
+     "type": "fiche",
+     "id": "refroidissement"
+    },
+    {
+     "type": "fiche",
+     "id": "freinage-groupe"
+    }
+   ]
+  },
+  {
+   "id": "m5",
+   "titre": "Mesurer et commander",
+   "sousTitre": "Capteurs, boucles et automates",
+   "prerequis": [
+    "m1"
+   ],
+   "objectifs": [
+    "lire une boucle 4–20 mA et une PT100",
+    "comprendre le cycle d'un automate et une logique simple"
+   ],
+   "etapes": [
+    {
+     "type": "fiche",
+     "id": "boucle-4-20"
+    },
+    {
+     "type": "fiche",
+     "id": "pt100"
+    },
+    {
+     "type": "fiche",
+     "id": "capteurs-pression-niveau"
+    },
+    {
+     "type": "fiche",
+     "id": "automate-es"
+    },
+    {
+     "type": "fiche",
+     "id": "logique-securites"
+    },
+    {
+     "type": "outil",
+     "id": "boucle420"
+    },
+    {
+     "type": "outil",
+     "id": "pt100"
+    }
+   ]
+  },
+  {
+   "id": "m6",
+   "titre": "Les protections électriques",
+   "sousTitre": "Détecter et comprendre les défauts",
+   "prerequis": [
+    "m3",
+    "m5"
+   ],
+   "objectifs": [
+    "expliquer le principe des principales protections et ce qui les fait agir"
+   ],
+   "etapes": [
+    {
+     "type": "fiche",
+     "id": "protection-differentielle"
+    },
+    {
+     "type": "fiche",
+     "id": "perte-excitation"
+    },
+    {
+     "type": "fiche",
+     "id": "retour-puissance"
+    }
+   ]
+  },
+  {
+   "id": "m7",
+   "titre": "Régulation et couplage",
+   "sousTitre": "Comprendre le comportement du groupe",
+   "prerequis": [
+    "m3"
+   ],
+   "objectifs": [
+    "expliquer le statisme et le partage de charge",
+    "expliquer le réglage de tension et la synchronisation"
+   ],
+   "etapes": [
+    {
+     "type": "fiche",
+     "id": "statisme"
+    },
+    {
+     "type": "simulateur",
+     "id": "statisme"
+    },
+    {
+     "type": "exercice",
+     "id": "ex-statisme-partage"
+    },
+    {
+     "type": "fiche",
+     "id": "couplage-synchronisation"
+    },
+    {
+     "type": "fiche",
+     "id": "reglage-tension-reactif"
+    },
+    {
+     "type": "outil",
+     "id": "statisme"
+    }
+   ]
+  },
+  {
+   "id": "m8",
+   "titre": "Barrages et auscultation",
+   "sousTitre": "Comprendre la surveillance des ouvrages",
+   "prerequis": [
+    "m2"
+   ],
+   "objectifs": [
+    "expliquer le rôle des piézomètres et des pendules",
+    "interpréter une série de mesures fictive"
+   ],
+   "etapes": [
+    {
+     "type": "fiche",
+     "id": "auscultation-principes"
+    },
+    {
+     "type": "fiche",
+     "id": "piezometres"
+    },
+    {
+     "type": "fiche",
+     "id": "pendules"
+    }
+   ]
+  },
+  {
+   "id": "m9",
+   "titre": "Raisonner face à une situation",
+   "sousTitre": "Analyser sans conclure à une manœuvre",
+   "prerequis": [
+    "m4",
+    "m5",
+    "m6",
+    "m7",
+    "m8"
+   ],
+   "objectifs": [
+    "formuler et classer des hypothèses à partir de mesures fictives"
+   ],
+   "etapes": [
+    {
+     "type": "fiche",
+     "id": "sequences-demarrage-arret"
+    },
+    {
+     "type": "fiche",
+     "id": "logique-securites"
+    }
+   ]
+  }
+ ]
+}

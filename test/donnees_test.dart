@@ -239,7 +239,7 @@ void main() {
     test('les questions prises au vol deviennent des questions libres, sans perte', () {
       final ancien = v3();
       final v4 = migrer(ancien);
-      expect(v4['schema'], 4);
+      expect(v4['schema'], kSchemaActuel);
       expect(textesSaisis(v4)..sort(), textesSaisis(ancien)..sort());
       final d = Donnees.fromJson(v4);
       expect(d.aClasser.single.texte, 'Note à ranger');

@@ -8,6 +8,9 @@ import '../donnees/encyclopedie.dart';
 import '../donnees/modele.dart';
 import '../outils.dart' hide Formule;
 import '../schemas/schema_vue.dart';
+import '../formation/formation.dart';
+import '../illustrations/illustration_vue.dart';
+import '../simulateurs/statisme.dart';
 import '../theme.dart';
 import 'savoir_fiches.dart';
 
@@ -62,7 +65,7 @@ class DomainesEncyclo extends StatelessWidget {
                   height: 38,
                   child: Text(d, maxLines: 2, overflow: TextOverflow.ellipsis, style: Typo.carte.copyWith(fontSize: 14, height: 1.3)),
                 ),
-                Text('${Encyclopedie.duDomaine(d).length} fiches', style: Typo.discret.copyWith(fontSize: 12)),
+                Text('${Encyclopedie.duDomaine(d).where(ficheVisible).length} fiches', style: Typo.discret.copyWith(fontSize: 12)),
               ]),
             ),
           ),
@@ -81,7 +84,7 @@ class DomainePage extends StatelessWidget {
     return ListenableBuilder(
       listenable: c,
       builder: (context, _) {
-        final fiches = Encyclopedie.duDomaine(domaine)..sort((a, b) => 'FIA'.indexOf(a.niveau).compareTo('FIA'.indexOf(b.niveau)));
+        final fiches = Encyclopedie.duDomaine(domaine).where(ficheVisible).toList()..sort((a, b) => 'FIA'.indexOf(a.niveau).compareTo('FIA'.indexOf(b.niveau)));
         final perso = c.donnees.fiches.where((f) => f.domaine == domaine).toList();
         return Scaffold(
           appBar: AppBar(),
@@ -114,19 +117,25 @@ class DomainePage extends StatelessWidget {
   }
 }
 
-/// Statut technique effectif : un signalement l'emporte, puis ma validation, puis le statut du contenu.
+/// Statut technique effectif : un signalement l'emporte ; une fiche vérifiée devient publiée
+/// quand je l'ai relue et validée ; sinon elle reste en développement.
 StatutTechnique statutEffectif(FicheEncyclo f) {
   final s = Coffre.instance.donnees.encyclo[f.id];
   if (s != null && s.correction.isNotEmpty) return StatutTechnique.aReviser;
-  if (s?.validee != null) return StatutTechnique.validee;
+  if (f.statut == StatutTechnique.verifiee && s?.validee != null) return StatutTechnique.publiee;
   return f.statut;
 }
 
+bool estPubliee(FicheEncyclo f) => statutEffectif(f) == StatutTechnique.publiee;
+
+/// Une fiche en développement n'apparaît dans les listes que si le réglage l'autorise.
+bool ficheVisible(FicheEncyclo f) => Coffre.instance.donnees.reglages.afficherDev || estPubliee(f);
+
 const kNomsStatut = {
   StatutTechnique.brouillon: 'Brouillon',
-  StatutTechnique.aVerifier: 'Rédigée, à vérifier',
-  StatutTechnique.verifiee: 'Vérifiée sur sources',
-  StatutTechnique.validee: 'Validée',
+  StatutTechnique.aVerifier: 'En développement · à vérifier',
+  StatutTechnique.verifiee: 'Vérifiée · à relire',
+  StatutTechnique.publiee: 'Publiée',
   StatutTechnique.aReviser: 'À réviser',
 };
 
@@ -140,11 +149,30 @@ class _Statut extends StatelessWidget {
     final st = statutEffectif(f);
     final v = Coffre.instance.donnees.encyclo[f.id]?.validee;
     return switch (st) {
-      StatutTechnique.validee => Pastille('Validée le ${dateCourte(v!)}', icone: Icons.verified_rounded, couleur: kVert),
+      StatutTechnique.publiee => Pastille('Publiée le ${dateCourte(v!)}', icone: Icons.verified_rounded, couleur: kVert),
       StatutTechnique.aReviser => const Pastille('À réviser', icone: Icons.report_outlined, couleur: kRouge),
-      StatutTechnique.verifiee => const Pastille('Vérifiée sur sources', icone: Icons.fact_check_outlined, couleur: kBleu),
-      _ => Pastille(kNomsStatut[st]!, icone: Icons.rate_review_outlined, couleur: kAmbre),
+      StatutTechnique.verifiee => const Pastille('Vérifiée · à relire', icone: Icons.fact_check_outlined, couleur: kBleu),
+      _ => const Pastille('En développement', icone: Icons.construction_rounded, couleur: kAmbre),
     };
+  }
+}
+
+/// Les quatre niveaux de maîtrise d'une fiche.
+class BadgesMaitrise extends StatelessWidget {
+  const BadgesMaitrise(this.ficheId, {super.key, this.compact = false});
+  final String ficheId;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = maitriseDe(ficheId);
+    Widget b(String nom, bool ok, IconData i, Color c) => Pastille(nom, icone: ok ? i : Icons.radio_button_unchecked, couleur: ok ? c : kGrisFonce);
+    return Wrap(spacing: 6, runSpacing: 6, children: [
+      b('Lu', m.lu, Icons.visibility_outlined, kGris),
+      b('Compris', m.compris, Icons.lightbulb_outline_rounded, kTurquoise),
+      b('Mémorisé', m.memorise, Icons.psychology_outlined, kViolet),
+      if (!compact || m.exercices > 0) b('Appliqué', m.applique, Icons.task_alt_rounded, kVert),
+    ]);
   }
 }
 
@@ -244,7 +272,7 @@ class _EncycloFichePageState extends State<EncycloFichePage> {
     }
     final ok = await confirmer(context,
         'Tu confirmes avoir relu cette fiche et vérifié ses points clés dans les sources indiquées ? Elle reste un contenu générique, '
-        'qui ne remplace pas les procédures du site.',
+        'qui ne remplace pas les procédures du site.${f.statut == StatutTechnique.verifiee ? ' Ses affirmations étant toutes vérifiées, elle sera publiée.' : ' Elle restera en développement tant que ses affirmations ne sont pas toutes vérifiées.'}',
         titre: 'Valider la fiche', action: 'Valider');
     if (ok) await c.modifier(() => _suivi(c).validee = DateTime.now());
   }
@@ -280,6 +308,30 @@ class _EncycloFichePageState extends State<EncycloFichePage> {
           Expanded(child: Text(t, style: Typo.corps.copyWith(fontSize: 14.5))),
         ]),
       );
+
+  Widget _affirmation(Affirmation a) {
+    final (icone, couleur) = switch (a.etat) {
+      'verifiee' || 'verifiee2' => (Icons.check_circle_rounded, kVert),
+      'demontree' => (Icons.calculate_rounded, kBleu),
+      'contestee' => (Icons.cancel_rounded, kRouge),
+      _ => (Icons.help_outline_rounded, kAmbre),
+    };
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(padding: const EdgeInsets.only(top: 2, right: 8), child: Icon(icone, size: 18, color: couleur)),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(a.texte, style: Typo.corps.copyWith(fontSize: 13.5)),
+            Text(
+              [kEtatsAffirmation[a.etat] ?? a.etat, for (final r in a.refs) '${Encyclopedie.sources[r.source]?.auteur ?? r.source}, ${r.localisation}'].join(' · '),
+              style: Typo.discret.copyWith(fontSize: 12, color: couleur.withValues(alpha: 0.9)),
+            ),
+          ]),
+        ),
+      ]),
+    );
+  }
 
   Widget _lienFiche(FicheEncyclo l) => ListTile(
         contentPadding: EdgeInsets.zero,
@@ -347,8 +399,28 @@ class _EncycloFichePageState extends State<EncycloFichePage> {
               Wrap(spacing: 6, runSpacing: 6, children: [
                 Pastille(f.nomNiveau, icone: Icons.signal_cellular_alt_rounded, couleur: kBleu),
                 _Statut(f),
-                PastilleProgression(progression),
               ]),
+              if (!estPubliee(f)) ...[
+                const SizedBox(height: 10),
+                Container(
+                  key: const ValueKey('bandeau-dev'),
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: (statutEffectif(f) == StatutTechnique.aReviser ? kRouge : kAmbre).withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: (statutEffectif(f) == StatutTechnique.aReviser ? kRouge : kAmbre).withValues(alpha: 0.35)),
+                  ),
+                  child: Text(
+                    switch (statutEffectif(f)) {
+                      StatutTechnique.aReviser => 'À réviser : une erreur a été signalée sur cette fiche.',
+                      StatutTechnique.verifiee => 'Affirmations vérifiées. Relis-la et valide-la en bas de page pour la publier.',
+                      _ => 'Version de développement : toutes ses affirmations ne sont pas encore vérifiées.',
+                    },
+                    style: Typo.corps.copyWith(fontSize: 13.5, color: statutEffectif(f) == StatutTechnique.aReviser ? const Color(0xFFFFC2C2) : kAmbre),
+                  ),
+                ),
+              ],
               if (prerequis.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, runSpacing: 4, children: [
@@ -366,6 +438,12 @@ class _EncycloFichePageState extends State<EncycloFichePage> {
               ], icone: Icons.chat_bubble_outline_rounded),
               if (f.role.isNotEmpty)
                 _section('Rôle dans la centrale', [Text(f.role, style: Typo.corps.copyWith(fontSize: 14.5))], icone: Icons.factory_outlined, couleur: kBleu),
+              if (f.illustration != null)
+                _section('Illustration', [IllustrationVue(f.illustration!, ficheCourante: f.id, ouvrirFiche: _ouvrir)],
+                    icone: Icons.image_outlined, key: const ValueKey('section-illustration')),
+              for (final id in f.simulateurs)
+                if (kSimulateurs[id] != null)
+                  _section('Simulateur · ${kSimulateurs[id]!.$1.titre}', [kSimulateurs[id]!.$2()], icone: Icons.tune_rounded, couleur: kViolet, key: ValueKey('section-sim-$id')),
               if (f.schema != null)
                 _section('Schéma interactif', [SchemaVue(f.schema!, ficheCourante: f.id, ouvrirFiche: _ouvrir)],
                     icone: Icons.touch_app_outlined, key: const ValueKey('section-schema')),
@@ -407,19 +485,24 @@ class _EncycloFichePageState extends State<EncycloFichePage> {
                     Expanded(child: Text(f.vigilance.join('\n'), style: Typo.corps.copyWith(fontSize: 14, color: kAmbre))),
                   ]),
                 ),
-              _section('Ma progression', [
+              _section('Ma maîtrise', [
+                BadgesMaitrise(f.id),
+                const SizedBox(height: 10),
                 Wrap(spacing: 6, runSpacing: 6, children: [
-                  for (final p in Progression.values)
+                  for (final p in const [Progression.nonLue, Progression.lue, Progression.comprise])
                     ChoiceChip(
                       label: Text(kProgressions[p.index]),
-                      selected: progression == p,
+                      selected: progression == p || (p == Progression.comprise && progression == Progression.memorisee),
                       onSelected: (_) => c.modifier(() => _suivi(c).progression = p),
                     ),
                 ]),
-                if (cartes.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Text('${cartes.where((k) => k.maitrisee).length} carte(s) maîtrisée(s) sur ${cartes.length} dans tes révisions.', style: Typo.discret),
-                ],
+                const SizedBox(height: 8),
+                Text(
+                  '« Lu » et « Compris », c\u2019est toi qui le dis. « Mémorisé » se calcule : toutes les cartes de la fiche révisées à 21 jours ou plus'
+                  '${cartes.isEmpty ? ' (aucune carte pour l\u2019instant)' : ' (${cartes.where((k) => k.maitrisee).length} sur ${cartes.length})'}. '
+                  '« Appliqué » aussi : un exercice ou un simulateur lié réussi à 80 % ou plus.',
+                  style: Typo.discret.copyWith(fontSize: 12.5),
+                ),
               ], icone: Icons.flag_outlined, couleur: kViolet),
               _section('Mon annotation', [
                 if (suivi != null && suivi.annotation.isNotEmpty)
@@ -504,7 +587,21 @@ class _EncycloFichePageState extends State<EncycloFichePage> {
                 ], icone: Icons.calculate_outlined, couleur: kBleu),
               if (liees.isNotEmpty) _section('Notions liées', [for (final l in liees) _lienFiche(l)], icone: Icons.link_rounded),
               _section('Sources et vérification', [
-                for (final src in f.sources) _puce(src, couleur: kGris),
+                if (f.affirmations.isEmpty)
+                  for (final src in f.sources) _puce(src, couleur: kGris)
+                else ...[
+                  Text('${f.affirmations.where((a) => a.verifiee).length} affirmation(s) vérifiée(s) sur ${f.affirmations.length}', style: Typo.carte.copyWith(fontSize: 14.5)),
+                  const SizedBox(height: 8),
+                  for (final a in f.affirmations) _affirmation(a),
+                  const SizedBox(height: 6),
+                  for (final id in f.sources)
+                    if (Encyclopedie.sources[id] != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Text('${Encyclopedie.sources[id]!.libelle}${Encyclopedie.sources[id]!.url.isEmpty ? '' : ' — ${Encyclopedie.sources[id]!.url}'} (${Encyclopedie.sources[id]!.acces})',
+                            style: Typo.discret.copyWith(fontSize: 12)),
+                      ),
+                ],
                 const SizedBox(height: 4),
                 Text(
                   'Statut : ${kNomsStatut[statutEffectif(f)]}. Rédigée le ${Encyclopedie.date.split('-').reversed.join('/')}, '
@@ -539,7 +636,9 @@ class _EncycloFichePageState extends State<EncycloFichePage> {
                     ),
                     onPressed: _valider,
                     icon: Icon(suivi?.validee != null ? Icons.undo_rounded : Icons.verified_outlined),
-                    label: Text(suivi?.validee != null ? 'Retirer ma validation' : 'Je l\u2019ai relue : je la valide'),
+                    label: Text(suivi?.validee != null
+                        ? 'Retirer ma validation'
+                        : (f.statut == StatutTechnique.verifiee ? 'Je l\u2019ai relue : je la publie' : 'Je l\u2019ai relue : je la valide')),
                   ),
                 ),
               ], icone: Icons.fact_check_outlined, couleur: kGris),
@@ -559,12 +658,14 @@ List<FicheEncyclo> chercherEncyclo(String texte, String filtre) {
   final mots = normaliser(texte).split(RegExp(r'\s+')).where((m) => m.isNotEmpty).toList();
   final r = <(int, FicheEncyclo)>[];
   for (final f in Encyclopedie.fiches) {
+    if (!ficheVisible(f)) continue;
     final s = suivis[f.id];
     final garde = switch (filtre) {
       'favoris' => s?.favori == true,
       'epinglees' => s?.epinglee == true,
       'a_apprendre' => (s?.progression ?? Progression.nonLue).index < Progression.comprise.index,
       'a_reviser' => statutEffectif(f) == StatutTechnique.aReviser,
+    'publiees' => estPubliee(f),
       _ => true,
     };
     if (!garde) continue;
@@ -608,7 +709,7 @@ class _RechercheEncycloPageState extends State<RechercheEncycloPage> {
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 60),
         children: [
           Wrap(spacing: 6, runSpacing: 6, children: [
-            for (final (id, nom) in const [('toutes', 'Toutes'), ('favoris', 'Favoris'), ('epinglees', 'Épinglées'), ('a_apprendre', 'À apprendre'), ('a_reviser', 'À réviser')])
+            for (final (id, nom) in const [('toutes', 'Toutes'), ('favoris', 'Favoris'), ('epinglees', 'Épinglées'), ('a_apprendre', 'À apprendre'), ('publiees', 'Publiées'), ('a_reviser', 'À réviser')])
               ChoiceChip(label: Text(nom), selected: _filtre == id, onSelected: (_) => setState(() => _filtre = id)),
           ]),
           const SizedBox(height: 12),
@@ -650,7 +751,7 @@ class LigneFicheEncyclo extends StatelessWidget {
               Wrap(spacing: 6, runSpacing: 6, children: [
                 if (!avecDomaine) Pastille(f.nomNiveau, couleur: kBleu),
                 _Statut(f),
-                PastilleProgression(s?.progression ?? Progression.nonLue),
+                BadgesMaitrise(f.id, compact: true),
                 if (c.donnees.cartesEncyclo(f.id).isNotEmpty)
                   Pastille('${c.donnees.cartesEncyclo(f.id).length} carte(s)', icone: Icons.style_outlined, couleur: kViolet),
               ]),

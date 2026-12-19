@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hydropocket_pilote/formation/formation.dart';
 import 'package:hydropocket_pilote/schemas/schema_vue.dart';
 import 'package:hydropocket_pilote/donnees/coffre.dart';
 import 'package:hydropocket_pilote/donnees/encyclopedie.dart';
@@ -129,7 +130,12 @@ Future<void> tout(WidgetTester t) async {
 
 void main() {
   animerSchemas = false;
-  setUpAll(() => Encyclopedie.charger(File('assets/savoir/encyclopedie.json').readAsStringSync()));
+  setUpAll(() {
+    Encyclopedie.charger(File('assets/savoir/encyclopedie.json').readAsStringSync());
+    Formation.charger(
+        parcours: File('assets/formation/parcours.json').readAsStringSync(),
+        listeExercices: File('assets/formation/exercices.json').readAsStringSync());
+  });
   const tailles = {
     'iPhone SE (320 × 568)': Size(320, 568),
     'iPhone 8 (375 × 667)': Size(375, 667),

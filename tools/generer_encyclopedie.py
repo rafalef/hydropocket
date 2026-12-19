@@ -4,6 +4,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import encyclo_1, encyclo_2, encyclo_3  # noqa
 from encyclo_1 import F
 from encyclo_complements import C
+from encyclo_verif import SOURCES, AFFIRMATIONS, CORRECTIONS
 
 assert set(C) == {f['id'] for f in F}, 'compléments incomplets'
 for f in F:
@@ -12,6 +13,23 @@ for f in F:
     f.setdefault('prerequis', [])
     # Statut technique : rédigée, relue par l'audit du 19/12/2026, pas encore vérifiée sur sources par un tiers.
     f['statut'] = 'a_verifier'
+    for avant, apres in CORRECTIONS.get(f['id'], {}).items():
+        texte = json.dumps(f, ensure_ascii=False)
+        assert avant in texte, (f['id'], avant)
+        f.update(json.loads(texte.replace(json.dumps(avant, ensure_ascii=False)[1:-1], json.dumps(apres, ensure_ascii=False)[1:-1])))
+    if f['id'] in AFFIRMATIONS:
+        aff = AFFIRMATIONS[f['id']]
+        for a in aff:
+            assert a['etat'] in ('a_verifier', 'verifiee', 'verifiee2', 'demontree', 'contestee'), a
+            for r in a['refs']:
+                assert r['src'] in SOURCES, r
+            if a['etat'] in ('verifiee', 'verifiee2'):
+                ouvertes = [r for r in a['refs'] if SOURCES[r['src']]['acces'] == 'ouvert']
+                assert len(ouvertes) >= (2 if a['etat'] == 'verifiee2' else 1), ('source ouverte consultée requise', a['t'])
+        f['affirmations'] = aff
+        f['sources'] = sorted({r['src'] for a in aff for r in a['refs']})
+        if all(a['etat'] in ('verifiee', 'verifiee2', 'demontree') for a in aff):
+            f['statut'] = 'verifiee'
     assert f['niveau'] in ('F', 'I', 'A') and f['role'] and f['sources'], f['id']
     for fo in f['formules']:
         assert fo['f'] and fo['v'] and fo['ex'], f['id']
@@ -43,7 +61,12 @@ for f in F:
             assert fo.get('zone') is None or fo['zone'] in zones, fo
             assert set(fo.get('etats', [])) <= etats, fo
         assert os.path.getsize(os.path.join(dossier, f['schema'] + '.json')) < 60_000
-out = {'format': 'hydropocket-encyclopedie', 'version': 2, 'date': '2026-12-19',
+for f in F:
+    if f['id'] == 'turbine-francis':
+        f['illustration'] = 'francis'
+    if f['id'] == 'statisme':
+        f['simulateurs'] = ['statisme']
+out = {'format': 'hydropocket-encyclopedie', 'version': 3, 'sources': SOURCES, 'date': '2026-12-19',
        'audit': '2026-12-19',
        'avertissement': "Contenu pédagogique générique. Il ne remplace ni les procédures, ni les consignes, ni la documentation du site.",
        'fiches': F}
