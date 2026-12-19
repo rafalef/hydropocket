@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hydropocket_pilote/donnees/coffre.dart';
+import 'package:hydropocket_pilote/donnees/encyclopedie.dart';
 import 'package:hydropocket_pilote/donnees/modele.dart';
 import 'package:hydropocket_pilote/main.dart';
 
@@ -115,7 +116,29 @@ Future<void> _photo(WidgetTester t, String nom) async {
 }
 
 void main() {
-  setUpAll(_polices);
+  setUpAll(() async {
+    await _polices();
+    Encyclopedie.charger(File('assets/savoir/encyclopedie.json').readAsStringSync());
+  });
+
+  testWidgets('Encyclopédie et outils', (t) async {
+    await _ecran(t, donnees: _exemple());
+    await t.tap(find.text('Savoir').last);
+    await _photo(t, '22_savoir_encyclo');
+    await t.tap(find.text('Hydraulique').first);
+    await _photo(t, '23_domaine');
+    await t.tap(find.text('Le coup de bélier'));
+    await _photo(t, '24_fiche_encyclo');
+    await t.tap(find.text('Approfondir'));
+    await t.drag(find.byType(ListView).last, const Offset(0, -900));
+    await _photo(t, '25_fiche_encyclo_suite');
+    await t.drag(find.byType(ListView).last, const Offset(0, -900));
+    await _photo(t, '26_fiche_encyclo_questions');
+    await t.tap(find.text('Outils').last);
+    await _photo(t, '27_outils');
+    await t.tap(find.text('Sonde PT100'));
+    await _photo(t, '28_pt100');
+  });
 
   testWidgets('Accueil', (t) async {
     await _ecran(t, donnees: _exemple());
