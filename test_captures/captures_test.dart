@@ -190,6 +190,8 @@ void main() {
     await _ecran(t, donnees: _exemple());
     await t.tap(find.text('Savoir').last);
     await _photo(t, '14_savoir');
+    await t.drag(find.byType(ListView).last, const Offset(0, -700));
+    await t.pumpAndSettle();
     await t.tap(find.text('Aération de la roue Francis'));
     await _photo(t, '18_fiche_savoir');
     await t.pageBack();

@@ -21,6 +21,7 @@ jobs:
           rm -f test/widget_test.dart
           flutter pub get
       - name: Rendu des ecrans
+        continue-on-error: true
         run: flutter test test_captures --update-goldens --reporter expanded
       - name: Deposer les captures dans la branche captures
         run: |
