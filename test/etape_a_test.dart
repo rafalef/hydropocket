@@ -84,13 +84,22 @@ void main() {
       expect(f.texteComplet, isNot(contains('on la déconnecte')), reason: 'pas de geste d\u2019intervention');
     });
 
-    test('statisme et cavitation restent en développement, avec ce qui manque', () {
+    test('lot 1 : statisme et cavitation vérifiés ; les fiches incomplètes restent en développement', () {
       for (final id in ['statisme', 'cavitation']) {
         final f = Encyclopedie.parId(id)!;
-        expect(f.statut, StatutTechnique.aVerifier);
-        expect(f.affirmations.where((a) => !a.verifiee), isNotEmpty);
+        expect(f.statut, StatutTechnique.verifiee, reason: id);
+        expect(f.affirmations.every((a) => a.verifiee), isTrue, reason: id);
+      }
+      for (final id in ['alternateur-synchrone', 'puissances-active-reactive', 'turbine-francis', 'coup-de-belier']) {
+        final f = Encyclopedie.parId(id)!;
+        expect(f.statut, StatutTechnique.aVerifier, reason: id);
+        expect(f.affirmations.where((a) => !a.verifiee), isNotEmpty, reason: id);
       }
       expect(Encyclopedie.parId('statisme')!.texteComplet, contains('3 à 10 %'));
+      final cav = Encyclopedie.parId('cavitation')!.texteComplet;
+      expect(cav, isNot(contains('nid d')));
+      expect(cav, isNot(contains('microsecondes')), reason: 'affirmation non sourcée retirée');
+      expect(cav, contains('venturi'));
     });
 
     test('publication = vérifiée + validée par moi ; masquage des fiches en développement', () async {
