@@ -124,11 +124,11 @@ class StockageLimite extends StockageMemoire {
 }
 
 void main() {
-  group('Migration 1 → 2', () {
+  group('Migration 1 → actuel', () {
     test('aucun texte saisi ne disparaît', () {
       final v1 = jsonDecode(carnetV1) as Map<String, dynamic>;
       final v2 = migrer(v1);
-      expect(v2['schema'], 2);
+      expect(v2['schema'], kSchemaActuel);
       expect(textesSaisis(v2), textesSaisis(v1));
       expect(textesSaisis(v1), contains('Prévenir avant de descendre — « galerie » 🔦'));
     });
