@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import '../donnees/coffre.dart';
 import '../donnees/encyclopedie.dart';
 import '../donnees/modele.dart';
-import '../outils.dart';
+import '../outils.dart' hide Formule;
 import '../schemas/schema_vue.dart';
 import '../theme.dart';
 import 'savoir_fiches.dart';
