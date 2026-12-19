@@ -1,0 +1,116 @@
+{
+ "format": "hydropocket-illustration",
+ "version": 1,
+ "id": "robinet",
+ "titre": "Robinet sphérique",
+ "image": "assets/illustrations/robinet.webp",
+ "largeur": 1536,
+ "hauteur": 1024,
+ "origine": "Image générée par ChatGPT sur invite générique, sans texte ; repères ajoutés par HydroPocket.",
+ "reperes": [
+  {
+   "n": 1,
+   "x": 0.04,
+   "y": 0.5,
+   "nom": "Conduite",
+   "texte": "La conduite forcée amène l'eau sous pression ; le robinet est installé juste en amont de la turbine.",
+   "fiche": null
+  },
+  {
+   "n": 2,
+   "x": 0.1,
+   "y": 0.4,
+   "nom": "Brides de raccordement",
+   "texte": "Grosses brides boulonnées qui relient le robinet à la conduite, côté amont et côté aval.",
+   "fiche": null
+  },
+  {
+   "n": 3,
+   "x": 0.4,
+   "y": 0.16,
+   "nom": "Corps du robinet",
+   "texte": "Corps en deux parties boulonnées, qui enferme la sphère et tient la pression de la conduite.",
+   "fiche": null
+  },
+  {
+   "n": 4,
+   "x": 0.5,
+   "y": 0.27,
+   "nom": "Sphère (boisseau)",
+   "texte": "Sphère percée d'un passage de même diamètre que la conduite. Un quart de tour la fait passer d'ouverte à fermée.",
+   "fiche": "sequences-demarrage-arret"
+  },
+  {
+   "n": 5,
+   "x": 0.58,
+   "y": 0.37,
+   "nom": "Passage de la sphère",
+   "texte": "Ouvert, il prolonge exactement la conduite : l'eau passe sans obstacle, donc presque sans perte de charge.",
+   "fiche": null
+  },
+  {
+   "n": 6,
+   "x": 0.31,
+   "y": 0.45,
+   "nom": "Anneaux d'étanchéité",
+   "texte": "En général un joint de service, qui assure l'étanchéité en exploitation, et un joint de révision, qui permet d'intervenir sur le joint de service. Ils viennent s'appuyer sur la sphère fermée.",
+   "fiche": null
+  },
+  {
+   "n": 7,
+   "x": 0.47,
+   "y": 0.37,
+   "nom": "Tourillon",
+   "texte": "Axe horizontal perpendiculaire à la conduite, sur lequel tourne la sphère.",
+   "fiche": null
+  },
+  {
+   "n": 8,
+   "x": 0.51,
+   "y": 0.48,
+   "nom": "Moyeu du levier",
+   "texte": "Le levier est calé sur le tourillon : faire tourner le levier fait tourner la sphère.",
+   "fiche": null
+  },
+  {
+   "n": 9,
+   "x": 0.3,
+   "y": 0.6,
+   "nom": "Levier",
+   "texte": "Bras qui transmet à la sphère l'effort du contrepoids et du servomoteur.",
+   "fiche": null
+  },
+  {
+   "n": 10,
+   "x": 0.15,
+   "y": 0.85,
+   "nom": "Contrepoids",
+   "texte": "En descendant, il fait tourner la sphère vers la fermeture, même sans pression d'huile : c'est une fermeture de sécurité.",
+   "fiche": "coup-de-belier"
+  },
+  {
+   "n": 11,
+   "x": 0.8,
+   "y": 0.73,
+   "nom": "Servomoteur",
+   "texte": "Vérin hydraulique articulé sur le levier : il ouvre le robinet et le retient ouvert contre le contrepoids.",
+   "fiche": "centrale-huile-regulation"
+  },
+  {
+   "n": 12,
+   "x": 0.88,
+   "y": 0.63,
+   "nom": "Tuyauteries d'huile",
+   "texte": "Amènent l'huile sous pression au servomoteur depuis la centrale d'huile.",
+   "fiche": "centrale-huile-regulation"
+  },
+  {
+   "n": 13,
+   "x": 0.5,
+   "y": 0.75,
+   "nom": "By-pass et sa vanne",
+   "texte": "Petite conduite qui contourne le robinet : elle remplit et met en pression l'aval avant l'ouverture, pour que la sphère ne manœuvre pas sous une grande différence de pression.",
+   "fiche": "sequences-demarrage-arret"
+  }
+ ]
+}
