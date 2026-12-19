@@ -15,7 +15,8 @@ import 'package:hydropocket_pilote/main.dart';
 const question = 'Pourquoi aère-t-on la roue à charge partielle ?';
 const reponse = 'Pour casser la torche de cavitation et limiter les vibrations.';
 
-Future<void> appuyer(WidgetTester t, Finder f) async {
+/// Fait défiler (vers le bas, puis vers le haut) jusqu'à ce que l'élément soit construit et visible.
+Future<void> amener(WidgetTester t, Finder f) async {
   bool absent() {
     try {
       return f.evaluate().isEmpty;
@@ -24,13 +25,18 @@ Future<void> appuyer(WidgetTester t, Finder f) async {
     }
   }
 
-  // Élément pas encore construit (plus bas dans la liste) : on défile.
-  for (var i = 0; i < 40 && absent(); i++) {
-    await t.drag(find.byType(Scrollable).last, const Offset(0, -300));
-    await t.pumpAndSettle();
+  for (final sens in const [-300.0, 300.0]) {
+    for (var i = 0; i < 40 && absent(); i++) {
+      await t.drag(find.byType(Scrollable).last, Offset(0, sens));
+      await t.pumpAndSettle();
+    }
   }
   await t.ensureVisible(f);
   await t.pumpAndSettle();
+}
+
+Future<void> appuyer(WidgetTester t, Finder f) async {
+  await amener(t, f);
   await t.tap(f);
   await t.pumpAndSettle();
 }

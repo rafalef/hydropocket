@@ -15,7 +15,7 @@ import 'package:hydropocket_pilote/main.dart';
 import 'package:hydropocket_pilote/schemas/schema.dart';
 import 'package:hydropocket_pilote/schemas/schema_vue.dart';
 
-import 'parcours_test.dart' show appuyer, ecrireDansDialogue;
+import 'parcours_test.dart' show amener, appuyer, ecrireDansDialogue;
 
 void main() {
   setUpAll(() {
@@ -163,8 +163,7 @@ void main() {
       expect(c.donnees.encyclo['cavitation']!.epinglee, isTrue);
       expect(c.donnees.encyclo['cavitation']!.favori, isTrue);
 
-      await t.scrollUntilVisible(find.byKey(const ValueKey('schema-dessin')), 300);
-      await t.pumpAndSettle();
+      await amener(t, find.byKey(const ValueKey('schema-dessin')));
       await t.tap(find.text('Niveau aval bas'));
       await t.pumpAndSettle();
       expect(find.textContaining('trop basse'), findsOneWidget);
@@ -198,6 +197,7 @@ void main() {
     await appuyer(t, find.text('Savoir').last);
     expect(find.byType(FloatingActionButton), findsNothing);
     expect(find.text('ÉPINGLÉES · 1'), findsOneWidget);
+    await amener(t, find.text('Nouvelle fiche'));
     expect(find.text('Nouvelle fiche'), findsOneWidget);
     await appuyer(t, find.text('Chercher dans l\u2019encyclopédie'));
     await t.enterText(find.byType(TextField), 'joukowsky');

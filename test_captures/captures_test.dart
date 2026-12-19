@@ -151,8 +151,13 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('La cavitation'));
     await _photo(t, '30_fiche_v2_haut');
-    await t.scrollUntilVisible(find.byKey(const ValueKey('schema-dessin')), 300, scrollable: find.byType(Scrollable).last);
-    await t.drag(find.byType(Scrollable).last, const Offset(0, -150));
+    for (var i = 0; i < 10 && find.byKey(const ValueKey('schema-dessin')).evaluate().isEmpty; i++) {
+      await t.drag(find.byType(Scrollable).last, const Offset(0, -300));
+      await t.pumpAndSettle();
+    }
+    await t.ensureVisible(find.byKey(const ValueKey('schema-dessin')));
+    await t.pumpAndSettle();
+    await t.drag(find.byType(Scrollable).last, const Offset(0, -120));
     await t.pumpAndSettle();
     await _photo(t, '31_schema_haut');
     await t.tap(find.text('Niveau aval bas'));
