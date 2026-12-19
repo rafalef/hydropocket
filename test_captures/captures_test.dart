@@ -6,6 +6,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hydropocket_pilote/formation/formation.dart';
+import 'package:hydropocket_pilote/illustrations/illustration_vue.dart';
 import 'package:hydropocket_pilote/schemas/schema_vue.dart';
 import 'package:hydropocket_pilote/donnees/coffre.dart';
 import 'package:hydropocket_pilote/donnees/encyclopedie.dart';
@@ -121,6 +123,82 @@ void main() {
   setUpAll(() async {
     await _polices();
     Encyclopedie.charger(File('assets/savoir/encyclopedie.json').readAsStringSync());
+    Formation.charger(
+        parcours: File('assets/formation/parcours.json').readAsStringSync(),
+        listeExercices: File('assets/formation/exercices.json').readAsStringSync());
+  });
+
+  testWidgets('Étape A : formation, illustration, simulateur, vérification', (t) async {
+    await _ecran(t, donnees: _exemple());
+    await t.tap(find.text('Réviser').last);
+    await _photo(t, '40_reviser_formation');
+    await t.tap(find.text('Ma formation'));
+    await _photo(t, '41_formation');
+    await t.tap(find.text('Comprendre une centrale'));
+    await _photo(t, '42_module1');
+    await t.drag(find.byType(Scrollable).last, const Offset(0, -700));
+    await t.pumpAndSettle();
+    await t.tap(find.text("Puissance et énergie d'un groupe fictif"));
+    await _photo(t, '43_exercice');
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await t.drag(find.byType(Scrollable).last, const Offset(0, 700));
+    await t.pumpAndSettle();
+    await t.tap(find.text('La turbine Francis').first);
+    await t.pumpAndSettle();
+    await t.runAsync(() async {
+      await chargerIllustration('francis');
+      final ctx = t.element(find.byType(Scaffold).last);
+      await precacheImage(const AssetImage('assets/illustrations/francis.webp'), ctx);
+    });
+    await t.pumpAndSettle();
+    await _photo(t, '44_francis_haut');
+    for (var i = 0; i < 10 && find.byKey(const ValueKey('repere-15')).evaluate().isEmpty; i++) {
+      await t.drag(find.byType(Scrollable).last, const Offset(0, -300));
+      await t.pumpAndSettle();
+    }
+    await t.ensureVisible(find.byKey(const ValueKey('section-illustration')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('repere-13')));
+    await t.pumpAndSettle();
+    await t.drag(find.byType(Scrollable).last, const Offset(0, -350));
+    await _photo(t, '45_francis_repere');
+  });
+
+  testWidgets('Étape A : statisme et PT100 vérifiée', (t) async {
+    await _ecran(t, donnees: _exemple());
+    await t.tap(find.text('Savoir').last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Régulation et réseau'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Le statisme').first);
+    await _photo(t, '46_statisme_haut');
+    for (var i = 0; i < 10 && find.byKey(const ValueKey('sim-frequence')).evaluate().isEmpty; i++) {
+      await t.drag(find.byType(Scrollable).last, const Offset(0, -300));
+      await t.pumpAndSettle();
+    }
+    await t.ensureVisible(find.byKey(const ValueKey('section-sim-statisme')));
+    await t.pumpAndSettle();
+    await t.tap(find.text('+ 0,30 MW'));
+    await t.pumpAndSettle();
+    await _photo(t, '47_simulateur');
+    await t.drag(find.byType(Scrollable).last, const Offset(0, -650));
+    await _photo(t, '48_simulateur_suite');
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await t.tap(find.text('Instrumentation'));
+    await t.pumpAndSettle();
+    await t.tap(find.textContaining('PT100').first);
+    await t.pumpAndSettle();
+    await _photo(t, '49_pt100_haut');
+    for (var i = 0; i < 25; i++) {
+      await t.drag(find.byType(Scrollable).last, const Offset(0, -600));
+      await t.pumpAndSettle();
+    }
+    await t.drag(find.byType(Scrollable).last, const Offset(0, 900));
+    await _photo(t, '50_pt100_sources');
   });
 
   testWidgets('Encyclopédie et outils', (t) async {
