@@ -1,5 +1,6 @@
 // HydroPocket — identité visuelle « Synoptique » : couleurs, typographie, composants partagés.
 
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
 // ------------------------------------------------------------------ couleurs
