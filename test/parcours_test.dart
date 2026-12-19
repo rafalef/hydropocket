@@ -27,7 +27,8 @@ Future<void> amener(WidgetTester t, Finder f) async {
 
   for (final sens in const [-300.0, 300.0]) {
     for (var i = 0; i < 40 && absent(); i++) {
-      await t.drag(find.byType(Scrollable).last, Offset(0, sens));
+      // Défilement vertical principal (les champs de texte et les bandes horizontales ont aussi un Scrollable).
+      await t.drag(find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last, Offset(0, sens));
       await t.pumpAndSettle();
     }
   }

@@ -13,6 +13,8 @@ import 'package:hydropocket_pilote/ecrans/repertoire.dart';
 import 'package:hydropocket_pilote/plateforme/liens.dart';
 import 'package:hydropocket_pilote/plateforme/photos.dart';
 
+import 'parcours_test.dart' show amener, appuyer;
+
 Donnees jeu() {
   final d = Donnees();
   final combes = Amenagement('a1', 'Les Combes')..position = const Position(45.1, 2.3);
@@ -96,12 +98,9 @@ void main() {
     await t.pumpAndSettle();
     expect(c.donnees.amenagements.first.taches.first.elementsDeType('cases').first.coche, isTrue);
     expect(find.text('1 / 2 prêts'), findsOneWidget);
-    await t.tap(find.byKey(const ValueKey('ouvrir-waze')));
+    await appuyer(t, find.byKey(const ValueKey('ouvrir-waze')));
     expect(dernierLienOuvert, contains('waze.com/ul?ll=45.100000,2.300000'));
-    await t.scrollUntilVisible(find.byKey(const ValueKey('appeler-c1')), 300);
-    await t.ensureVisible(find.byKey(const ValueKey('appeler-c1')));
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const ValueKey('appeler-c1')));
+    await appuyer(t, find.byKey(const ValueKey('appeler-c1')));
     expect(dernierLienOuvert, 'tel:0612345678');
     await t.pump(const Duration(seconds: 10));
   });
@@ -113,24 +112,18 @@ void main() {
     await t.pumpWidget(const MaterialApp(home: MissionPage('auscultation aux Combes')));
     await t.pumpAndSettle();
     expect(find.textContaining('Aucun compte rendu'), findsOneWidget);
-    await t.scrollUntilVisible(find.byKey(const ValueKey('compte-rendu')), 300);
-    await t.tap(find.byKey(const ValueKey('compte-rendu')));
-    await t.pumpAndSettle();
+    await appuyer(t, find.byKey(const ValueKey('compte-rendu')));
     await t.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)), 'Piézomètre P3 sec, à signaler');
     await t.tap(find.text('Enregistrer'));
     await t.pumpAndSettle();
     expect(fiche.historique.single.commentaire, 'Piézomètre P3 sec, à signaler');
     expect(fiche.elementsDeType('cases').every((e) => !e.coche), isTrue);
-    await t.scrollUntilVisible(find.text('Piézomètre P3 sec, à signaler'), -300);
+    await amener(t, find.text('Piézomètre P3 sec, à signaler'));
     expect(find.text('Piézomètre P3 sec, à signaler'), findsOneWidget);
 
     // Photo ajoutée depuis la page mission : liée au site et à la fiche, avertissement montré une fois.
     photosAChoisir = ['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='];
-    await t.scrollUntilVisible(find.textContaining('Photos ·'), 300);
-    await t.ensureVisible(find.textContaining('Photos ·'));
-    await t.pumpAndSettle();
-    await t.tap(find.descendant(of: find.ancestor(of: find.textContaining('Photos ·'), matching: find.byType(Row)), matching: find.text('Ajouter')));
-    await t.pumpAndSettle();
+    await appuyer(t, find.descendant(of: find.ancestor(of: find.textContaining('Photos ·'), matching: find.byType(Row)), matching: find.text('Ajouter')));
     await t.tap(find.text('J’ai compris'));
     await t.pumpAndSettle();
     final p = c.donnees.photos.single;
