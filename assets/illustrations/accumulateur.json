@@ -1,0 +1,76 @@
+{
+ "format": "hydropocket-illustration",
+ "version": 1,
+ "id": "accumulateur",
+ "titre": "Accumulateur oléopneumatique à vessie",
+ "image": "assets/illustrations/accumulateur.webp",
+ "largeur": 1024,
+ "hauteur": 1536,
+ "origine": "Image générée par ChatGPT sur invite générique, sans texte ; repères ajoutés par HydroPocket.",
+ "reperes": [
+  {
+   "n": 1,
+   "x": 0.498,
+   "y": 0.0293,
+   "nom": "Valve de gonflage d'azote",
+   "texte": "Sert à gonfler la vessie à l'azote, à sa pression de pré-gonflage, accumulateur vide d'huile. Toute intervention relève des consignes du site.",
+   "fiche": null
+  },
+  {
+   "n": 2,
+   "x": 0.2656,
+   "y": 0.4557,
+   "nom": "Enveloppe en acier",
+   "texte": "Bouteille en acier qui résiste à la pression de service.",
+   "fiche": null
+  },
+  {
+   "n": 3,
+   "x": 0.498,
+   "y": 0.2148,
+   "nom": "Azote (pré-gonflage)",
+   "texte": "Gaz comprimé qui stocke l'énergie : plus l'huile entre, plus l'azote se comprime et plus la pression monte.",
+   "fiche": "centrale-huile-regulation"
+  },
+  {
+   "n": 4,
+   "x": 0.6787,
+   "y": 0.3646,
+   "nom": "Vessie en élastomère",
+   "texte": "Sépare l'azote de l'huile ; elle se déforme selon le volume d'huile entré.",
+   "fiche": null
+  },
+  {
+   "n": 5,
+   "x": 0.498,
+   "y": 0.5664,
+   "nom": "Huile sous pression",
+   "texte": "Huile restituée au circuit quand la pression baisse : elle permet des manœuvres rapides et constitue une réserve.",
+   "fiche": "centrale-huile-regulation"
+  },
+  {
+   "n": 6,
+   "x": 0.498,
+   "y": 0.651,
+   "nom": "Clapet anti-extrusion",
+   "texte": "Se ferme quand l'accumulateur se vide, pour que la vessie ne soit pas chassée dans l'orifice.",
+   "fiche": null
+  },
+  {
+   "n": 7,
+   "x": 0.498,
+   "y": 0.9635,
+   "nom": "Raccordement d'huile",
+   "texte": "Relie l'accumulateur au circuit d'huile de régulation.",
+   "fiche": "centrale-huile-regulation"
+  },
+  {
+   "n": 8,
+   "x": 0.7471,
+   "y": 0.7454,
+   "nom": "Manomètre",
+   "texte": "Indique la pression côté huile.",
+   "fiche": "capteurs-pression-niveau"
+  }
+ ]
+}

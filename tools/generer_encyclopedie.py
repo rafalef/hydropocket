@@ -62,8 +62,9 @@ for f in F:
             assert set(fo.get('etats', [])) <= etats, fo
         assert os.path.getsize(os.path.join(dossier, f['schema'] + '.json')) < 60_000
 for f in F:
-    if f['id'] == 'turbine-francis':
-        f['illustration'] = 'francis'
+    ILLU = {'turbine-francis': 'francis', 'transformateur-groupe': 'transformateur', 'centrale-huile-regulation': 'accumulateur'}
+    if f['id'] in ILLU:
+        f['illustration'] = ILLU[f['id']]
     if f['id'] == 'statisme':
         f['simulateurs'] = ['statisme']
 out = {'format': 'hydropocket-encyclopedie', 'version': 3, 'sources': SOURCES, 'date': '2026-12-19',

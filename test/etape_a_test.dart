@@ -130,6 +130,20 @@ void main() {
       expect(File('assets/illustrations/francis.webp').lengthSync(), lessThan(300 * 1024));
       expect(Encyclopedie.parId('turbine-francis')!.illustration, 'francis');
     });
+
+    test('toutes les illustrations : repères valides, fiches existantes, images légères', () {
+      final ids = {for (final f in Encyclopedie.fiches) if (f.illustration != null) f.illustration!};
+      expect(ids, containsAll(['francis', 'transformateur', 'accumulateur']));
+      for (final id in ids) {
+        final il = Illustration.fromJson(jsonDecode(File('assets/illustrations/$id.json').readAsStringSync()) as Map<String, dynamic>);
+        expect(il.reperes.map((r) => r.n).toSet().length, il.reperes.length, reason: id);
+        for (final r in il.reperes) {
+          expect(r.x > 0 && r.x < 1 && r.y > 0 && r.y < 1, isTrue, reason: '$id ${r.nom}');
+          if (r.fiche != null) expect(Encyclopedie.parId(r.fiche!), isNotNull, reason: '$id ${r.fiche}');
+        }
+        expect(File(il.image).lengthSync(), lessThan(300 * 1024), reason: id);
+      }
+    });
   });
 
   group('simulateur de statisme', () {

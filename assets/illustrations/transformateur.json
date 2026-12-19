@@ -1,0 +1,108 @@
+{
+ "format": "hydropocket-illustration",
+ "version": 1,
+ "id": "transformateur",
+ "titre": "Transformateur de puissance immergé",
+ "image": "assets/illustrations/transformateur.webp",
+ "largeur": 1536,
+ "hauteur": 1024,
+ "origine": "Image générée par ChatGPT sur invite générique, sans texte ; repères ajoutés par HydroPocket.",
+ "reperes": [
+  {
+   "n": 1,
+   "x": 0.4329,
+   "y": 0.1074,
+   "nom": "Traversées haute tension",
+   "texte": "Isolateurs qui font passer les conducteurs haute tension à travers le couvercle de la cuve.",
+   "fiche": null
+  },
+  {
+   "n": 2,
+   "x": 0.3854,
+   "y": 0.2344,
+   "nom": "Traversées basse tension",
+   "texte": "Même rôle côté basse tension, reliées à l'alternateur.",
+   "fiche": "alternateur-synchrone"
+  },
+  {
+   "n": 3,
+   "x": 0.7682,
+   "y": 0.0928,
+   "nom": "Conservateur",
+   "texte": "Réservoir d'expansion : il absorbe les variations de volume de l'huile avec la température.",
+   "fiche": null
+  },
+  {
+   "n": 4,
+   "x": 0.6803,
+   "y": 0.2266,
+   "nom": "Relais Buchholz",
+   "texte": "Sur le tuyau vers le conservateur, il recueille les gaz d'un défaut interne et détecte les mouvements brusques d'huile.",
+   "fiche": null
+  },
+  {
+   "n": 5,
+   "x": 0.7715,
+   "y": 0.4199,
+   "nom": "Cuve",
+   "texte": "Enceinte en acier remplie d'huile, qui contient la partie active.",
+   "fiche": null
+  },
+  {
+   "n": 6,
+   "x": 0.3646,
+   "y": 0.4102,
+   "nom": "Circuit magnétique (tôles)",
+   "texte": "Tôles empilées qui canalisent le flux magnétique ; siège des pertes fer, quasi constantes.",
+   "fiche": null
+  },
+  {
+   "n": 7,
+   "x": 0.5176,
+   "y": 0.625,
+   "nom": "Enroulements",
+   "texte": "Bobines en cuivre ; sur chaque colonne, la basse tension est à l'intérieur (cachée ici) et la haute tension à l'extérieur.",
+   "fiche": null
+  },
+  {
+   "n": 8,
+   "x": 0.7389,
+   "y": 0.6836,
+   "nom": "Huile isolante",
+   "texte": "Isole les parties sous tension et transporte la chaleur vers les radiateurs.",
+   "fiche": "refroidissement"
+  },
+  {
+   "n": 9,
+   "x": 0.1549,
+   "y": 0.5859,
+   "nom": "Radiateurs",
+   "texte": "Échangeurs où l'huile chaude cède sa chaleur à l'air.",
+   "fiche": "refroidissement"
+  },
+  {
+   "n": 10,
+   "x": 0.8854,
+   "y": 0.4883,
+   "nom": "Ventilateurs",
+   "texte": "Forcent l'air sur les radiateurs quand l'échauffement augmente (refroidissement à air forcé).",
+   "fiche": "refroidissement"
+  },
+  {
+   "n": 11,
+   "x": 0.2344,
+   "y": 0.5762,
+   "nom": "Changeur de prises",
+   "texte": "Modifie le nombre de spires utilisées pour ajuster le rapport de transformation.",
+   "fiche": null
+  },
+  {
+   "n": 12,
+   "x": 0.7669,
+   "y": 0.8496,
+   "nom": "Vanne de vidange",
+   "texte": "Permet la vidange et les prélèvements d'huile.",
+   "fiche": null
+  }
+ ]
+}
