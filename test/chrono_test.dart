@@ -29,6 +29,8 @@ void main() {
     await t.enterText(find.byType(TextField).first, '1,2');
     await t.pumpAndSettle();
     expect(find.text('2,40 l/min'), findsOneWidget);
+    await t.ensureVisible(find.text('Drain D3'));
+    await t.pumpAndSettle();
     await t.tap(find.text('Drain D3'));
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('chrono-precedente')), findsOneWidget);

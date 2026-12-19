@@ -1,0 +1,84 @@
+{
+ "format": "hydropocket-illustration",
+ "version": 1,
+ "id": "tt",
+ "titre": "Transformateur de tension (TT)",
+ "image": "assets/illustrations/tt.webp",
+ "largeur": 1536,
+ "hauteur": 1024,
+ "origine": "Image générée par ChatGPT sur invite générique, sans texte ; repères ajoutés par HydroPocket.",
+ "reperes": [
+  {
+   "n": 1,
+   "x": 0.55,
+   "y": 0.06,
+   "nom": "Borne primaire",
+   "texte": "Une seule borne haute tension : le primaire est branché entre une phase et la terre.",
+   "fiche": null
+  },
+  {
+   "n": 2,
+   "x": 0.62,
+   "y": 0.11,
+   "nom": "Isolateur de traversée",
+   "texte": "Isole la borne haute tension de l'enveloppe.",
+   "fiche": null
+  },
+  {
+   "n": 3,
+   "x": 0.555,
+   "y": 0.46,
+   "nom": "Enroulement primaire",
+   "texte": "Très nombreuses spires de fil fin : il est soumis à la tension du réseau.",
+   "fiche": null
+  },
+  {
+   "n": 4,
+   "x": 0.555,
+   "y": 0.62,
+   "nom": "Enroulement secondaire",
+   "texte": "Peu de spires de fil plus gros : il délivre une tension réduite dans le même rapport (par exemple 100 V ou 100/√3 V) pour les protections et les mesures. À l'inverse du TC, un secondaire de TT ne doit jamais être court-circuité.",
+   "fiche": "protections-synoptique"
+  },
+  {
+   "n": 5,
+   "x": 0.4,
+   "y": 0.47,
+   "nom": "Circuit magnétique",
+   "texte": "Tôles feuilletées qui canalisent le flux entre primaire et secondaire.",
+   "fiche": null
+  },
+  {
+   "n": 6,
+   "x": 0.72,
+   "y": 0.33,
+   "nom": "Isolation (résine ou huile)",
+   "texte": "Isole les enroulements entre eux et de la masse.",
+   "fiche": null
+  },
+  {
+   "n": 7,
+   "x": 0.35,
+   "y": 0.32,
+   "nom": "Enveloppe",
+   "texte": "Bloc moulé qui enferme et protège la partie active.",
+   "fiche": null
+  },
+  {
+   "n": 8,
+   "x": 0.25,
+   "y": 0.8,
+   "nom": "Bornier secondaire",
+   "texte": "Bornes du secondaire vers les relais et appareils de mesure, protégées par fusibles ou disjoncteur de circuit de tension.",
+   "fiche": null
+  },
+  {
+   "n": 9,
+   "x": 0.38,
+   "y": 0.88,
+   "nom": "Borne de terre",
+   "texte": "Relie à la terre l'extrémité basse du primaire et la masse du TT.",
+   "fiche": null
+  }
+ ]
+}
