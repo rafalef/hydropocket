@@ -135,6 +135,8 @@ class _ExplorerPageState extends State<ExplorerPage> with TickerProviderStateMix
 
   @override
   void dispose() {
+    // Quitter l'écran libère ses images de la mémoire.
+    PaintingBinding.instance.imageCache.clear();
     _veille?.cancel();
     _pulse.dispose();
     _ecoulement.dispose();
@@ -301,8 +303,14 @@ class _ExplorerPageState extends State<ExplorerPage> with TickerProviderStateMix
             children: [
               Row(
                 children: [
+                  if (Navigator.canPop(context))
+                    IconButton(
+                      tooltip: 'Retour',
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+                    ),
                   const Expanded(
-                    child: Text('Explorer',
+                    child: Text('Groupe Francis',
                         style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: kTexte)),
                   ),
                   FilledButton.tonal(

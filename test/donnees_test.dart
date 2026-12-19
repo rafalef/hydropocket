@@ -1,0 +1,284 @@
+// Tests des données personnelles : migration, sauvegardes, intégrité, corbeille, export chiffré.
+// Ils s'exécutent avant chaque publication ; un échec bloque la mise en ligne.
+
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hydropocket_pilote/donnees/chiffrement.dart';
+import 'package:hydropocket_pilote/donnees/coffre.dart';
+import 'package:hydropocket_pilote/donnees/migration.dart';
+import 'package:hydropocket_pilote/donnees/modele.dart';
+
+/// Carnet au format 1, tel qu'enregistré par la version 0.1 (structure réelle, contenu fictif).
+final carnetV1 = jsonEncode({
+  'amenagements': [
+    {
+      'id': '1734600000000000',
+      'nom': 'Les Combes',
+      'taches': [
+        {
+          'id': '1734600000000001',
+          'nom': 'Auscultation',
+          'materiel': [
+            {'t': 'Sonde piézo', 'c': true},
+            {'t': 'Clé', 'c': false},
+          ],
+          'aPenser': [
+            {'t': 'Prévenir avant de descendre — « galerie » 🔦', 'c': false},
+          ],
+          'deroule': [
+            {'t': 'Étape 1', 'c': false},
+          ],
+          'notes': [
+            {'d': '2026-12-18T09:30:00.000', 't': 'Note de formation\nsur deux lignes'},
+            {'d': '2026-12-19T08:00:00.000', 't': 'Deuxième note'},
+          ],
+          'derniere': '2026-12-18T00:00:00.000',
+        },
+        {'id': '1734600000000002', 'nom': 'Ronde', 'materiel': [], 'aPenser': [], 'deroule': [], 'notes': []},
+      ],
+    },
+    {'id': '1734600000000003', 'nom': 'Aménagement vide', 'taches': []},
+  ],
+});
+
+class Horloge {
+  DateTime t = DateTime(2026, 12, 19, 10);
+  DateTime call() => t;
+}
+
+/// Stockage qui refuse d'écrire au-delà d'une taille totale, comme un navigateur plein.
+class StockageLimite extends StockageMemoire {
+  StockageLimite(this.limite);
+  final int limite;
+  @override
+  Future<void> ecrire(String cle, String valeur) async {
+    final total = valeurs.entries.where((e) => e.key != cle).fold<int>(0, (s, e) => s + e.value.length) + valeur.length;
+    if (total > limite) throw Exception('QuotaExceededError');
+    valeurs[cle] = valeur;
+  }
+}
+
+void main() {
+  group('Migration 1 → 2', () {
+    test('aucun texte saisi ne disparaît', () {
+      final v1 = jsonDecode(carnetV1) as Map<String, dynamic>;
+      final v2 = migrer(v1);
+      expect(v2['schema'], 2);
+      expect(textesSaisis(v2), textesSaisis(v1));
+      expect(textesSaisis(v1), contains('Prévenir avant de descendre — « galerie » 🔦'));
+    });
+
+    test('états, dates et identifiants conservés', () {
+      final d = Donnees.fromJson(migrer(jsonDecode(carnetV1) as Map<String, dynamic>));
+      final t = d.amenagements.first.taches.first;
+      expect(d.amenagements.first.id, '1734600000000000');
+      expect(t.id, '1734600000000001');
+      expect(t.materiel.first.coche, isTrue);
+      expect(t.derniere, DateTime(2026, 12, 18));
+      expect(t.notes.first.date, DateTime(2026, 12, 18, 9, 30));
+      expect(t.notes.map((n) => n.id).toSet().length, 2, reason: 'chaque note reçoit un identifiant unique');
+      expect(d.amenagements[1].taches, isEmpty);
+    });
+
+    test('migration stable : relancée, elle donne le même résultat', () {
+      final v1 = jsonDecode(carnetV1) as Map<String, dynamic>;
+      final une = jsonEncode(migrer(v1));
+      expect(jsonEncode(migrer(jsonDecode(une) as Map<String, dynamic>)), une);
+      expect(jsonEncode(migrer(v1)), une);
+    });
+
+    test('aller-retour par le modèle sans perte', () {
+      final v2 = migrer(jsonDecode(carnetV1) as Map<String, dynamic>);
+      final relu = Donnees.fromJson(v2).toJson();
+      expect(textesSaisis(relu), textesSaisis(v2));
+      expect(jsonEncode(Donnees.fromJson(relu).toJson()), jsonEncode(relu));
+    });
+
+    test('ancienne sauvegarde copiée (format hydropocket-carnet) acceptée', () {
+      final ancien = jsonEncode({
+        'format': 'hydropocket-carnet',
+        'version': 1,
+        'exporte_le': '2026-12-18T10:00:00.000',
+        ...jsonDecode(carnetV1) as Map<String, dynamic>,
+      });
+      final d = Coffre(StockageMemoire()).lireExport(ancien);
+      expect(d.nbTaches, 2);
+      expect(d.nbNotes, 2);
+    });
+
+    test('champs manquants tolérés', () {
+      final d = Donnees.fromJson(lireEtMigrer('{"amenagements":[{"nom":"X","taches":[{"nom":"Y"}]}]}'));
+      expect(d.amenagements.single.taches.single.nom, 'Y');
+      expect(d.amenagements.single.id, isNotEmpty);
+    });
+
+    test('format plus récent refusé', () {
+      expect(() => lireEtMigrer('{"schema":99}'), throwsA(isA<ErreurDonnees>()));
+      expect(() => lireEtMigrer('pas du json'), throwsA(isA<ErreurDonnees>()));
+    });
+  });
+
+  group('Coffre', () {
+    test('première ouverture : conversion, copie d\u2019origine, ancienne clé intacte', () async {
+      final s = StockageMemoire()..valeurs[kCleV1] = carnetV1;
+      final c = Coffre(s, versionAppli: '0.2.0');
+      await c.charger();
+      expect(s.valeurs[kCleV1], carnetV1, reason: 'la clé du format 1 ne doit jamais être modifiée');
+      expect(c.donnees.nbTaches, 2);
+      expect(textesSaisis(jsonDecode(s.valeurs[kCleDonnees]!) as Map<String, dynamic>),
+          textesSaisis(jsonDecode(carnetV1) as Map<String, dynamic>));
+      final origine = c.sauvegardes().firstWhere((x) => x.raison.contains('origine'));
+      expect(c.verifier(origine), Integrite.intacte);
+      expect(s.valeurs['$kPrefixeSauvegarde${origine.id}'], carnetV1);
+    });
+
+    test('rechargement : rien ne change', () async {
+      final s = StockageMemoire()..valeurs[kCleV1] = carnetV1;
+      await Coffre(s).charger();
+      final apres1 = s.valeurs[kCleDonnees];
+      final c2 = Coffre(s);
+      await c2.charger();
+      expect(s.valeurs[kCleDonnees], apres1);
+      expect(c2.alerte, isNull);
+    });
+
+    test('mise à jour de l\u2019appli : copie avant mise à jour', () async {
+      final s = StockageMemoire()..valeurs[kCleV1] = carnetV1;
+      await Coffre(s, versionAppli: '0.2.0').charger();
+      final c = Coffre(s, versionAppli: '0.3.0');
+      await c.charger();
+      expect(c.sauvegardes().any((x) => x.raison.contains('0.2.0 → 0.3.0')), isTrue);
+      expect(c.donnees.nbNotes, 2);
+    });
+
+    test('données illisibles : mises de côté, dernière copie intacte rechargée', () async {
+      final s = StockageMemoire()..valeurs[kCleV1] = carnetV1;
+      await Coffre(s).charger();
+      s.valeurs[kCleDonnees] = '{"amenagements": tronqué';
+      final c = Coffre(s);
+      await c.charger();
+      expect(c.donnees.nbTaches, 2);
+      expect(c.alerte, isNotNull);
+      expect(s.valeurs.keys.any((k) => k.startsWith(kPrefixeCorrompu)), isTrue);
+    });
+
+    test('copie altérée détectée et restauration refusée', () async {
+      final s = StockageMemoire()..valeurs[kCleV1] = carnetV1;
+      final c = Coffre(s);
+      await c.charger();
+      final info = c.sauvegardes().first;
+      s.valeurs['$kPrefixeSauvegarde${info.id}'] = s.valeurs['$kPrefixeSauvegarde${info.id}']!.replaceAll('Clé', 'Cle');
+      expect(c.verifier(info), Integrite.alteree);
+      expect(() => c.restaurer(info), throwsA(isA<ErreurDonnees>()));
+    });
+
+    test('restauration : copie de l\u2019état actuel d\u2019abord, puis retour en arrière', () async {
+      final h = Horloge();
+      final s = StockageMemoire()..valeurs[kCleV1] = carnetV1;
+      final c = Coffre(s, horloge: h.call);
+      await c.charger();
+      final avant = c.sauvegardes().first;
+      h.t = h.t.add(const Duration(minutes: 5));
+      await c.modifier(() => c.donnees.amenagements.clear());
+      expect(c.donnees.nbTaches, 0);
+      h.t = h.t.add(const Duration(minutes: 5));
+      await c.restaurer(avant);
+      expect(c.donnees.nbTaches, 2);
+      expect(c.sauvegardes().any((x) => x.raison.startsWith('Avant la restauration')), isTrue);
+    });
+
+    test('rotation des copies automatiques', () async {
+      final h = Horloge();
+      final c = Coffre(StockageMemoire(), horloge: h.call);
+      await c.charger();
+      for (var i = 0; i < 15; i++) {
+        h.t = h.t.add(const Duration(hours: 7));
+        await c.modifier(() => c.donnees.amenagements.add(Amenagement('a$i', 'A$i')));
+      }
+      expect(c.sauvegardes().where((x) => x.type == 'auto').length, kMaxAuto);
+    });
+
+    test('stockage plein : les plus anciennes copies automatiques laissent la place', () async {
+      final h = Horloge();
+      final s = StockageLimite(60000);
+      final c = Coffre(s, horloge: h.call);
+      await c.charger();
+      for (var i = 0; i < 40; i++) {
+        h.t = h.t.add(const Duration(hours: 7));
+        await c.modifier(() => c.donnees.aClasser.add(NoteRapide('n$i', h.t, 'x' * 400)));
+      }
+      expect(c.donnees.aClasser.length, 40);
+      expect(jsonDecode(s.valeurs[kCleDonnees]!)['aClasser'].length, 40, reason: 'les données passent avant les copies');
+    });
+
+    test('corbeille : récupération, puis purge après 30 jours', () async {
+      final h = Horloge();
+      final s = StockageMemoire()..valeurs[kCleV1] = carnetV1;
+      final c = Coffre(s, horloge: h.call);
+      await c.charger();
+      final a = c.donnees.amenagements.first;
+      final t = a.taches.first;
+      await c.supprimerNote(a, t, t.notes.first);
+      await c.supprimerTache(a, t);
+      expect(a.taches.length, 1);
+      expect(c.donnees.corbeille.length, 2);
+      await c.recuperer(c.donnees.corbeille.firstWhere((e) => e.type == 'tache'));
+      await c.recuperer(c.donnees.corbeille.single);
+      expect(c.donnees.tacheParId('1734600000000001')!.notes.length, 2);
+
+      await c.supprimerAmenagement(c.donnees.amenagements.last);
+      h.t = h.t.add(const Duration(days: 31));
+      final c2 = Coffre(s, horloge: h.call);
+      await c2.charger();
+      expect(c2.donnees.corbeille, isEmpty);
+    });
+
+    test('rappel d\u2019export externe', () async {
+      final h = Horloge();
+      final c = Coffre(StockageMemoire()..valeurs[kCleV1] = carnetV1, horloge: h.call);
+      await c.charger();
+      expect(c.exportConseille, isTrue);
+      await c.noterExport();
+      expect(c.exportConseille, isFalse);
+      h.t = h.t.add(const Duration(days: 31));
+      expect(c.exportConseille, isTrue);
+    });
+  });
+
+  group('Export', () {
+    test('aller-retour en clair avec empreinte', () async {
+      final c = Coffre(StockageMemoire()..valeurs[kCleV1] = carnetV1);
+      await c.charger();
+      final export = c.exportClair();
+      final relu = c.lireExport(export);
+      expect(jsonEncode(relu.toJson()), jsonEncode(c.donnees.toJson()));
+      final modifie = export.replaceAll('Sonde', 'Sondr');
+      expect(() => c.lireExport(modifie), throwsA(isA<ErreurDonnees>()));
+    });
+
+    test('chiffrement : bon mot de passe, mauvais mot de passe, fichier modifié', () async {
+      const texte = 'Données « personnelles » ✓';
+      final env = await chiffrer(texte, 'phrase de passe', iterations: 1000);
+      expect(estChiffre(env), isTrue);
+      expect(env.contains('personnelles'), isFalse);
+      expect(await dechiffrer(env, 'phrase de passe'), texte);
+      await expectLater(dechiffrer(env, 'autre'), throwsA(isA<MotDePasseIncorrect>()));
+      final j = jsonDecode(env) as Map<String, dynamic>;
+      final octets = base64Decode(j['donnees'] as String);
+      octets[0] ^= 1;
+      j['donnees'] = base64Encode(octets);
+      await expectLater(dechiffrer(jsonEncode(j), 'phrase de passe'), throwsA(isA<MotDePasseIncorrect>()));
+    });
+
+    test('importation : copie de sécurité avant de remplacer', () async {
+      final c = Coffre(StockageMemoire()..valeurs[kCleV1] = carnetV1);
+      await c.charger();
+      final export = c.exportClair();
+      await c.modifier(() => c.donnees.amenagements.clear());
+      await c.remplacerPar(c.lireExport(export), 'test');
+      expect(c.donnees.nbTaches, 2);
+      expect(c.sauvegardes().any((x) => x.raison.contains('importation')), isTrue);
+    });
+  });
+}

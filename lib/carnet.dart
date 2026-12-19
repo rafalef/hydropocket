@@ -1,135 +1,14 @@
 // HydroPocket — carnet de terrain : aménagements › tâches › matériel, à penser, déroulé, notes.
-// Les données restent dans l'appareil (stockage local du navigateur ou de l'appli).
-
-import 'dart:convert';
+// Notes personnelles : elles ne remplacent jamais les procédures d'exploitation.
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import 'donnees/coffre.dart';
+import 'donnees/modele.dart';
+import 'ecrans/a_classer.dart';
+import 'ecrans/donnees_page.dart';
+import 'ecrans/recherche.dart';
 import 'theme.dart';
-
-String _id() => DateTime.now().microsecondsSinceEpoch.toString();
-
-String dateCourte(DateTime d) =>
-    '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
-
-// ------------------------------------------------------------------ modèle
-
-class Item {
-  Item(this.texte, {this.coche = false});
-  String texte;
-  bool coche;
-  Map<String, dynamic> toJson() => {'t': texte, 'c': coche};
-  static Item fromJson(Map<String, dynamic> j) => Item(j['t'] as String, coche: (j['c'] as bool?) ?? false);
-}
-
-class Note {
-  Note(this.date, this.texte);
-  DateTime date;
-  String texte;
-  Map<String, dynamic> toJson() => {'d': date.toIso8601String(), 't': texte};
-  static Note fromJson(Map<String, dynamic> j) => Note(DateTime.parse(j['d'] as String), j['t'] as String);
-}
-
-class Tache {
-  Tache(this.id, this.nom);
-  final String id;
-  String nom;
-  final List<Item> materiel = [];
-  final List<Item> aPenser = [];
-  final List<Item> deroule = [];
-  final List<Note> notes = [];
-  DateTime? derniere;
-
-  Map<String, dynamic> toJson() => {
-        'id': id,
-        'nom': nom,
-        'materiel': materiel.map((e) => e.toJson()).toList(),
-        'aPenser': aPenser.map((e) => e.toJson()).toList(),
-        'deroule': deroule.map((e) => e.toJson()).toList(),
-        'notes': notes.map((e) => e.toJson()).toList(),
-        'derniere': derniere?.toIso8601String(),
-      };
-
-  static Tache fromJson(Map<String, dynamic> j) {
-    final t = Tache(j['id'] as String, j['nom'] as String);
-    List<Item> lire(String k) =>
-        ((j[k] as List?) ?? []).map((e) => Item.fromJson(e as Map<String, dynamic>)).toList();
-    t.materiel.addAll(lire('materiel'));
-    t.aPenser.addAll(lire('aPenser'));
-    t.deroule.addAll(lire('deroule'));
-    t.notes.addAll(((j['notes'] as List?) ?? []).map((e) => Note.fromJson(e as Map<String, dynamic>)));
-    final d = j['derniere'] as String?;
-    t.derniere = d == null ? null : DateTime.parse(d);
-    return t;
-  }
-}
-
-class Amenagement {
-  Amenagement(this.id, this.nom);
-  final String id;
-  String nom;
-  final List<Tache> taches = [];
-
-  Map<String, dynamic> toJson() => {'id': id, 'nom': nom, 'taches': taches.map((t) => t.toJson()).toList()};
-
-  static Amenagement fromJson(Map<String, dynamic> j) {
-    final a = Amenagement(j['id'] as String, j['nom'] as String);
-    a.taches.addAll(((j['taches'] as List?) ?? []).map((t) => Tache.fromJson(t as Map<String, dynamic>)));
-    return a;
-  }
-}
-
-/// Le carnet entier, enregistré à chaque modification.
-class Carnet extends ChangeNotifier {
-  Carnet._();
-  static final Carnet instance = Carnet._();
-  static const _cle = 'hydropocket_carnet_v1';
-
-  final List<Amenagement> amenagements = [];
-  bool charge = false;
-
-  Future<void> charger() async {
-    final prefs = await SharedPreferences.getInstance();
-    final brut = prefs.getString(_cle);
-    amenagements.clear();
-    if (brut != null) {
-      final j = jsonDecode(brut) as Map<String, dynamic>;
-      amenagements.addAll(((j['amenagements'] as List?) ?? []).map((a) => Amenagement.fromJson(a as Map<String, dynamic>)));
-    }
-    charge = true;
-    notifyListeners();
-  }
-
-  String exporter() => const JsonEncoder.withIndent(' ').convert({
-        'format': 'hydropocket-carnet',
-        'version': 1,
-        'exporte_le': DateTime.now().toIso8601String(),
-        'amenagements': amenagements.map((a) => a.toJson()).toList(),
-      });
-
-  Future<void> importer(String texte) async {
-    final j = jsonDecode(texte) as Map<String, dynamic>;
-    if (j['format'] != 'hydropocket-carnet') throw const FormatException('Ce texte n\u2019est pas une sauvegarde HydroPocket.');
-    final liste = ((j['amenagements'] as List?) ?? []).map((a) => Amenagement.fromJson(a as Map<String, dynamic>)).toList();
-    amenagements
-      ..clear()
-      ..addAll(liste);
-    await enregistrer();
-  }
-
-  Future<void> enregistrer() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_cle, jsonEncode({'amenagements': amenagements.map((a) => a.toJson()).toList()}));
-    notifyListeners();
-  }
-
-  Future<void> modifier(void Function() action) async {
-    action();
-    await enregistrer();
-  }
-}
 
 const kModelesTaches = [
   'Auscultation',
@@ -139,170 +18,114 @@ const kModelesTaches = [
   'Consignation',
   'Visite d\u2019installation',
   'Astreinte',
+  'Formation',
 ];
 
-// ------------------------------------------------------------------ accueil du carnet
-
-class CarnetPage extends StatefulWidget {
-  const CarnetPage({super.key});
-
-  @override
-  State<CarnetPage> createState() => _CarnetPageState();
+void ouvrirTache(BuildContext context, Tache t) {
+  final a = Coffre.instance.donnees.amenagementDe(t);
+  if (a == null) return;
+  Navigator.push(context, MaterialPageRoute(builder: (_) => TachePage(a, t)));
 }
 
-class _CarnetPageState extends State<CarnetPage> {
-  final _carnet = Carnet.instance;
-  String _recherche = '';
+// ------------------------------------------------------------------ onglet Carnet
 
-  @override
-  void initState() {
-    super.initState();
-    if (!_carnet.charge) _carnet.charger();
-  }
+class CarnetPage extends StatelessWidget {
+  const CarnetPage({super.key});
 
-  Future<void> _ajouterAmenagement() async {
-    final nom = await saisir(context, 'Nouvel aménagement', aide: 'Ex. : Les Combes');
+  Future<void> _ajouterAmenagement(BuildContext context) async {
+    final nom = await saisir(context, 'Nouvel aménagement', aide: 'Ex. : Les Combes', valider: 'Créer');
     if (nom == null || nom.isEmpty) return;
-    await _carnet.modifier(() => _carnet.amenagements.add(Amenagement(_id(), nom)));
-  }
-
-  Future<void> _menu(String choix) async {
-    if (choix == 'exporter') {
-      await Clipboard.setData(ClipboardData(text: _carnet.exporter()));
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Sauvegarde copiée. Colle-la dans une note ou un e-mail pour la conserver.')));
-    } else if (choix == 'importer') {
-      final texte = await saisir(context, 'Restaurer une sauvegarde', long: true, aide: 'Colle ici le texte sauvegardé');
-      if (texte == null || texte.isEmpty || !mounted) return;
-      final ok = await confirmer(context, 'Remplacer tout le carnet actuel par cette sauvegarde ?');
-      if (!ok) return;
-      try {
-        await _carnet.importer(texte);
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Carnet restauré.')));
-      } catch (e) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Restauration impossible : $e')));
-      }
-    }
+    final c = Coffre.instance;
+    await c.modifier(() => c.donnees.amenagements.add(Amenagement(nouvelId(), nom)));
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _carnet,
+    final c = Coffre.instance;
+    return ListenableBuilder(
+      listenable: c,
       builder: (context, _) {
-        final q = _recherche.trim().toLowerCase();
+        final d = c.donnees;
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('Carnet', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
-            actions: [
-              PopupMenuButton<String>(
-                onSelected: _menu,
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'exporter', child: Text('Sauvegarder (copier)')),
-                  PopupMenuItem(value: 'importer', child: Text('Restaurer une sauvegarde')),
-                ],
-              ),
-            ],
-          ),
-          floatingActionButton: FloatingActionButton.extended(
-            onPressed: _ajouterAmenagement,
-            icon: const Icon(Icons.add),
-            label: const Text('Aménagement'),
-          ),
-          body: !_carnet.charge
-              ? const Center(child: CircularProgressIndicator())
-              : ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
-                  children: [
-                    TextField(
-                      onChanged: (v) => setState(() => _recherche = v),
-                      decoration: const InputDecoration(
-                        prefixIcon: Icon(Icons.search),
-                        hintText: 'Rechercher dans tout le carnet',
+          floatingActionButton: BoutonNoteRapide(heroTag: 'note-carnet'),
+          body: SafeArea(
+            bottom: false,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
+              children: [
+                TitreEcran('Carnet', surtitre: 'Mes notes de terrain', actions: [
+                  IconButton(
+                    tooltip: 'Rechercher',
+                    icon: const Icon(Icons.search_rounded, color: kTexte),
+                    onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RecherchePage())),
+                  ),
+                  IconButton(
+                    tooltip: 'Données et sauvegardes',
+                    icon: const Icon(Icons.shield_outlined, color: kTexte),
+                    onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DonneesPage())),
+                  ),
+                ]),
+                if (d.aClasser.isNotEmpty) ...[
+                  Carte(
+                    accent: kAmbre,
+                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AClasserPage())),
+                    child: Row(children: [
+                      const Pictogramme(Icons.inbox_rounded, couleur: kAmbre),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          const Text('À classer', style: Typo.carte),
+                          Text('${d.aClasser.length} note${d.aClasser.length > 1 ? 's' : ''} rapide${d.aClasser.length > 1 ? 's' : ''} à ranger',
+                              style: Typo.discret),
+                        ]),
                       ),
+                      const Icon(Icons.chevron_right_rounded, color: kGrisFonce),
+                    ]),
+                  ),
+                  const SizedBox(height: 4),
+                ],
+                TitreSection('Aménagements', action: '+ Ajouter', onAction: () => _ajouterAmenagement(context)),
+                if (d.amenagements.isEmpty)
+                  EcranVide(
+                    icone: Icons.water_rounded,
+                    titre: 'Ton carnet commence ici',
+                    texte: 'Ajoute un aménagement, puis les tâches que tu y réalises : '
+                        'matériel à prendre, points à penser, notes de formation.',
+                    action: 'Ajouter un aménagement',
+                    onAction: () => _ajouterAmenagement(context),
+                  ),
+                for (final a in d.amenagements)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Carte(
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AmenagementPage(a))),
+                      child: Row(children: [
+                        const Pictogramme(Icons.water_rounded),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(a.nom, style: Typo.carte.copyWith(fontSize: 17)),
+                            const SizedBox(height: 2),
+                            Text(
+                              a.taches.isEmpty ? 'Aucune tâche' : a.taches.map((t) => t.nom).join(' · '),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Typo.discret,
+                            ),
+                          ]),
+                        ),
+                        const SizedBox(width: 8),
+                        Pastille('${a.taches.length}', couleur: kTurquoise),
+                        const Icon(Icons.chevron_right_rounded, color: kGrisFonce),
+                      ]),
                     ),
-                    const SizedBox(height: 14),
-                    if (q.isNotEmpty) ..._resultats(q) else ..._liste(),
-                  ],
-                ),
+                  ),
+              ],
+            ),
+          ),
         );
       },
     );
-  }
-
-  List<Widget> _liste() {
-    if (_carnet.amenagements.isEmpty) {
-      return [
-        const Bloc(
-          child: Text(
-            'Commence par ajouter un aménagement avec le bouton en bas, puis les tâches que tu y réalises.',
-            style: TextStyle(color: kGris, fontSize: 15, height: 1.4),
-          ),
-        ),
-      ];
-    }
-    return [
-      for (final a in _carnet.amenagements)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(18),
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AmenagementPage(a))),
-            child: Bloc(
-              child: Row(children: [
-                const Icon(Icons.water, color: kTurquoise),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(a.nom, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: kTexte)),
-                ),
-                Text('${a.taches.length} tâche${a.taches.length > 1 ? 's' : ''}', style: const TextStyle(color: kGris)),
-                const Icon(Icons.chevron_right, color: kGris),
-              ]),
-            ),
-          ),
-        ),
-    ];
-  }
-
-  List<Widget> _resultats(String q) {
-    final res = <Widget>[];
-    for (final a in _carnet.amenagements) {
-      for (final t in a.taches) {
-        final morceaux = <String>[
-          t.nom,
-          ...t.materiel.map((e) => e.texte),
-          ...t.aPenser.map((e) => e.texte),
-          ...t.deroule.map((e) => e.texte),
-          ...t.notes.map((n) => n.texte),
-        ];
-        final trouve = a.nom.toLowerCase().contains(q)
-            ? t.nom
-            : morceaux.firstWhere((m) => m.toLowerCase().contains(q), orElse: () => '');
-        if (trouve.isEmpty) continue;
-        res.add(Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(18),
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TachePage(a, t))),
-            child: Bloc(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${a.nom} › ${t.nom}',
-                    style: const TextStyle(color: kTurquoise, fontWeight: FontWeight.w700, fontSize: 13)),
-                const SizedBox(height: 4),
-                Text(trouve, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTexte)),
-              ]),
-            ),
-          ),
-        ));
-      }
-    }
-    if (res.isEmpty) {
-      res.add(const Text('Aucun résultat.', style: TextStyle(color: kGris)));
-    }
-    return res;
   }
 }
 
@@ -315,96 +138,118 @@ class AmenagementPage extends StatelessWidget {
   Future<void> _ajouterTache(BuildContext context) async {
     final nom = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: kCarte,
+      useRootNavigator: true,
+      isScrollControlled: true,
       builder: (ctx) => SafeArea(
-        child: ListView(shrinkWrap: true, children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
-            child: Text('Nouvelle tâche', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-          ),
-          for (final m in kModelesTaches)
-            ListTile(title: Text(m), onTap: () => Navigator.pop(ctx, m)),
-          ListTile(
-            leading: const Icon(Icons.edit, color: kTurquoise),
-            title: const Text('Autre…'),
-            onTap: () async {
-              final n = await saisir(ctx, 'Nom de la tâche');
-              if (ctx.mounted) Navigator.pop(ctx, n);
-            },
-          ),
-        ]),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.8),
+          child: ListView(shrinkWrap: true, children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(22, 0, 22, 8),
+              child: Text('Nouvelle tâche', style: Typo.titre),
+            ),
+            for (final m in kModelesTaches)
+              LigneAction(icone: Icons.task_alt_rounded, texte: m, onTap: () => Navigator.pop(ctx, m)),
+            LigneAction(
+              icone: Icons.edit_rounded,
+              texte: 'Autre…',
+              onTap: () async {
+                final n = await saisir(ctx, 'Nom de la tâche', valider: 'Créer');
+                if (ctx.mounted) Navigator.pop(ctx, n);
+              },
+            ),
+            const SizedBox(height: 8),
+          ]),
+        ),
       ),
     );
     if (nom == null || nom.isEmpty) return;
-    await Carnet.instance.modifier(() => amenagement.taches.add(Tache(_id(), nom)));
+    await Coffre.instance.modifier(() => amenagement.taches.add(Tache(nouvelId(), nom)));
   }
 
   Future<void> _menu(BuildContext context, String choix) async {
-    final carnet = Carnet.instance;
+    final c = Coffre.instance;
     if (choix == 'renommer') {
       final n = await saisir(context, 'Renommer l\u2019aménagement', initial: amenagement.nom);
-      if (n != null && n.isNotEmpty) await carnet.modifier(() => amenagement.nom = n);
+      if (n != null && n.isNotEmpty) await c.modifier(() => amenagement.nom = n);
     } else if (choix == 'supprimer') {
-      if (await confirmer(context, 'Supprimer « ${amenagement.nom} » et toutes ses tâches ?')) {
-        await carnet.modifier(() => carnet.amenagements.remove(amenagement));
-        if (context.mounted) Navigator.pop(context);
-      }
+      final ok = await confirmer(context,
+          '« ${amenagement.nom} » et ses ${amenagement.taches.length} tâche(s) iront dans la corbeille. '
+          'Tu pourras les récupérer pendant 30 jours.',
+          action: 'Mettre à la corbeille');
+      if (!ok) return;
+      await c.supprimerAmenagement(amenagement);
+      if (!context.mounted) return;
+      Navigator.pop(context);
+      annoncer(context, 'Aménagement mis à la corbeille', action: 'Annuler', onAction: () {
+        c.recuperer(c.donnees.corbeille.first);
+      });
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: Carnet.instance,
+    return ListenableBuilder(
+      listenable: Coffre.instance,
       builder: (context, _) => Scaffold(
         appBar: AppBar(
-          title: Text(amenagement.nom, style: const TextStyle(fontWeight: FontWeight.w800)),
           actions: [
             PopupMenuButton<String>(
+              icon: const Icon(Icons.more_horiz_rounded),
               onSelected: (c) => _menu(context, c),
               itemBuilder: (_) => const [
                 PopupMenuItem(value: 'renommer', child: Text('Renommer')),
-                PopupMenuItem(value: 'supprimer', child: Text('Supprimer')),
+                PopupMenuItem(value: 'supprimer', child: Text('Mettre à la corbeille')),
               ],
             ),
           ],
         ),
         floatingActionButton: FloatingActionButton.extended(
+          heroTag: 'tache',
           onPressed: () => _ajouterTache(context),
-          icon: const Icon(Icons.add),
-          label: const Text('Tâche'),
+          icon: const Icon(Icons.add_rounded),
+          label: const Text('Tâche', style: TextStyle(fontWeight: FontWeight.w800)),
         ),
         body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
           children: [
+            TitreEcran(amenagement.nom, surtitre: 'Aménagement'),
             if (amenagement.taches.isEmpty)
-              const Bloc(
-                child: Text('Ajoute les tâches que tu réalises ici : auscultation, rondes, essais…',
-                    style: TextStyle(color: kGris, fontSize: 15, height: 1.4)),
+              EcranVide(
+                icone: Icons.checklist_rounded,
+                titre: 'Aucune tâche pour l\u2019instant',
+                texte: 'Ajoute les activités que tu réalises ici : auscultation, rondes, essais…',
+                action: 'Ajouter une tâche',
+                onAction: () => _ajouterTache(context),
               ),
             for (final t in amenagement.taches)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(18),
+                child: Carte(
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TachePage(amenagement, t))),
-                  child: Bloc(
-                    child: Row(children: [
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(t.nom,
-                              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: kTexte)),
-                          const SizedBox(height: 4),
-                          Text(
-                            '${t.materiel.length} matériel · ${t.aPenser.length} à penser · ${t.notes.length} note${t.notes.length > 1 ? 's' : ''}'
-                            '${t.derniere != null ? ' · faite le ${dateCourte(t.derniere!)}' : ''}',
-                            style: const TextStyle(color: kGris, fontSize: 13),
-                          ),
+                  child: Row(children: [
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Row(children: [
+                          Flexible(child: Text(t.nom, style: Typo.carte.copyWith(fontSize: 17))),
+                          if (t.favori) ...[
+                            const SizedBox(width: 6),
+                            const Icon(Icons.star_rounded, color: kAmbre, size: 18),
+                          ],
                         ]),
-                      ),
-                      const Icon(Icons.chevron_right, color: kGris),
-                    ]),
-                  ),
+                        const SizedBox(height: 8),
+                        Wrap(spacing: 6, runSpacing: 6, children: [
+                          Pastille('${t.materiel.length} matériel', icone: Icons.backpack_outlined),
+                          Pastille('${t.aPenser.length} à penser', icone: Icons.lightbulb_outline_rounded),
+                          Pastille('${t.notes.length} note${t.notes.length > 1 ? 's' : ''}',
+                              icone: Icons.edit_note_rounded, couleur: kAmbre),
+                          if (t.derniere != null)
+                            Pastille('Faite le ${dateCourte(t.derniere!)}', icone: Icons.history_rounded, couleur: kTurquoise),
+                        ]),
+                      ]),
+                    ),
+                    const Icon(Icons.chevron_right_rounded, color: kGrisFonce),
+                  ]),
                 ),
               ),
           ],
@@ -422,66 +267,87 @@ class TachePage extends StatelessWidget {
   final Tache tache;
 
   Future<void> _menu(BuildContext context, String choix) async {
-    final carnet = Carnet.instance;
+    final c = Coffre.instance;
     if (choix == 'renommer') {
       final n = await saisir(context, 'Renommer la tâche', initial: tache.nom);
-      if (n != null && n.isNotEmpty) await carnet.modifier(() => tache.nom = n);
+      if (n != null && n.isNotEmpty) await c.modifier(() => tache.nom = n);
     } else if (choix == 'faite') {
-      await carnet.modifier(() => tache.derniere = DateTime.now());
+      await c.modifier(() => tache.derniere = DateTime.now());
+      if (context.mounted) annoncer(context, 'Date de dernière réalisation notée');
     } else if (choix == 'supprimer') {
-      if (await confirmer(context, 'Supprimer la tâche « ${tache.nom} » ?')) {
-        await carnet.modifier(() => amenagement.taches.remove(tache));
-        if (context.mounted) Navigator.pop(context);
-      }
+      final ok = await confirmer(context, '« ${tache.nom} » ira dans la corbeille. Tu pourras la récupérer pendant 30 jours.',
+          action: 'Mettre à la corbeille');
+      if (!ok) return;
+      await c.supprimerTache(amenagement, tache);
+      if (!context.mounted) return;
+      Navigator.pop(context);
+      annoncer(context, 'Tâche mise à la corbeille', action: 'Annuler', onAction: () {
+        c.recuperer(c.donnees.corbeille.first);
+      });
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final carnet = Carnet.instance;
-    return AnimatedBuilder(
-      animation: carnet,
+    final c = Coffre.instance;
+    return ListenableBuilder(
+      listenable: c,
       builder: (context, _) {
-        final coches = tache.materiel.where((e) => e.coche).length;
+        final prets = tache.materiel.where((e) => e.coche).length;
         return Scaffold(
           appBar: AppBar(
-            title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tache.nom, style: const TextStyle(fontWeight: FontWeight.w800)),
-              Text(amenagement.nom, style: const TextStyle(fontSize: 13, color: kGris)),
-            ]),
             actions: [
+              IconButton(
+                tooltip: tache.favori ? 'Retirer des favoris' : 'Ajouter aux favoris',
+                icon: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 200),
+                  transitionBuilder: (w, a) => ScaleTransition(scale: a, child: w),
+                  child: Icon(tache.favori ? Icons.star_rounded : Icons.star_outline_rounded,
+                      key: ValueKey(tache.favori), color: tache.favori ? kAmbre : kTexte),
+                ),
+                onPressed: () => c.modifier(() => tache.favori = !tache.favori),
+              ),
               PopupMenuButton<String>(
-                onSelected: (c) => _menu(context, c),
+                icon: const Icon(Icons.more_horiz_rounded),
+                onSelected: (x) => _menu(context, x),
                 itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'faite', child: Text('Marquer faite aujourd\u2019hui')),
+                  PopupMenuItem(value: 'faite', child: Text('Faite aujourd\u2019hui')),
                   PopupMenuItem(value: 'renommer', child: Text('Renommer')),
-                  PopupMenuItem(value: 'supprimer', child: Text('Supprimer')),
+                  PopupMenuItem(value: 'supprimer', child: Text('Mettre à la corbeille')),
                 ],
               ),
             ],
           ),
+          floatingActionButton: BoutonNoteRapide(heroTag: 'note-tache', cible: tache),
           body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
             children: [
+              TitreEcran(tache.nom, surtitre: amenagement.nom),
+              const _Avertissement(),
               if (tache.derniere != null)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Text('Dernière fois : ${dateCourte(tache.derniere!)}', style: const TextStyle(color: kGris)),
+                  padding: const EdgeInsets.only(top: 12, left: 4),
+                  child: Row(children: [
+                    const Icon(Icons.history_rounded, size: 16, color: kGris),
+                    const SizedBox(width: 6),
+                    Text('Dernière fois : ${dateCourte(tache.derniere!)}', style: Typo.discret),
+                  ]),
                 ),
+              const SizedBox(height: 14),
               _Section(
                 titre: 'Matériel à prendre',
                 icone: Icons.backpack_outlined,
-                sousTitre: tache.materiel.isEmpty ? null : '$coches / ${tache.materiel.length} prêt',
+                sousTitre: tache.materiel.isEmpty ? null : '$prets / ${tache.materiel.length} prêt${prets > 1 ? 's' : ''}',
                 elements: tache.materiel,
                 cases: true,
                 actionTitre: tache.materiel.any((e) => e.coche)
                     ? TextButton(
-                        onPressed: () => carnet.modifier(() {
+                        onPressed: () => c.modifier(() {
                           for (final e in tache.materiel) {
                             e.coche = false;
                           }
                         }),
-                        child: const Text('Tout décocher'),
+                        child: const Text('Réinitialiser'),
                       )
                     : null,
                 aide: 'Ex. : sonde piézométrique, lampe frontale',
@@ -489,24 +355,51 @@ class TachePage extends StatelessWidget {
               const SizedBox(height: 12),
               _Section(
                 titre: 'À penser',
-                icone: Icons.lightbulb_outline,
+                icone: Icons.lightbulb_outline_rounded,
                 elements: tache.aPenser,
                 aide: 'Ex. : prévenir le chef de quart avant de descendre',
               ),
               const SizedBox(height: 12),
               _Section(
                 titre: 'Déroulé',
-                icone: Icons.format_list_numbered,
+                icone: Icons.format_list_numbered_rounded,
                 elements: tache.deroule,
                 numerote: true,
                 aide: 'Une étape, dans l\u2019ordre',
               ),
               const SizedBox(height: 12),
-              _Notes(tache),
+              _Notes(amenagement, tache),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+class _Avertissement extends StatelessWidget {
+  const _Avertissement();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: kAmbre.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: kAmbre.withValues(alpha: 0.25)),
+      ),
+      child: const Row(children: [
+        Icon(Icons.info_outline_rounded, color: kAmbre, size: 18),
+        SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            'Notes personnelles : elles ne remplacent pas les procédures et consignes d\u2019exploitation. '
+            'Les cases cochées ne valent pas validation de l\u2019intervention.',
+            style: TextStyle(color: kAmbre, fontSize: 12.5, height: 1.35, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ]),
     );
   }
 }
@@ -532,47 +425,86 @@ class _Section extends StatelessWidget {
   final Widget? actionTitre;
   final String? aide;
 
+  Future<void> _options(BuildContext context, int i) async {
+    final c = Coffre.instance;
+    final e = elements[i];
+    final choix = await showModalBottomSheet<String>(
+      context: context,
+      useRootNavigator: true,
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, 0, 22, 8),
+            child: Text(e.texte, style: Typo.carte, maxLines: 3, overflow: TextOverflow.ellipsis),
+          ),
+          LigneAction(icone: Icons.edit_rounded, texte: 'Modifier', onTap: () => Navigator.pop(ctx, 'modifier')),
+          if (i > 0)
+            LigneAction(icone: Icons.arrow_upward_rounded, texte: 'Monter', onTap: () => Navigator.pop(ctx, 'monter')),
+          if (i < elements.length - 1)
+            LigneAction(icone: Icons.arrow_downward_rounded, texte: 'Descendre', onTap: () => Navigator.pop(ctx, 'descendre')),
+          LigneAction(
+              icone: Icons.delete_outline_rounded, texte: 'Supprimer', couleur: kRouge, onTap: () => Navigator.pop(ctx, 'supprimer')),
+          const SizedBox(height: 8),
+        ]),
+      ),
+    );
+    if (!context.mounted || choix == null) return;
+    switch (choix) {
+      case 'modifier':
+        final t = await saisir(context, 'Modifier', initial: e.texte);
+        if (t != null && t.isNotEmpty) await c.modifier(() => e.texte = t);
+      case 'monter':
+        await c.modifier(() => elements.insert(i - 1, elements.removeAt(i)));
+      case 'descendre':
+        await c.modifier(() => elements.insert(i + 1, elements.removeAt(i)));
+      case 'supprimer':
+        await c.modifier(() => elements.removeAt(i));
+        if (context.mounted) {
+          annoncer(context, 'Ligne supprimée', action: 'Annuler', onAction: () {
+            c.modifier(() => elements.insert(i.clamp(0, elements.length), e));
+          });
+        }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final carnet = Carnet.instance;
+    final c = Coffre.instance;
     return Bloc(
-      padding: const EdgeInsets.fromLTRB(14, 10, 6, 6),
+      padding: const EdgeInsets.fromLTRB(16, 14, 8, 6),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Icon(icone, color: kTurquoise, size: 22),
+          Icon(icone, color: kTurquoise, size: 21),
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(titre, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: kTexte)),
-              if (sousTitre != null) Text(sousTitre!, style: const TextStyle(fontSize: 12, color: kGris)),
+              Text(titre, style: Typo.carte.copyWith(fontSize: 16.5, fontWeight: FontWeight.w800)),
+              if (sousTitre != null) Text(sousTitre!, style: Typo.discret.copyWith(fontSize: 12.5)),
             ]),
           ),
           if (actionTitre != null) actionTitre!,
         ]),
-        const SizedBox(height: 4),
+        const SizedBox(height: 6),
+        if (elements.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(left: 31, bottom: 2),
+            child: Text('Rien pour l\u2019instant.', style: Typo.discret.copyWith(color: kGrisFonce)),
+          ),
         for (var i = 0; i < elements.length; i++)
           _Ligne(
             element: elements[i],
             index: i,
             cases: cases,
             numerote: numerote,
-            onModifier: () async {
-              final t = await saisir(context, 'Modifier', initial: elements[i].texte);
-              if (t != null && t.isNotEmpty) await carnet.modifier(() => elements[i].texte = t);
-            },
-            onSupprimer: () async {
-              if (await confirmer(context, 'Supprimer « ${elements[i].texte} » ?')) {
-                await carnet.modifier(() => elements.removeAt(i));
-              }
-            },
-            onCocher: (v) => carnet.modifier(() => elements[i].coche = v),
+            onOptions: () => _options(context, i),
+            onCocher: (v) => c.modifier(() => elements[i].coche = v),
           ),
         TextButton.icon(
           onPressed: () async {
-            final t = await saisir(context, 'Ajouter — $titre', aide: aide);
-            if (t != null && t.isNotEmpty) await carnet.modifier(() => elements.add(Item(t)));
+            final t = await saisir(context, titre, aide: aide, valider: 'Ajouter');
+            if (t != null && t.isNotEmpty) await c.modifier(() => elements.add(Item(t)));
           },
-          icon: const Icon(Icons.add, size: 20),
+          icon: const Icon(Icons.add_rounded, size: 20),
           label: const Text('Ajouter'),
         ),
       ]),
@@ -586,8 +518,7 @@ class _Ligne extends StatelessWidget {
     required this.index,
     required this.cases,
     required this.numerote,
-    required this.onModifier,
-    required this.onSupprimer,
+    required this.onOptions,
     required this.onCocher,
   });
 
@@ -595,8 +526,7 @@ class _Ligne extends StatelessWidget {
   final int index;
   final bool cases;
   final bool numerote;
-  final VoidCallback onModifier;
-  final VoidCallback onSupprimer;
+  final VoidCallback onOptions;
   final ValueChanged<bool> onCocher;
 
   @override
@@ -606,33 +536,46 @@ class _Ligne extends StatelessWidget {
         : SizedBox(
             width: 40,
             child: Center(
-              child: Text(numerote ? '${index + 1}.' : '•',
-                  style: const TextStyle(color: kTurquoise, fontWeight: FontWeight.w800, fontSize: 15)),
+              child: numerote
+                  ? Container(
+                      width: 22,
+                      height: 22,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                          color: kTurquoise.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(7)),
+                      child: Text('${index + 1}',
+                          style: const TextStyle(color: kTurquoise, fontWeight: FontWeight.w800, fontSize: 12)),
+                    )
+                  : Container(width: 6, height: 6, decoration: const BoxDecoration(color: kTurquoise, shape: BoxShape.circle)),
             ),
           );
     return InkWell(
-      onTap: cases ? () => onCocher(!element.coche) : onModifier,
-      onLongPress: onModifier,
+      borderRadius: BorderRadius.circular(10),
+      onTap: cases ? () => onCocher(!element.coche) : onOptions,
+      onLongPress: onOptions,
       child: Row(children: [
         debut,
         Expanded(
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Text(
-              element.texte,
+            child: AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 180),
               style: TextStyle(
+                fontFamily: 'Manrope',
                 fontSize: 15,
                 height: 1.35,
-                color: element.coche ? kGris : kTexte,
+                color: element.coche ? kGrisFonce : kTexte,
                 decoration: element.coche ? TextDecoration.lineThrough : null,
+                decorationColor: kGrisFonce,
               ),
+              child: Text(element.texte),
             ),
           ),
         ),
         IconButton(
-          tooltip: 'Supprimer',
-          onPressed: onSupprimer,
-          icon: const Icon(Icons.close, size: 18, color: kGris),
+          tooltip: 'Options',
+          onPressed: onOptions,
+          icon: const Icon(Icons.more_vert_rounded, size: 18, color: kGrisFonce),
         ),
       ]),
     );
@@ -640,60 +583,133 @@ class _Ligne extends StatelessWidget {
 }
 
 class _Notes extends StatelessWidget {
-  const _Notes(this.tache);
+  const _Notes(this.amenagement, this.tache);
+  final Amenagement amenagement;
   final Tache tache;
+
+  Future<void> _options(BuildContext context, Note n) async {
+    final c = Coffre.instance;
+    final choix = await showModalBottomSheet<String>(
+      context: context,
+      useRootNavigator: true,
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          LigneAction(icone: Icons.edit_rounded, texte: 'Modifier', onTap: () => Navigator.pop(ctx, 'modifier')),
+          LigneAction(
+            icone: n.favori ? Icons.star_outline_rounded : Icons.star_rounded,
+            texte: n.favori ? 'Retirer des favoris' : 'Ajouter aux favoris',
+            onTap: () => Navigator.pop(ctx, 'favori'),
+          ),
+          LigneAction(
+              icone: Icons.delete_outline_rounded,
+              texte: 'Mettre à la corbeille',
+              couleur: kRouge,
+              onTap: () => Navigator.pop(ctx, 'supprimer')),
+          const SizedBox(height: 8),
+        ]),
+      ),
+    );
+    if (!context.mounted || choix == null) return;
+    switch (choix) {
+      case 'modifier':
+        final t = await saisir(context, 'Modifier la note', initial: n.texte, long: true);
+        if (t != null && t.isNotEmpty) await c.modifier(() => n.texte = t);
+      case 'favori':
+        await c.modifier(() => n.favori = !n.favori);
+      case 'supprimer':
+        await c.supprimerNote(amenagement, tache, n);
+        if (context.mounted) {
+          annoncer(context, 'Note mise à la corbeille', action: 'Annuler', onAction: () {
+            c.recuperer(c.donnees.corbeille.first);
+          });
+        }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final carnet = Carnet.instance;
+    final c = Coffre.instance;
     final notes = [...tache.notes]..sort((a, b) => b.date.compareTo(a.date));
     return Bloc(
-      padding: const EdgeInsets.fromLTRB(14, 10, 6, 6),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Row(children: [
-          Icon(Icons.school_outlined, color: kTurquoise, size: 22),
-          SizedBox(width: 10),
-          Text('Notes de formation', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: kTexte)),
+        Row(children: [
+          const Icon(Icons.edit_note_rounded, color: kAmbre, size: 22),
+          const SizedBox(width: 10),
+          Text('Notes de formation', style: Typo.carte.copyWith(fontSize: 16.5, fontWeight: FontWeight.w800)),
         ]),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
+        if (notes.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(left: 32, bottom: 4),
+            child: Text('Ce qu\u2019on t\u2019explique, une astuce, un piège à éviter…',
+                style: Typo.discret.copyWith(color: kGrisFonce)),
+          ),
         for (final n in notes)
           Padding(
-            padding: const EdgeInsets.only(bottom: 10, right: 8),
-            child: InkWell(
-              onTap: () async {
-                final t = await saisir(context, 'Modifier la note', initial: n.texte, long: true);
-                if (t != null && t.isNotEmpty) await carnet.modifier(() => n.texte = t);
-              },
-              onLongPress: () async {
-                if (await confirmer(context, 'Supprimer cette note ?')) {
-                  await carnet.modifier(() => tache.notes.remove(n));
-                }
-              },
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0B1A2E),
-                  borderRadius: BorderRadius.circular(12),
-                  border: const Border(left: BorderSide(color: kAmbre, width: 3)),
-                ),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(dateCourte(n.date), style: const TextStyle(color: kAmbre, fontSize: 12, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 4),
-                  Text(n.texte, style: const TextStyle(color: kTexte, fontSize: 15, height: 1.4)),
-                ]),
-              ),
-            ),
+            padding: const EdgeInsets.only(bottom: 10),
+            child: CarteNote(date: n.date, texte: n.texte, favori: n.favori, onTap: () => _options(context, n)),
           ),
         TextButton.icon(
           onPressed: () async {
             final t = await saisir(context, 'Nouvelle note', long: true, aide: 'Ce que tu as appris, une astuce, une explication…');
-            if (t != null && t.isNotEmpty) await carnet.modifier(() => tache.notes.add(Note(DateTime.now(), t)));
+            if (t != null && t.isNotEmpty) {
+              await c.modifier(() => tache.notes.add(Note(nouvelId(), DateTime.now(), t)));
+            }
           },
-          icon: const Icon(Icons.add, size: 20),
+          icon: const Icon(Icons.add_rounded, size: 20),
           label: const Text('Ajouter une note'),
         ),
       ]),
+    );
+  }
+}
+
+/// Note personnelle : liseré ambre, date, texte.
+class CarteNote extends StatelessWidget {
+  const CarteNote({super.key, required this.date, required this.texte, this.favori = false, this.contexte, this.onTap, this.lignes});
+  final DateTime date;
+  final String texte;
+  final bool favori;
+  final String? contexte;
+  final VoidCallback? onTap;
+  final int? lignes;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+          decoration: BoxDecoration(
+            color: kFondHaut,
+            borderRadius: BorderRadius.circular(14),
+            border: const Border(left: BorderSide(color: kAmbre, width: 3)),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Expanded(
+                child: Text(
+                  contexte != null ? '$contexte · ${dateRelative(date)}' : dateRelative(date),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: kAmbre, fontSize: 12, fontWeight: FontWeight.w800),
+                ),
+              ),
+              if (favori) const Icon(Icons.star_rounded, color: kAmbre, size: 16),
+            ]),
+            const SizedBox(height: 5),
+            Text(texte,
+                maxLines: lignes,
+                overflow: lignes != null ? TextOverflow.ellipsis : null,
+                style: Typo.corps),
+          ]),
+        ),
+      ),
     );
   }
 }

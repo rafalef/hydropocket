@@ -9,46 +9,69 @@ import 'theme.dart';
 double? lireNombre(String s) => double.tryParse(s.trim().replaceAll(',', '.').replaceAll(' ', ''));
 String fr(double x, [int d = 2]) => x.isFinite ? x.toStringAsFixed(d).replaceAll('.', ',') : '—';
 
+class OutilInfo {
+  const OutilInfo(this.id, this.nom, this.description, this.icone, this.motsCles, this.page);
+  final String id;
+  final String nom;
+  final String description;
+  final IconData icone;
+  final String motsCles;
+  final Widget Function() page;
+}
+
+final kOutils = <OutilInfo>[
+  OutilInfo('boucle420', 'Boucle 4–20 mA', 'Courant ↔ grandeur mesurée', Icons.speed_rounded,
+      'capteur transmetteur echelle courant milliampere boucle instrumentation', () => const Boucle420Page()),
+  OutilInfo('pressions', 'Pressions', 'bar, mbar, kPa, MPa, mCE, psi', Icons.compress_rounded,
+      'conversion pression hauteur colonne eau metre mce bar psi pascal', () => const PressionsPage()),
+  OutilInfo('puissances', 'Puissances triphasées', 'U, I, cos φ ↔ P, Q, S', Icons.bolt_rounded,
+      'puissance active reactive apparente triphase cos phi mw mvar mva courant tension', () => const PuissancesPage()),
+];
+
+OutilInfo? outilParId(String id) => kOutils.where((o) => o.id == id).firstOrNull;
+
 class OutilsPage extends StatelessWidget {
   const OutilsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final outils = <(String, String, IconData, Widget Function())>[
-      ('Boucle 4–20 mA', 'Courant ↔ grandeur mesurée', Icons.speed, () => const Boucle420Page()),
-      ('Pressions', 'bar, mbar, kPa, MPa, mCE, psi', Icons.compress, () => const PressionsPage()),
-      ('Puissances triphasées', 'U, I, cos φ ↔ P, Q, S', Icons.bolt, () => const PuissancesPage()),
-    ];
     return Scaffold(
-      appBar: AppBar(title: const Text('Outils', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800))),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-        children: [
-          for (final o in outils)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(18),
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => o.$4())),
-                child: Bloc(
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
+          children: [
+            const TitreEcran('Outils', surtitre: 'Calculs et mesures'),
+            for (final o in kOutils)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Carte(
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => o.page())),
                   child: Row(children: [
-                    Icon(o.$3, color: kTurquoise, size: 28),
+                    Pictogramme(o.icone),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(o.$1, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: kTexte)),
-                        Text(o.$2, style: const TextStyle(color: kGris, fontSize: 13)),
+                        Text(o.nom, style: Typo.carte),
+                        const SizedBox(height: 2),
+                        Text(o.description, style: Typo.discret),
                       ]),
                     ),
-                    const Icon(Icons.chevron_right, color: kGris),
+                    const Icon(Icons.chevron_right_rounded, color: kGrisFonce),
                   ]),
                 ),
               ),
+            const SizedBox(height: 8),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                'Prochain lot : classement par catégories, épingles, PT100, 0–10 V, statisme, vitesse de synchronisme, '
+                'TC/TT, chute de tension, puissance hydraulique, coup de bélier.',
+                style: Typo.discret,
+              ),
             ),
-          const SizedBox(height: 6),
-          const Text('D\u2019autres calculateurs arrivent : PT100, statisme, TC/TT, chute de tension, isolement…',
-              style: TextStyle(color: kGris, fontSize: 13)),
-        ],
+          ],
+        ),
       ),
     );
   }

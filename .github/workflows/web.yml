@@ -26,10 +26,16 @@ jobs:
       - name: Completer le projet web
         run: |
           flutter create --org com.raphfabre --project-name hydropocket_pilote --platforms web .
-          rm -rf test
+          rm -f test/widget_test.dart
 
       - name: Dependances
         run: flutter pub get
+
+      - name: Analyse du code
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Tests des donnees (migration, sauvegardes, chiffrement)
+        run: flutter test --reporter expanded
 
       - name: Compiler la version web
         run: flutter build web --release --no-web-resources-cdn
@@ -38,7 +44,9 @@ jobs:
         run: python3 tools/generer_sw.py build/web
 
       - name: Poids de la version web
-        run: du -sh build/web && du -sh build/web/* | sort -h | tail -8
+        run: |
+          du -sh build/web && du -sh build/web/* | sort -h | tail -8
+          echo "main.dart.js gzip : $(gzip -9 -c build/web/main.dart.js | wc -c) octets"
 
       - uses: actions/setup-node@v5
         if: env.CLOUDFLARE_API_TOKEN != ''
