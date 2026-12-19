@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import 'ecrans/position.dart';
+import 'ecrans/repertoire.dart';
 import 'ecrans/reperes.dart';
 
 import 'donnees/coffre.dart';
@@ -92,9 +93,11 @@ class CarnetPage extends StatelessWidget {
                             builder: (_) => switch (x) {
                                   'modeles' => const ModelesPage(),
                                   'questions' => const QuestionsPage(),
+                                  'repertoire' => const RepertoirePage(),
                                   _ => const DonneesPage(),
                                 })),
                     itemBuilder: (_) => const [
+                      PopupMenuItem(value: 'repertoire', child: Text('Répertoire')),
                       PopupMenuItem(value: 'modeles', child: Text('Modèles de fiches')),
                       PopupMenuItem(value: 'questions', child: Text('Toutes mes questions')),
                       PopupMenuItem(value: 'donnees', child: Text('Données et sauvegardes')),
@@ -261,6 +264,7 @@ class AmenagementPage extends StatelessWidget {
             TitreEcran(amenagement.nom, surtitre: 'Aménagement'),
             SectionPosition(amenagement),
             SectionReperes(amenagement),
+            SectionContacts(amenagement),
             TitreSection('Fiches · ${amenagement.taches.length}'),
             if (amenagement.taches.isEmpty)
               EcranVide(

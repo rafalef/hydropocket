@@ -12,10 +12,12 @@ String? dernierLienOuvert;
 Future<bool> ouvrirLien(String url) async {
   dernierLienOuvert = url;
   try {
-    final a = web.HTMLAnchorElement()
-      ..href = url
-      ..target = '_blank'
-      ..rel = 'noopener';
+    final a = web.HTMLAnchorElement()..href = url;
+    if (url.startsWith('http')) {
+      a
+        ..target = '_blank'
+        ..rel = 'noopener';
+    }
     web.document.body!.append(a);
     a.click();
     a.remove();

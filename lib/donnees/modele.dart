@@ -234,6 +234,41 @@ class Amenagement {
   List<RepereSite> reperesDe(String categorie) => reperes.where((r) => r.categorie == categorie).toList();
 }
 
+/// Contact du répertoire (collègue, astreinte, entreprise…), gardé sur l'appareil seulement.
+class Contact {
+  Contact({required this.id, this.nom = '', this.role = '', this.telephone = '', this.note = '', List<String>? amenagements})
+      : amenagements = amenagements ?? [];
+  final String id;
+  String nom;
+  String role;
+  String telephone;
+  String note;
+
+  /// Identifiants des aménagements auxquels le contact est rattaché.
+  final List<String> amenagements;
+
+  /// Numéro pour un lien tel: ou sms: (chiffres et + seulement).
+  String get numero => telephone.replaceAll(RegExp(r'[^0-9+]'), '');
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'nom': nom,
+        if (role.isNotEmpty) 'role': role,
+        'tel': telephone,
+        if (note.isNotEmpty) 'note': note,
+        if (amenagements.isNotEmpty) 'am': amenagements,
+      };
+
+  static Contact fromJson(Map<String, dynamic> j) => Contact(
+        id: _texte(j['id']),
+        nom: _texte(j['nom']),
+        role: _texte(j['role']),
+        telephone: _texte(j['tel']),
+        note: _texte(j['note']),
+        amenagements: (j['am'] is List) ? (j['am'] as List).map(_texte).toList() : null,
+      );
+}
+
 /// Position GPS d'un aménagement.
 class Position {
   const Position(this.lat, this.lon);
@@ -763,13 +798,14 @@ class Donnees {
   final List<CarteRevision> cartes = [];
   final Map<String, SuiviEncyclo> encyclo = {};
   final List<ResultatExercice> resultats = [];
+  final List<Contact> contacts = [];
   final List<ElementCorbeille> corbeille = [];
   Reglages reglages = Reglages();
 
   bool get estVide => amenagements.isEmpty && aClasser.isEmpty && questions.isEmpty && fiches.isEmpty && cartes.isEmpty;
 
   Map<String, dynamic> toJson() => {
-        'schema': 6,
+        'schema': 7,
         'amenagements': amenagements.map((a) => a.toJson()).toList(),
         'aClasser': aClasser.map((n) => n.toJson()).toList(),
         'modeles': modeles.map((m) => m.toJson()).toList(),
@@ -780,6 +816,7 @@ class Donnees {
         'corbeille': corbeille.map((c) => c.toJson()).toList(),
         'reglages': reglages.toJson(),
         'resultats': resultats.map((r) => r.toJson()).toList(),
+        'contacts': contacts.map((c) => c.toJson()).toList(),
       };
 
   /// Attend des données déjà au format actuel (voir migration.dart).
@@ -798,11 +835,14 @@ class Donnees {
     }
     d.corbeille.addAll(_liste(j['corbeille']).map(ElementCorbeille.fromJson));
     d.resultats.addAll(_liste(j['resultats']).map(ResultatExercice.fromJson));
+    d.contacts.addAll(_liste(j['contacts']).map(Contact.fromJson));
     if (j['reglages'] is Map) d.reglages = Reglages.fromJson(Map<String, dynamic>.from(j['reglages'] as Map));
     return d;
   }
 
   // ---------------------------------------------------------------- parcours
+
+  List<Contact> contactsDe(Amenagement a) => contacts.where((c) => c.amenagements.contains(a.id)).toList();
 
   Iterable<(Amenagement, Tache)> get toutesTaches sync* {
     for (final a in amenagements) {

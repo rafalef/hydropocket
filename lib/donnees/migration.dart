@@ -7,7 +7,7 @@ import 'dart:convert';
 import 'modele.dart' show modelesParDefaut;
 
 /// Format actuel des données.
-const kSchemaActuel = 6;
+const kSchemaActuel = 7;
 
 class ErreurDonnees implements Exception {
   ErreurDonnees(this.message);
@@ -37,6 +37,7 @@ Map<String, dynamic> migrer(Map<String, dynamic> brut) {
   if (s < 4) j = _de3Vers4(j);
   if (s < 5) j = _de4Vers5(j);
   if (s < 6) j = Map<String, dynamic>.from(j)..['schema'] = 6; // format 6 : repères par aménagement, champ facultatif
+  if (s < 7) j = Map<String, dynamic>.from(j)..['schema'] = 7; // format 7 : position GPS et répertoire, champs facultatifs
   return j;
 }
 
@@ -254,6 +255,9 @@ List<String> textesSaisis(Map<String, dynamic> j) {
   }
   for (final c in (j['cartes'] as List?) ?? const []) {
     if (c is Map) out.addAll(['${c['recto']}', '${c['verso']}']);
+  }
+  for (final c in (j['contacts'] as List?) ?? const []) {
+    if (c is Map) out.addAll(['${c['nom']}', '${c['tel']}', if (c['role'] != null) '${c['role']}', if (c['note'] != null) '${c['note']}']);
   }
   return out;
 }

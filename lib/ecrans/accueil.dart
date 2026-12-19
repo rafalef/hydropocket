@@ -1,6 +1,8 @@
 // HydroPocket — Accueil, tableau de bord personnel : recherche, raccourcis, questions en attente,
 // fiches à refaire, favoris, dernières notes.
 
+import 'mission.dart';
+import 'repertoire.dart';
 import 'package:flutter/material.dart';
 
 import 'reperes.dart';
@@ -43,6 +45,8 @@ List<Raccourci> raccourcisDisponibles() {
     Raccourci('action:fiche', 'Fiche de savoir', Icons.note_add_outlined, kAmbre, (c) => creerFicheDepuis(c)),
     Raccourci('page:questions', 'Questions', Icons.forum_outlined, kBleu,
         (c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const QuestionsPage()))),
+    Raccourci('page:repertoire', 'Répertoire', Icons.contact_phone_outlined, kVert,
+        (c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const RepertoirePage()))),
     Raccourci('page:recherche', 'Rechercher', Icons.search_rounded, kTurquoise,
         (c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const RecherchePage()))),
     for (final o in kOutils)
@@ -94,6 +98,7 @@ class AccueilPage extends StatelessWidget {
                   ),
                 ]),
                 const _BarreRecherche(),
+                const CarteAssistant(),
                 if (c.alerte != null) ...[
                   const SizedBox(height: 10),
                   Bandeau(

@@ -33,7 +33,7 @@ void main() {
     final v5 = d.toJson()..['schema'] = 5;
     final v6 = migrer(jsonDecode(jsonEncode(v5)) as Map<String, dynamic>);
     expect(v6['schema'], kSchemaActuel);
-    expect(kSchemaActuel, 6);
+    expect(kSchemaActuel, 7);
     final relu = Donnees.fromJson(v6);
     expect(relu.amenagements.single.reperes.single.champ('debit'), '300 l/s');
     expect(textesSaisis(v6), contains('300 l/s'));
@@ -91,7 +91,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('En vigueur'), findsOneWidget);
     expect(find.textContaining('150 l/s'), findsOneWidget);
-    await t.tap(find.text('Ajouter'));
+    await t.tap(find.text('Ajouter').first);
     await t.pumpAndSettle();
     await t.tap(find.text('Cotes'));
     await t.pumpAndSettle();
