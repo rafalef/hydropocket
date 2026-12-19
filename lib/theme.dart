@@ -124,6 +124,14 @@ ThemeData themeHydro() {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: kBord)),
       textStyle: const TextStyle(fontFamily: 'Manrope', color: kTexte, fontSize: 15, fontWeight: FontWeight.w600),
     ),
+    chipTheme: ChipThemeData(
+      backgroundColor: kCarteHaute,
+      selectedColor: kTurquoise.withValues(alpha: 0.18),
+      checkmarkColor: kTurquoise,
+      side: const BorderSide(color: kBord),
+      labelStyle: const TextStyle(color: kTexte, fontWeight: FontWeight.w600, fontSize: 13.5),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+    ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: kTurquoise,
       foregroundColor: const Color(0xFF03222B),

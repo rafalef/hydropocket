@@ -303,6 +303,8 @@ class _EncycloFichePageState extends State<EncycloFichePage> {
               padding: const EdgeInsets.only(bottom: 3),
               child: Text.rich(TextSpan(children: [
                 TextSpan(text: v.symbole, style: const TextStyle(fontWeight: FontWeight.w800, color: kTexte)),
+                for (final (g, nom) in const [('ρ', 'rhô'), ('η', 'êta'), ('φ', 'phi')])
+                  if (v.symbole.contains(g)) TextSpan(text: ' ($nom)', style: const TextStyle(color: kGris)),
                 TextSpan(text: ' : ${v.nom}'),
                 TextSpan(text: v.unite == '—' ? ' (sans unité)' : ' (${v.unite})', style: const TextStyle(color: kGris)),
               ]), style: Typo.corps.copyWith(fontSize: 13.5)),

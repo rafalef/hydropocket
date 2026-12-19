@@ -155,12 +155,12 @@ void main() {
       await t.drag(find.byType(Scrollable).last, const Offset(0, -300));
       await t.pumpAndSettle();
     }
-    await t.ensureVisible(find.byKey(const ValueKey('schema-dessin')));
-    await t.pumpAndSettle();
-    await t.drag(find.byType(Scrollable).last, const Offset(0, -120));
+    await t.ensureVisible(find.byKey(const ValueKey('section-schema')));
     await t.pumpAndSettle();
     await _photo(t, '31_schema_haut');
     await t.tap(find.text('Niveau aval bas'));
+    await t.pumpAndSettle();
+    await t.drag(find.byType(Scrollable).last, const Offset(0, -150));
     await t.pumpAndSettle();
     final boite = t.getRect(find.byKey(const ValueKey('schema-dessin')));
     await t.tapAt(boite.topLeft + const Offset(190, 136) * (boite.width / 360));
