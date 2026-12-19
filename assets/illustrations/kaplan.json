@@ -1,0 +1,84 @@
+{
+ "format": "hydropocket-illustration",
+ "version": 1,
+ "id": "kaplan",
+ "titre": "Turbine Kaplan",
+ "image": "assets/illustrations/kaplan.webp",
+ "largeur": 1024,
+ "hauteur": 1536,
+ "origine": "Image générée par ChatGPT sur invite générique, sans texte ; repères ajoutés par HydroPocket.",
+ "reperes": [
+  {
+   "n": 1,
+   "x": 0.08,
+   "y": 0.3,
+   "nom": "Bâche spirale",
+   "texte": "Répartit l'eau tout autour de la roue ; sa section diminue au fil du tour.",
+   "fiche": null
+  },
+  {
+   "n": 2,
+   "x": 0.3,
+   "y": 0.36,
+   "nom": "Directrices",
+   "texte": "Pales orientables du distributeur : elles règlent le débit et mettent l'eau en rotation.",
+   "fiche": "turbine-francis"
+  },
+  {
+   "n": 3,
+   "x": 0.5,
+   "y": 0.3,
+   "nom": "Arbre",
+   "texte": "Transmet le couple à l'alternateur ; sur une Kaplan, il est souvent creux pour laisser passer la commande des pales.",
+   "fiche": null
+  },
+  {
+   "n": 4,
+   "x": 0.53,
+   "y": 0.075,
+   "nom": "Palier",
+   "texte": "Guide l'arbre en rotation.",
+   "fiche": "paliers-hydrodynamiques"
+  },
+  {
+   "n": 5,
+   "x": 0.22,
+   "y": 0.55,
+   "nom": "Pales orientables",
+   "texte": "Larges pales qui pivotent sur le moyeu. Leur angle s'adapte au débit : c'est ce qui donne à la Kaplan un bon rendement sur une large plage de charge.",
+   "fiche": null
+  },
+  {
+   "n": 6,
+   "x": 0.5,
+   "y": 0.565,
+   "nom": "Mécanisme dans le moyeu",
+   "texte": "Croisillon et biellettes, baignant dans l'huile, qui font tourner toutes les pales ensemble quand la tige de commande monte ou descend.",
+   "fiche": "centrale-huile-regulation"
+  },
+  {
+   "n": 7,
+   "x": 0.47,
+   "y": 0.665,
+   "nom": "Moyeu",
+   "texte": "Grosse pièce sphérique qui porte les pales et leur mécanisme.",
+   "fiche": null
+  },
+  {
+   "n": 8,
+   "x": 0.5,
+   "y": 0.8,
+   "nom": "Aspirateur",
+   "texte": "Conduit qui s'élargit puis se coude vers l'aval : il ralentit l'eau et récupère son énergie restante.",
+   "fiche": null
+  },
+  {
+   "n": 9,
+   "x": 0.75,
+   "y": 0.9,
+   "nom": "Sortie vers l'aval",
+   "texte": "L'eau rejoint le canal de fuite.",
+   "fiche": null
+  }
+ ]
+}

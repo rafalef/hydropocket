@@ -128,12 +128,12 @@ void main() {
       }
       expect(File('assets/illustrations/francis.webp').lengthSync(), lessThan(300 * 1024));
       expect(Encyclopedie.parId('turbine-francis')!.illustration, 'francis');
-      expect(Encyclopedie.parId('turbine-francis')!.illustrations, ['francis', 'distributeur', 'aeration']);
+      expect(Encyclopedie.parId('turbine-francis')!.illustrations, ['francis', 'distributeur', 'aeration', 'kaplan']);
     });
 
     test('toutes les illustrations : repères valides, fiches existantes, images légères', () {
       final ids = {for (final f in Encyclopedie.fiches) ...f.illustrations};
-      expect(ids, containsAll(['francis', 'transformateur', 'accumulateur', 'pivot', 'alternateur', 'distributeur', 'robinet', 'centrale-huile', 'excitation', 'disjoncteur', 'tc', 'tt', 'pompe', 'verin', 'freinage', 'aeration', 'echangeur', 'papillon', 'pressostat', 'pt100', 'piezometre', 'pendules']));
+      expect(ids, containsAll(['francis', 'transformateur', 'accumulateur', 'pivot', 'alternateur', 'distributeur', 'robinet', 'centrale-huile', 'excitation', 'disjoncteur', 'tc', 'tt', 'pompe', 'verin', 'freinage', 'aeration', 'echangeur', 'papillon', 'pressostat', 'pt100', 'piezometre', 'pendules', 'kaplan']));
       for (final id in ids) {
         final il = Illustration.fromJson(jsonDecode(File('assets/illustrations/$id.json').readAsStringSync()) as Map<String, dynamic>);
         expect(il.reperes.map((r) => r.n).toSet().length, il.reperes.length, reason: id);
