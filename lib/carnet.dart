@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'ecrans/photos.dart';
 import 'ecrans/position.dart';
 import 'ecrans/repertoire.dart';
 import 'ecrans/reperes.dart';
@@ -265,6 +266,7 @@ class AmenagementPage extends StatelessWidget {
             SectionPosition(amenagement),
             SectionReperes(amenagement),
             SectionContacts(amenagement),
+            SectionPhotos(amenagement),
             TitreSection('Fiches · ${amenagement.taches.length}'),
             if (amenagement.taches.isEmpty)
               EcranVide(

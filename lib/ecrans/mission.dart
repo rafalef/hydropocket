@@ -9,6 +9,7 @@ import '../donnees/coffre.dart';
 import '../donnees/encyclopedie.dart';
 import '../donnees/modele.dart';
 import 'encyclopedie.dart' show chercherEncyclo, LigneFicheEncyclo;
+import 'photos.dart';
 import 'position.dart';
 import 'repertoire.dart';
 import 'reperes.dart';
@@ -178,6 +179,7 @@ class _MissionPageState extends State<MissionPage> {
               _AprendreSection(fiche: fiche, modele: fiche == null ? m.modele : null, amenagement: a),
               if (fiche != null) ..._contenuFiche(context, fiche, ficheAilleurs),
               if (a != null) ...[
+                SectionPhotos(a, tache: fiche),
                 SectionReperes(a),
                 SectionContacts(a),
               ],
@@ -198,7 +200,32 @@ class _MissionPageState extends State<MissionPage> {
     final points = t.elementsDeType('liste').toList();
     final etapes = t.elementsDeType('etapes').toList();
     final questions = t.questionsEnAttente.toList();
+    final derniers = [...t.historique]..sort((x, y) => y.date.compareTo(x.date));
+    final dernier = derniers.firstOrNull;
+    // Notes prises autour du dernier passage (deux jours avant ou après).
+    final notesDernier = dernier == null
+        ? const <Entree>[]
+        : t.notes.where((n) => n.date != null && n.date!.difference(dernier.date).inHours.abs() <= 48).toList();
     return [
+      const TitreSection('La dernière fois'),
+      if (dernier == null)
+        const Text('Aucun compte rendu pour l’instant. Écris-le en fin de sortie : il s’affichera ici la prochaine fois.', style: Typo.discret)
+      else
+        Carte(
+          key: const ValueKey('dernier-compte-rendu'),
+          accent: kAmbre,
+          padding: const EdgeInsets.all(14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(dateRelative(dernier.date), style: Typo.discret),
+            const SizedBox(height: 4),
+            Text(dernier.commentaire.isEmpty ? 'Passage noté, sans compte rendu.' : dernier.commentaire,
+                style: Typo.corps.copyWith(fontSize: 14.5, color: dernier.commentaire.isEmpty ? kGris : kTexte)),
+            for (final n in notesDernier) ...[
+              const SizedBox(height: 6),
+              Text('Note : ${n.texte}', style: Typo.corps.copyWith(fontSize: 14)),
+            ],
+          ]),
+        ),
       if (ailleurs)
         const Padding(padding: EdgeInsets.only(top: 6), child: Text('Fiche d\u2019un autre aménagement.', style: Typo.discret)),
       if (points.isNotEmpty) ...[
@@ -214,15 +241,36 @@ class _MissionPageState extends State<MissionPage> {
         for (final q in questions) _puce(q.texte, kBleu),
       ],
       Padding(
-        padding: const EdgeInsets.only(top: 12),
+        padding: const EdgeInsets.only(top: 14),
         child: Row(children: [
           Expanded(
-            child: Text(t.derniere == null ? 'Jamais noté de passage' : 'Dernier passage : ${dateCourte(t.derniere!)}', style: Typo.discret),
+            child: FilledButton.icon(
+              key: const ValueKey('compte-rendu'),
+              onPressed: () => _compteRendu(context, t),
+              icon: const Icon(Icons.edit_note_rounded),
+              label: const Text('Compte rendu'),
+            ),
           ),
+          const SizedBox(width: 10),
           OutlinedButton(onPressed: () => ouvrirTache(context, t), child: const Text('Ouvrir la fiche')),
         ]),
       ),
     ];
+  }
+
+  Future<void> _compteRendu(BuildContext context, Tache t) async {
+    final texte = await saisir(context, 'Compte rendu · ${t.nom}',
+        long: true, aide: 'Ce qui a été fait, relevé, constaté, ce qu’il faudra penser la prochaine fois…', valider: 'Enregistrer');
+    if (texte == null || !context.mounted) return;
+    final co = Coffre.instance;
+    final cases = t.elementsDeType('cases').toList();
+    await co.modifier(() {
+      t.historique.add(Passage(DateTime.now(), texte));
+      for (final e in cases) {
+        e.coche = false; // la liste repart à zéro pour la prochaine sortie
+      }
+    });
+    if (context.mounted) annoncer(context, 'Compte rendu enregistré, liste « À prendre » remise à zéro');
   }
 
   static Widget _puce(String t, Color couleur) => Padding(

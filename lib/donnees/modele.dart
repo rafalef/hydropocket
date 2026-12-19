@@ -269,6 +269,34 @@ class Contact {
       );
 }
 
+/// Photo d'un aménagement (l'image est dans la base de photos de l'appareil, pas ici).
+class PhotoSite {
+  PhotoSite({required this.id, required this.amenagement, required this.date, this.legende = '', this.tache});
+  final String id;
+  final String amenagement;
+  final DateTime date;
+  String legende;
+
+  /// Fiche du carnet liée (activité au cours de laquelle la photo a été prise), facultative.
+  String? tache;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'am': amenagement,
+        'd': date.toIso8601String(),
+        if (legende.isNotEmpty) 'l': legende,
+        if (tache != null) 'tache': tache,
+      };
+
+  static PhotoSite fromJson(Map<String, dynamic> j) => PhotoSite(
+        id: _texte(j['id']),
+        amenagement: _texte(j['am']),
+        date: _date(j['d']) ?? DateTime(2000),
+        legende: _texte(j['l']),
+        tache: j['tache'] as String?,
+      );
+}
+
 /// Position GPS d'un aménagement.
 class Position {
   const Position(this.lat, this.lon);
@@ -770,9 +798,11 @@ class Reglages {
   bool afficherDev = true;
   DateTime? derniereExport;
   DateTime? rappelReporte;
+  bool photosAverties = false;
 
   Map<String, dynamic> toJson() => {
         'raccourcis': raccourcis,
+        if (photosAverties) 'photosAverties': true,
         'derniereExport': derniereExport?.toIso8601String(),
         'rappelReporte': rappelReporte?.toIso8601String(),
         if (!afficherDev) 'afficherDev': false,
@@ -784,6 +814,7 @@ class Reglages {
     r.derniereExport = _date(j['derniereExport']);
     r.rappelReporte = _date(j['rappelReporte']);
     r.afficherDev = j['afficherDev'] != false;
+    r.photosAverties = j['photosAverties'] == true;
     return r;
   }
 }
@@ -799,6 +830,7 @@ class Donnees {
   final Map<String, SuiviEncyclo> encyclo = {};
   final List<ResultatExercice> resultats = [];
   final List<Contact> contacts = [];
+  final List<PhotoSite> photos = [];
   final List<ElementCorbeille> corbeille = [];
   Reglages reglages = Reglages();
 
@@ -817,6 +849,7 @@ class Donnees {
         'reglages': reglages.toJson(),
         'resultats': resultats.map((r) => r.toJson()).toList(),
         'contacts': contacts.map((c) => c.toJson()).toList(),
+        'photos': photos.map((p) => p.toJson()).toList(),
       };
 
   /// Attend des données déjà au format actuel (voir migration.dart).
@@ -836,11 +869,15 @@ class Donnees {
     d.corbeille.addAll(_liste(j['corbeille']).map(ElementCorbeille.fromJson));
     d.resultats.addAll(_liste(j['resultats']).map(ResultatExercice.fromJson));
     d.contacts.addAll(_liste(j['contacts']).map(Contact.fromJson));
+    d.photos.addAll(_liste(j['photos']).map(PhotoSite.fromJson));
     if (j['reglages'] is Map) d.reglages = Reglages.fromJson(Map<String, dynamic>.from(j['reglages'] as Map));
     return d;
   }
 
   // ---------------------------------------------------------------- parcours
+
+  /// Photos d'un aménagement, les plus récentes d'abord.
+  List<PhotoSite> photosDe(Amenagement a) => photos.where((p) => p.amenagement == a.id).toList()..sort((x, y) => y.date.compareTo(x.date));
 
   List<Contact> contactsDe(Amenagement a) => contacts.where((c) => c.amenagements.contains(a.id)).toList();
 

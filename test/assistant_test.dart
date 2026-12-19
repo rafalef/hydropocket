@@ -11,6 +11,7 @@ import 'package:hydropocket_pilote/donnees/modele.dart';
 import 'package:hydropocket_pilote/ecrans/mission.dart';
 import 'package:hydropocket_pilote/ecrans/repertoire.dart';
 import 'package:hydropocket_pilote/plateforme/liens.dart';
+import 'package:hydropocket_pilote/plateforme/photos.dart';
 
 Donnees jeu() {
   final d = Donnees();
@@ -100,6 +101,38 @@ void main() {
     await t.scrollUntilVisible(find.byKey(const ValueKey('appeler-c1')), 300);
     await t.tap(find.byKey(const ValueKey('appeler-c1')));
     expect(dernierLienOuvert, 'tel:0612345678');
+    await t.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('compte rendu : enregistré, affiché la fois suivante, liste remise à zéro ; photos du site', (t) async {
+    final c = await coffre(t);
+    final fiche = c.donnees.amenagements.first.taches.first;
+    fiche.elementsDeType('cases').first.coche = true;
+    await t.pumpWidget(const MaterialApp(home: MissionPage('auscultation aux Combes')));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Aucun compte rendu'), findsOneWidget);
+    await t.scrollUntilVisible(find.byKey(const ValueKey('compte-rendu')), 300);
+    await t.tap(find.byKey(const ValueKey('compte-rendu')));
+    await t.pumpAndSettle();
+    await t.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)), 'Piézomètre P3 sec, à signaler');
+    await t.tap(find.text('Enregistrer'));
+    await t.pumpAndSettle();
+    expect(fiche.historique.single.commentaire, 'Piézomètre P3 sec, à signaler');
+    expect(fiche.elementsDeType('cases').every((e) => !e.coche), isTrue);
+    expect(find.text('Piézomètre P3 sec, à signaler'), findsOneWidget);
+
+    // Photo ajoutée depuis la page mission : liée au site et à la fiche, avertissement montré une fois.
+    photosAChoisir = ['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='];
+    await t.scrollUntilVisible(find.textContaining('Photos ·'), -300);
+    await t.tap(find.descendant(of: find.ancestor(of: find.textContaining('Photos ·'), matching: find.byType(Row)), matching: find.text('Ajouter')));
+    await t.pumpAndSettle();
+    await t.tap(find.text('J’ai compris'));
+    await t.pumpAndSettle();
+    final p = c.donnees.photos.single;
+    expect(p.amenagement, 'a1');
+    expect(p.tache, fiche.id);
+    expect(c.donnees.reglages.photosAverties, isTrue);
+    expect(await lirePhoto(p.id), startsWith('data:image/png'));
     await t.pump(const Duration(seconds: 10));
   });
 
