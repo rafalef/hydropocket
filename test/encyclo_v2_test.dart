@@ -63,6 +63,16 @@ void main() {
       expect(fiche('transformateur-groupe'), isNot(contains('au-delà de 99 %')));
     });
 
+    test('lot 3 : toutes les fiches auditées, chacune avec des sources ouvertes', () {
+      for (final f in Encyclopedie.fiches) {
+        expect(f.affirmations, isNotEmpty, reason: f.id);
+        expect(f.affirmations.where((a) => a.verifiee), isNotEmpty, reason: f.id);
+        expect(f.sources, isNotEmpty, reason: f.id);
+      }
+      expect(fiche('retour-puissance'), contains('10 %'));
+      expect(fiche('couplage-synchronisation'), contains('± 10°'));
+    });
+
     test('exemples des formules recalculés avec les calculateurs', () {
       expect(puissanceHydraulique(1, 100) / 1e6, closeTo(0.98, 0.005));
       expect(surpressionJoukowsky(1000, 1) / 1e5, closeTo(10, 1e-9));
@@ -80,7 +90,7 @@ void main() {
       expect(f.role, isNotEmpty, reason: f.id);
       expect(f.sources, isNotEmpty, reason: f.id);
       expect(kNiveaux.containsKey(f.niveau), isTrue, reason: f.id);
-      expect(f.statut, const {'pt100', 'statisme', 'cavitation', 'debit-reserve', 'code-gray', 'alternateur-synchrone', 'puissances-active-reactive', 'turbine-francis', 'coup-de-belier', 'schema-hydraulique'}.contains(f.id) ? StatutTechnique.verifiee : StatutTechnique.aVerifier, reason: f.id);
+      expect(f.statut, const {'pt100', 'statisme', 'cavitation', 'debit-reserve', 'code-gray', 'alternateur-synchrone', 'puissances-active-reactive', 'turbine-francis', 'coup-de-belier', 'schema-hydraulique', 'boucle-4-20', 'capteurs-pression-niveau'}.contains(f.id) ? StatutTechnique.verifiee : StatutTechnique.aVerifier, reason: f.id);
       for (final p in f.prerequis) {
         expect(Encyclopedie.parId(p), isNotNull, reason: '${f.id} → $p');
       }
