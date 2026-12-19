@@ -42,6 +42,9 @@ Donnees exemple() {
 
 Future<void> tout(WidgetTester t) async {
   Future<void> aller(Finder f) async {
+    if (f.evaluate().isEmpty) {
+      await t.scrollUntilVisible(f, 150, scrollable: find.byType(Scrollable).last, maxScrolls: 80);
+    }
     await t.ensureVisible(f);
     await t.pumpAndSettle();
     await t.tap(f);
