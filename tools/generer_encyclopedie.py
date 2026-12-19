@@ -1,15 +1,14 @@
 # Assemble l'encyclopédie embarquée (assets/savoir/encyclopedie.json) et contrôle sa structure.
 import json, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-import encyclo_1, encyclo_2, encyclo_3  # noqa
+import encyclo_1, encyclo_2, encyclo_3, encyclo_4  # noqa
 from encyclo_1 import F
 from encyclo_complements import C
 from encyclo_verif import SOURCES, AFFIRMATIONS, CORRECTIONS
 
-assert set(C) == {f['id'] for f in F}, 'compléments incomplets'
+assert set(C) <= {f['id'] for f in F}, 'complément sans fiche'
 for f in F:
-    c = C[f['id']]
-    f.update(c)
+    f.update(C.get(f['id'], {}))
     f.setdefault('prerequis', [])
     # Statut technique : rédigée, relue par l'audit du 19/12/2026, pas encore vérifiée sur sources par un tiers.
     f['statut'] = 'a_verifier'

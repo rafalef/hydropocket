@@ -125,6 +125,127 @@
      "explication": "A : 1,0 / 40 = 2,5 % ; B : 1,6 / 80 = 2 %. Le statisme le plus faible donne la réaction relative la plus forte."
     }
    ]
+  },
+  {
+   "id": "ex-protections-fonctions",
+   "titre": "Quelle fonction voit quel phénomène ?",
+   "module": "m6",
+   "fiches": [
+    "protections-synoptique",
+    "retour-puissance",
+    "perte-excitation"
+   ],
+   "duree": 3,
+   "contexte": "Un groupe fictif est équipé du synoptique type de protections. Pour chaque phénomène, retrouve la fonction normalisée qui le surveille.",
+   "donnees": [
+    {
+     "nom": "Groupe",
+     "valeur": "fictif, alternateur et transformateur"
+    },
+    {
+     "nom": "Référence",
+     "valeur": "codes IEEE C37.2"
+    }
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "q": "Le groupe absorbe de la puissance active depuis le réseau.",
+     "options": [
+      "32",
+      "46",
+      "81"
+     ],
+     "bonne": 0,
+     "explication": "32 : puissance directionnelle, qui détecte le retour de puissance."
+    },
+    {
+     "type": "choix",
+     "q": "L'alternateur perd son excitation.",
+     "options": [
+      "64",
+      "40",
+      "27"
+     ],
+     "bonne": 1,
+     "explication": "40 : perte d'excitation."
+    },
+    {
+     "type": "choix",
+     "q": "Les courants des trois phases du stator sont déséquilibrés.",
+     "options": [
+      "46",
+      "49",
+      "87G"
+     ],
+     "bonne": 0,
+     "explication": "46 : déséquilibre des courants statoriques."
+    },
+    {
+     "type": "choix",
+     "q": "Un défaut d'isolement apparaît dans le circuit d'excitation.",
+     "options": [
+      "64 stator",
+      "64R",
+      "76"
+     ],
+     "bonne": 1,
+     "explication": "64R (ou 64F) : masse rotor, c'est-à-dire l'isolement du circuit d'excitation."
+    }
+   ]
+  },
+  {
+   "id": "ex-code-gray",
+   "titre": "Décoder un codeur de niveau fictif",
+   "module": "m5",
+   "fiches": [
+    "code-gray"
+   ],
+   "duree": 3,
+   "contexte": "Un codeur de niveau fictif transmet 12 bits en code de Gray. Sa résolution est de 1 cm par pas et sa valeur de référence (talon) fictive vaut 200,00 m.",
+   "donnees": [
+    {
+     "nom": "Bits lus",
+     "valeur": "000010110011"
+    },
+    {
+     "nom": "Résolution",
+     "valeur": "0,01 m par pas"
+    },
+    {
+     "nom": "Talon fictif",
+     "valeur": "200,00 m"
+    }
+   ],
+   "questions": [
+    {
+     "type": "calcul",
+     "q": "Valeur entière décodée ?",
+     "reponse": 221.0,
+     "tolerance": 0.001,
+     "unite": "",
+     "explication": "Poids des bits à 1 : 255, 63, 31, 3, 1. Signes alternés : 255 − 63 + 31 − 3 + 1 = 221."
+    },
+    {
+     "type": "calcul",
+     "q": "Niveau correspondant ?",
+     "reponse": 202.21,
+     "tolerance": 0.0001,
+     "unite": "m",
+     "explication": "221 × 0,01 m + 200,00 m = 202,21 m."
+    },
+    {
+     "type": "choix",
+     "q": "Deux lectures successives donnent 221 puis 1 245. Que penser ?",
+     "options": [
+      "Une montée normale du niveau",
+      "Plutôt un défaut de lecture ou de bit",
+      "Le code de Gray autorise ce saut"
+     ],
+     "bonne": 1,
+     "explication": "Entre deux positions voisines, un seul bit change : un saut de plus de 1 000 pas en une lecture signale plutôt un défaut."
+    }
+   ]
   }
  ]
 }

@@ -51,3 +51,33 @@ double deltaPuissanceStatisme({required double pn, required double fn, required 
 
 /// Signal 0–10 V ↔ grandeur (linéaire).
 double grandeurDepuis010(double tension, double debut, double fin) => debut + tension / 10 * (fin - debut);
+
+// ------------------------------------------------------------------ code de Gray
+
+/// Bits « 0 »/« 1 » valides (1 à 24 bits) ?
+bool bitsValides(String bits) => RegExp(r'^[01]{1,24}$').hasMatch(bits);
+
+/// Décodage classique : chaque bit binaire = bit binaire précédent XOR bit de Gray.
+int grayVersBinaire(int gray) {
+  var b = gray;
+  for (var s = gray >> 1; s != 0; s >>= 1) {
+    b ^= s;
+  }
+  return b;
+}
+
+/// Méthode équivalente « poids alternés » : du poids fort vers le poids faible, chaque bit à 1
+/// vaut 2^k − 1 (k = rang depuis la droite, à partir de 1), compté alternativement + et −.
+/// Renvoie les termes signés, dans l'ordre de lecture.
+List<int> termesGrayAlternes(String bits) {
+  final n = bits.length;
+  final termes = <int>[];
+  var signe = 1;
+  for (var i = 0; i < n; i++) {
+    if (bits[i] == '1') {
+      termes.add(signe * ((1 << (n - i)) - 1));
+      signe = -signe;
+    }
+  }
+  return termes;
+}

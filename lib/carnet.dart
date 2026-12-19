@@ -54,7 +54,7 @@ class CarnetPage extends StatelessWidget {
   const CarnetPage({super.key});
 
   Future<void> _ajouterAmenagement(BuildContext context) async {
-    final nom = await saisir(context, 'Nouvel aménagement', aide: 'Ex. : Les Combes', valider: 'Créer');
+    final nom = await saisir(context, 'Nouvel aménagement', aide: 'Ex. : le nom de l\u2019aménagement', valider: 'Créer');
     if (nom == null || nom.isEmpty) return;
     final c = Coffre.instance;
     await c.modifier(() => c.donnees.amenagements.add(Amenagement(nouvelId(), nom)));

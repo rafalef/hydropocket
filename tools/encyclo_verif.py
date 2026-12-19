@@ -37,6 +37,13 @@ SOURCES = {
  "iec-60617": {"titre": "CEI 60617 — Symboles graphiques pour schémas", "auteur": "CEI", "annee": "", "url": "https://webstore.iec.ch", "acces": "payant, non consulté"},
  "iec-81346": {"titre": "CEI 81346 — Structuration et désignations de référence", "auteur": "CEI", "annee": "", "url": "https://webstore.iec.ch", "acces": "payant, non consulté"},
  "iso-1219": {"titre": "ISO 1219-1 — Transmissions hydrauliques et pneumatiques : symboles graphiques", "auteur": "ISO", "annee": "édition 2012", "url": "https://www.iso.org", "acces": "payant, non consulté"},
+ "l214-18": {"titre": "Article L214-18 du code de l'environnement (copie publiée par la préfecture de l'Ariège)", "auteur": "République française", "annee": "loi n° 2006-1772 du 30 décembre 2006", "url": "https://www.ariege.gouv.fr/index.php/contenu/telechargement/2314/14204/file/Article_L214_18.pdf", "acces": "ouvert"},
+ "circ-2011": {"titre": "Circulaire du 5 juillet 2011 relative à l'application de l'article L214-18 (BO MEDDTL n° 2011/14)", "auteur": "Ministère de l'Écologie", "annee": "2011", "url": "https://www.bulletin-officiel.developpement-durable.gouv.fr/documents/Bulletinofficiel-0025146/met_20110014_0100_0025.pdf", "acces": "ouvert"},
+ "circ-2009": {"titre": "Circulaire relative à l'application du IV de l'article L214-18 (BO MEEDDM n° 2009/21)", "auteur": "Ministère de l'Écologie", "annee": "2009", "url": "https://aida.ineris.fr/node/29641", "acces": "ouvert"},
+ "an-52083": {"titre": "Réponse à la question écrite n° 52083 (XIVe législature)", "auteur": "Assemblée nationale", "annee": "s. d.", "url": "https://www.assemblee-nationale.fr/dyn/14/questions/QANR5L14QE52083.pdf", "acces": "ouvert"},
+ "senat-2022": {"titre": "Question écrite de M. Jean Sol sur le débit réservé, et sa réponse", "auteur": "Sénat", "annee": "2022", "url": "https://www.senat.fr/questions/base/2022/qSEQ220701451.html", "acces": "ouvert"},
+ "wiki-gray": {"titre": "Code de Gray", "auteur": "Wikipédia (français)", "annee": "consulté en décembre 2026", "url": "https://fr.wikipedia.org/wiki/Code_de_Gray", "acces": "ouvert"},
+ "control-com": {"titre": "ANSI/IEEE Function Number Codes", "auteur": "Control.com (Lessons In Industrial Instrumentation, T. Kuphaldt)", "annee": "s. d.", "url": "https://control.com/textbook/electric-power-measurement-and-control/ansiieee-function-number-codes/", "acces": "ouvert"},
  "franc-michel": {"titre": "Fundamentals of Cavitation (ISBN 978-1-4020-2232-6)", "auteur": "J.-P. Franc, J.-M. Michel", "annee": "Kluwer, 2004", "url": "", "acces": "ouvrage, non consulté ici"},
  "avellan-2004": {"titre": "Introduction to Cavitation in Hydraulic Machinery", "auteur": "F. Avellan, EPFL", "annee": "2004", "url": "https://infoscience.epfl.ch/record/254965", "acces": "ouvert, texte intégral non consulté ici"},
 }
@@ -166,6 +173,28 @@ AFFIRMATIONS = {
   A("Trait plein : ligne principale ; trait interrompu : pilotage ou drain.", "fonctionnement", "verifiee", ("ti-pneu-hyd", "règles graphiques fondamentales")),
   A("Le clapet anti-retour n'autorise le passage que dans un sens.", "fonctionnement", "verifiee2", ("jijel-hydraulique", "tableau des composants, ligne 13"), ("mila-hydraulique", "définition du clapet anti-retour")),
   A("Symboles de la pompe, du limiteur de pression et de l'accumulateur tels que décrits dans la fiche.", "fonctionnement", "a_verifier", ("iso-1219", "ISO 1219-1, non consultée")),
+ ],
+
+ "debit-reserve": [
+  A("L'article L214-18 du code de l'environnement impose un débit minimal en aval des ouvrages, pour garantir en permanence la vie, la circulation et la reproduction des espèces.", "fonctionnement", "verifiee2", ("l214-18", "§ I"), ("circ-2011", "objet de la circulaire")),
+  A("Ce débit ne doit pas être inférieur au dixième du module, débit moyen interannuel en aval immédiat ou au droit de l'ouvrage.", "valeur", "verifiee2", ("l214-18", "§ I, 2e alinéa"), ("senat-2022", "réponse ministérielle")),
+  A("Le plancher est le vingtième du module pour les cours d'eau au module supérieur à 80 m³/s et pour les ouvrages hydroélectriques de pointe listés par décret.", "valeur", "verifiee2", ("l214-18", "§ I, 3e alinéa"), ("circ-2011", "rappel de l'obligation légale")),
+  A("Ce sont des planchers : le débit réservé est la plus forte valeur entre débit minimum biologique et plancher.", "relation", "verifiee2", ("senat-2022", "réponse ministérielle"), ("circ-2009", "« qui demeurent selon la loi des planchers »")),
+  A("Le débit peut être modulé dans l'année si sa moyenne reste au moins égale au plancher et que le minimum mensuel ne descend pas sous la moitié de celui-ci.", "relation", "verifiee2", ("an-52083", "réponse : moyenne au moins au dixième, minimum mensuel au vingtième"), ("circ-2009", "quarantième du module pour le cas du vingtième")),
+  A("1 m³/s = 1 000 L/s ; module 3 m³/s → plancher de 300 L/s.", "valeur", "demontree"),
+ ],
+ "code-gray": [
+  A("Un seul bit change entre deux valeurs consécutives.", "fonctionnement", "verifiee", ("wiki-gray", "section « Le code de Gray »")),
+  A("Il évite les lectures fausses pendant les transitions des capteurs de position.", "fonctionnement", "verifiee", ("wiki-gray", "section « États transitoires »")),
+  A("Décodage : premier bit binaire = premier bit de Gray ; chaque bit suivant reste égal si le bit de Gray vaut 0 et s'inverse s'il vaut 1.", "relation", "verifiee", ("wiki-gray", "section « Décodage »")),
+  A("La méthode des poids alternés (2^k − 1, signes alternés) donne exactement le même résultat.", "relation", "demontree", ("wiki-gray", "vérifié par l'appli sur les 4 096 codes de 12 bits")),
+  A("Exemples : Gray 0100 = 7 ; Gray 000110101101 = 310 ; 12 bits = 4 096 valeurs ; à 1 cm par pas, un peu plus de 40 m.", "valeur", "demontree", ("wiki-gray", "calculs testés dans l'appli")),
+  A("Avec un code de Gray, deux lectures successives normales ne diffèrent que d'une unité : un grand saut signale plutôt un défaut de lecture.", "relation", "demontree", ("wiki-gray", "conséquence de la définition")),
+ ],
+ "protections-synoptique": [
+  A("Codes IEEE C37.2 : 24 V/Hz, 27 minimum de tension, 32 puissance directionnelle, 40 perte d'excitation, 46 déséquilibre, 49 thermique, 50/51 surintensité, 59 maximum de tension, 64 terre, 64R/64F masse rotor, 76 surintensité continue, 78 perte de synchronisme, 81 fréquence, 87G/87T différentielles alternateur et transformateur.", "valeur", "verifiee2", ("wiki-ansi", "liste des numéros"), ("ge-ansi", "liste des numéros")),
+  A("Un même appareil de protection assure souvent plusieurs fonctions.", "fonctionnement", "verifiee", ("control-com", "« multiple functions performed by a single device »")),
+  A("Chaque protection voit la zone délimitée par ses transformateurs de mesure ; les différentielles ne voient que leur zone, le maximum de courant voit plus large et sert de secours.", "fonctionnement", "a_verifier"),
  ],
 
 }

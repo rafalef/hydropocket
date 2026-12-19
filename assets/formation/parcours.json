@@ -77,6 +77,10 @@
     {
      "type": "outil",
      "id": "belier"
+    },
+    {
+     "type": "fiche",
+     "id": "debit-reserve"
     }
    ]
   },
@@ -170,6 +174,18 @@
     {
      "type": "outil",
      "id": "pt100"
+    },
+    {
+     "type": "fiche",
+     "id": "code-gray"
+    },
+    {
+     "type": "outil",
+     "id": "codegray"
+    },
+    {
+     "type": "exercice",
+     "id": "ex-code-gray"
     }
    ]
   },
@@ -187,6 +203,10 @@
    "etapes": [
     {
      "type": "fiche",
+     "id": "protections-synoptique"
+    },
+    {
+     "type": "fiche",
      "id": "protection-differentielle"
     },
     {
@@ -196,6 +216,10 @@
     {
      "type": "fiche",
      "id": "retour-puissance"
+    },
+    {
+     "type": "exercice",
+     "id": "ex-protections-fonctions"
     }
    ]
   },
