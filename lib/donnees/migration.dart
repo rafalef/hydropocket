@@ -256,6 +256,9 @@ List<String> textesSaisis(Map<String, dynamic> j) {
   for (final c in (j['cartes'] as List?) ?? const []) {
     if (c is Map) out.addAll(['${c['recto']}', '${c['verso']}']);
   }
+  for (final m in (j['mesures'] as List?) ?? const []) {
+    if (m is Map) out.addAll(['${m['p']}', '${m['l']}']);
+  }
   for (final p in (j['photos'] as List?) ?? const []) {
     if (p is Map && p['l'] != null) out.add('${p['l']}');
   }

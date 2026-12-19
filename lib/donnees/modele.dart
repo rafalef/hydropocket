@@ -297,6 +297,29 @@ class PhotoSite {
       );
 }
 
+/// Mesure de débit de fuite par prélèvement chronométré (volume recueilli ÷ durée).
+class MesureFuite {
+  MesureFuite({required this.id, required this.amenagement, required this.point, required this.date, required this.litres, required this.secondes});
+  final String id;
+  final String amenagement;
+  String point;
+  final DateTime date;
+  final double litres;
+  final double secondes;
+
+  double get litresParMinute => secondes > 0 ? litres / secondes * 60 : double.nan;
+
+  Map<String, dynamic> toJson() => {'id': id, 'am': amenagement, 'p': point, 'd': date.toIso8601String(), 'l': litres, 's': secondes};
+  static MesureFuite fromJson(Map<String, dynamic> j) => MesureFuite(
+        id: _texte(j['id']),
+        amenagement: _texte(j['am']),
+        point: _texte(j['p']),
+        date: _date(j['d']) ?? DateTime(2000),
+        litres: (j['l'] as num?)?.toDouble() ?? 0,
+        secondes: (j['s'] as num?)?.toDouble() ?? 0,
+      );
+}
+
 /// Position GPS d'un aménagement.
 class Position {
   const Position(this.lat, this.lon);
@@ -831,6 +854,7 @@ class Donnees {
   final List<ResultatExercice> resultats = [];
   final List<Contact> contacts = [];
   final List<PhotoSite> photos = [];
+  final List<MesureFuite> mesures = [];
   final List<ElementCorbeille> corbeille = [];
   Reglages reglages = Reglages();
 
@@ -850,6 +874,7 @@ class Donnees {
         'resultats': resultats.map((r) => r.toJson()).toList(),
         'contacts': contacts.map((c) => c.toJson()).toList(),
         'photos': photos.map((p) => p.toJson()).toList(),
+        'mesures': mesures.map((m) => m.toJson()).toList(),
       };
 
   /// Attend des données déjà au format actuel (voir migration.dart).
@@ -870,6 +895,7 @@ class Donnees {
     d.resultats.addAll(_liste(j['resultats']).map(ResultatExercice.fromJson));
     d.contacts.addAll(_liste(j['contacts']).map(Contact.fromJson));
     d.photos.addAll(_liste(j['photos']).map(PhotoSite.fromJson));
+    d.mesures.addAll(_liste(j['mesures']).map(MesureFuite.fromJson));
     if (j['reglages'] is Map) d.reglages = Reglages.fromJson(Map<String, dynamic>.from(j['reglages'] as Map));
     return d;
   }
@@ -878,6 +904,11 @@ class Donnees {
 
   /// Photos d'un aménagement, les plus récentes d'abord.
   List<PhotoSite> photosDe(Amenagement a) => photos.where((p) => p.amenagement == a.id).toList()..sort((x, y) => y.date.compareTo(x.date));
+
+  /// Mesures de fuite d'un point, les plus récentes d'abord.
+  List<MesureFuite> mesuresDe(String amenagement, String point) =>
+      mesures.where((m) => m.amenagement == amenagement && m.point.trim().toLowerCase() == point.trim().toLowerCase()).toList()
+        ..sort((x, y) => y.date.compareTo(x.date));
 
   List<Contact> contactsDe(Amenagement a) => contacts.where((c) => c.amenagements.contains(a.id)).toList();
 

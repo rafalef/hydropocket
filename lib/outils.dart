@@ -3,6 +3,7 @@
 import 'dart:math' as math;
 
 import 'calculs.dart';
+import 'outil_chrono.dart';
 import 'outil_gray.dart';
 
 import 'package:flutter/material.dart';
@@ -32,6 +33,9 @@ final kOutils = <OutilInfo>[
       'pt100 sonde platine resistance temperature palier', pt100Page, court: 'PT100', categorie: 'Mesure et instrumentation'),
   OutilInfo('signal010', 'Signal 0–10 V', 'Tension et grandeur mesurée', Icons.show_chart_rounded, 'tension 0 10 volts signal analogique',
       page010, court: '0–10 V', categorie: 'Mesure et instrumentation'),
+  OutilInfo('chronofuite', 'Chrono de fuite', 'Prélèvement chronométré : volume ÷ durée = débit', Icons.timer_outlined,
+      'chrono chronometre fuite debit drain auscultation prelevement recipient seau volume temps', () => const ChronoFuitePage(),
+      court: 'Chrono', categorie: 'Mesure et instrumentation'),
   OutilInfo('codegray', 'Code de Gray', 'Bits lus → valeur → grandeur', Icons.linear_scale_rounded,
       'code gray codeur position niveau cote bits binaire talon', () => const CodeGrayPage(), court: 'Gray', categorie: 'Mesure et instrumentation'),
   OutilInfo('pressions', 'Pressions', 'bar, mbar, kPa, MPa, mCE, psi', Icons.compress_rounded,
