@@ -128,7 +128,7 @@ void main() {
       }
       expect(File('assets/illustrations/francis.webp').lengthSync(), lessThan(300 * 1024));
       expect(Encyclopedie.parId('turbine-francis')!.illustration, 'francis');
-      expect(Encyclopedie.parId('turbine-francis')!.illustrations, ['francis', 'distributeur']);
+      expect(Encyclopedie.parId('turbine-francis')!.illustrations, ['francis', 'distributeur', 'aeration']);
     });
 
     test('toutes les illustrations : repères valides, fiches existantes, images légères', () {
