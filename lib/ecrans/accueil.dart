@@ -184,7 +184,7 @@ class AccueilPage extends StatelessWidget {
                 if (favorisFiches.isNotEmpty || favorisNotes.isNotEmpty) ...[
                   const TitreSection('Favoris'),
                   SizedBox(
-                    height: 96,
+                    height: 108,
                     child: ListView(
                       scrollDirection: Axis.horizontal,
                       clipBehavior: Clip.none,
