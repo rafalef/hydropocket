@@ -65,7 +65,7 @@ void main() {
     await appuyer(t, find.text('Hydraulique').first);
     await appuyer(t, find.text('Le coup de bélier'));
     expect(find.text('Intermédiaire'), findsOneWidget);
-    expect(find.text('En développement'), findsOneWidget);
+    expect(find.text('Vérifiée · à relire'), findsOneWidget);
     expect(find.byKey(const ValueKey('bandeau-dev')), findsOneWidget);
     await t.pumpAndSettle();
     expect(c.donnees.encyclo['coup-de-belier']!.progression, Progression.lue, reason: 'ouverte = lue');
@@ -76,9 +76,11 @@ void main() {
     await appuyer(t, find.text('Tout ajouter à mes révisions'));
     expect(c.donnees.cartesEncyclo('coup-de-belier').length, n, reason: 'pas de doublon');
 
-    await appuyer(t, find.text('Je l\u2019ai relue : je la valide'));
+    await appuyer(t, find.text('Je l\u2019ai relue : je la publie'));
     await appuyer(t, find.text('Valider'));
     expect(c.donnees.encyclo['coup-de-belier']!.validee, isNotNull);
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('bandeau-dev')), findsNothing, reason: 'vérifiée + relue = publiée');
 
     await appuyer(t, find.text('Écrire ma fiche'));
     await t.enterText(find.byType(TextField).last, 'Chez nous, temps de fermeture réglé à la mise en service.');
