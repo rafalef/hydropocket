@@ -130,14 +130,26 @@ class Resultat extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(children: [
-        Expanded(child: Text(label, style: const TextStyle(color: kGris, fontSize: 15))),
-        Text(valeur,
-            style: TextStyle(
-              fontSize: grand ? 28 : 19,
-              fontWeight: FontWeight.w800,
-              color: grand ? kTurquoise : kTexte,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            )),
+        Expanded(flex: 5, child: Text(label, style: const TextStyle(color: kGris, fontSize: 15))),
+        const SizedBox(width: 8),
+        // La valeur se réduit plutôt que de déborder sur un écran étroit.
+        Flexible(
+          flex: 6,
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(valeur,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: grand ? 28 : 19,
+                    fontWeight: FontWeight.w800,
+                    color: grand ? kTurquoise : kTexte,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  )),
+            ),
+          ),
+        ),
       ]),
     );
   }
