@@ -1,0 +1,100 @@
+{
+ "format": "hydropocket-illustration",
+ "version": 1,
+ "id": "pivot",
+ "titre": "Pivot et paliers d'un groupe vertical",
+ "image": "assets/illustrations/pivot.webp",
+ "largeur": 1024,
+ "hauteur": 1536,
+ "origine": "Image générée par ChatGPT sur invite générique, sans texte ; repères ajoutés par HydroPocket.",
+ "reperes": [
+  {
+   "n": 1,
+   "x": 0.5,
+   "y": 0.0846,
+   "nom": "Arbre",
+   "texte": "Arbre vertical du groupe : il tourne dans les paliers et transmet son poids au pivot.",
+   "fiche": null
+  },
+  {
+   "n": 2,
+   "x": 0.6055,
+   "y": 0.2507,
+   "nom": "Patins du palier guide",
+   "texte": "Patins verticaux autour de l'arbre : ils le guident radialement sur un film d'huile, sans contact métal sur métal.",
+   "fiche": "paliers-hydrodynamiques"
+  },
+  {
+   "n": 3,
+   "x": 0.2344,
+   "y": 0.1953,
+   "nom": "Corps du palier guide",
+   "texte": "Corps qui porte les patins du palier guide et reprend les efforts radiaux.",
+   "fiche": "paliers-hydrodynamiques"
+  },
+  {
+   "n": 4,
+   "x": 0.7422,
+   "y": 0.4948,
+   "nom": "Disque de butée",
+   "texte": "Disque solidaire de l'arbre : il tourne en reposant sur les patins de butée.",
+   "fiche": "pivot-butee"
+  },
+  {
+   "n": 5,
+   "x": 0.5,
+   "y": 0.6152,
+   "nom": "Patins de butée (bronze)",
+   "texte": "Patins fixes revêtus d'un métal antifriction : ils portent le poids des parties tournantes et la poussée hydraulique.",
+   "fiche": "pivot-butee"
+  },
+  {
+   "n": 6,
+   "x": 0.6885,
+   "y": 0.6576,
+   "nom": "Appuis oscillants",
+   "texte": "Chaque patin peut basculer légèrement : il s'incline de lui-même pour former un coin d'huile porteur.",
+   "fiche": "pivot-butee"
+  },
+  {
+   "n": 7,
+   "x": 0.1465,
+   "y": 0.5599,
+   "nom": "Film d'huile",
+   "texte": "Mince couche d'huile entre le disque et les patins, de quelques dizaines de micromètres en réalité : l'image l'épaissit pour la rendre visible.",
+   "fiche": "paliers-hydrodynamiques"
+  },
+  {
+   "n": 8,
+   "x": 0.2051,
+   "y": 0.7227,
+   "nom": "Huile du bain",
+   "texte": "Les patins baignent dans l'huile, qui lubrifie et emporte la chaleur.",
+   "fiche": "paliers-hydrodynamiques"
+  },
+  {
+   "n": 9,
+   "x": 0.4688,
+   "y": 0.7487,
+   "nom": "Serpentin de refroidissement",
+   "texte": "De l'eau circule dans le serpentin et refroidit l'huile du bain.",
+   "fiche": "refroidissement"
+  },
+  {
+   "n": 10,
+   "x": 0.127,
+   "y": 0.9115,
+   "nom": "Croisillon (support)",
+   "texte": "Structure en acier qui transmet la charge du pivot au génie civil.",
+   "fiche": null
+  },
+  {
+   "n": 11,
+   "x": 0.0928,
+   "y": 0.306,
+   "nom": "Tuyauterie d'huile",
+   "texte": "Circulation d'huile vers le palier guide.",
+   "fiche": null
+  }
+ ]
+}
