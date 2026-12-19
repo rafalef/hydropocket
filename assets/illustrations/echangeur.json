@@ -1,0 +1,92 @@
+{
+ "format": "hydropocket-illustration",
+ "version": 1,
+ "id": "echangeur",
+ "titre": "Échangeur huile-eau tubulaire",
+ "image": "assets/illustrations/echangeur.webp",
+ "largeur": 1536,
+ "hauteur": 1024,
+ "origine": "Image générée par ChatGPT sur invite générique, sans texte ; repères ajoutés par HydroPocket.",
+ "reperes": [
+  {
+   "n": 1,
+   "x": 0.27,
+   "y": 0.12,
+   "nom": "Entrée d'huile chaude",
+   "texte": "L'huile chaude des paliers ou de la régulation entre dans la calandre.",
+   "fiche": null
+  },
+  {
+   "n": 2,
+   "x": 0.8,
+   "y": 0.71,
+   "nom": "Sortie d'huile refroidie",
+   "texte": "L'huile ressort à l'autre bout, refroidie, et retourne vers son circuit.",
+   "fiche": null
+  },
+  {
+   "n": 3,
+   "x": 0.05,
+   "y": 0.33,
+   "nom": "Sortie d'eau",
+   "texte": "Après avoir fait l'aller-retour dans les tubes, l'eau ressort réchauffée.",
+   "fiche": null
+  },
+  {
+   "n": 4,
+   "x": 0.05,
+   "y": 0.62,
+   "nom": "Entrée d'eau",
+   "texte": "L'eau froide de réfrigération entre dans la moitié basse de la boîte à eau.",
+   "fiche": null
+  },
+  {
+   "n": 5,
+   "x": 0.13,
+   "y": 0.45,
+   "nom": "Boîte à eau cloisonnée",
+   "texte": "Une cloison sépare l'entrée et la sortie : l'eau fait un aller dans les tubes du bas et un retour dans ceux du haut.",
+   "fiche": null
+  },
+  {
+   "n": 6,
+   "x": 0.88,
+   "y": 0.43,
+   "nom": "Fond de retour",
+   "texte": "Boîte sans tubulure où l'eau fait demi-tour.",
+   "fiche": null
+  },
+  {
+   "n": 7,
+   "x": 0.22,
+   "y": 0.43,
+   "nom": "Plaque tubulaire",
+   "texte": "Plaque percée dans laquelle sont dudgeonnés les tubes ; elle sépare l'eau de l'huile.",
+   "fiche": null
+  },
+  {
+   "n": 8,
+   "x": 0.33,
+   "y": 0.5,
+   "nom": "Faisceau de tubes",
+   "texte": "L'eau circule dans les tubes, l'huile autour : la chaleur traverse la paroi des tubes sans que les fluides se mélangent. Un tube percé mélange eau et huile.",
+   "fiche": null
+  },
+  {
+   "n": 9,
+   "x": 0.52,
+   "y": 0.245,
+   "nom": "Calandre",
+   "texte": "Enveloppe qui contient l'huile autour du faisceau.",
+   "fiche": null
+  },
+  {
+   "n": 10,
+   "x": 0.61,
+   "y": 0.33,
+   "nom": "Chicanes",
+   "texte": "Plaques alternées qui obligent l'huile à zigzaguer en travers des tubes : l'échange est bien meilleur qu'un écoulement en ligne droite.",
+   "fiche": null
+  }
+ ]
+}
