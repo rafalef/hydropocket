@@ -1,0 +1,16 @@
+name: hydropocket_pilote
+description: HydroPocket - pilote groupe Francis, ecran Explorer et mesures.
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/centrale/
