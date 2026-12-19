@@ -4,8 +4,10 @@
 
 import 'dart:convert';
 
+import 'modele.dart' show modelesParDefaut;
+
 /// Format actuel des données.
-const kSchemaActuel = 2;
+const kSchemaActuel = 3;
 
 class ErreurDonnees implements Exception {
   ErreurDonnees(this.message);
@@ -31,6 +33,7 @@ Map<String, dynamic> migrer(Map<String, dynamic> brut) {
     throw ErreurDonnees('Ces données viennent d\u2019une version plus récente de HydroPocket (format $s).');
   }
   if (s < 2) j = _de1Vers2(j);
+  if (s < 3) j = _de2Vers3(j);
   return j;
 }
 
@@ -95,9 +98,82 @@ Map<String, dynamic> _de1Vers2(Map<String, dynamic> v1) {
   };
 }
 
-/// Tous les textes saisis par l'utilisateur (sert aux contrôles : aucun ne doit disparaître).
+// ------------------------------------------------------------------ 2 → 3
+// Les listes fixes d'une tâche deviennent des rubriques ; la date « faite le » devient
+// le premier passage de l'historique. Les éléments gardent leurs clés (t, c, d, f).
+
+Map<String, dynamic> _tacheDe2Vers3(Map<String, dynamic> t) {
+  final id = '${t['id']}';
+  final out = Map<String, dynamic>.from(t)
+    ..remove('materiel')
+    ..remove('aPenser')
+    ..remove('deroule')
+    ..remove('notes')
+    ..remove('derniere');
+  Map<String, dynamic> rubrique(String cle, String titre, String type) {
+    final elements = <Map<String, dynamic>>[];
+    var i = 0;
+    for (final e in (t[cle] as List?) ?? const []) {
+      if (e is! Map) continue;
+      final m = Map<String, dynamic>.from(e);
+      m['id'] = (m['id'] ?? '$id-$cle-$i').toString();
+      elements.add(m);
+      i++;
+    }
+    return {'id': '$id-$cle', 'titre': titre, 'type': type, 'elements': elements};
+  }
+
+  out['rubriques'] = [
+    rubrique('materiel', 'Matériel à prendre', 'cases'),
+    rubrique('aPenser', 'À penser', 'liste'),
+    rubrique('deroule', 'Déroulé', 'etapes'),
+    rubrique('notes', 'Notes de formation', 'notes'),
+  ];
+  out['historique'] = [
+    if (t['derniere'] is String) {'d': t['derniere'], 't': ''},
+  ];
+  out['periodicite'] = null;
+  out['modele'] = null;
+  return out;
+}
+
+Map<String, dynamic> _amenagementDe2Vers3(Map<String, dynamic> a) => Map<String, dynamic>.from(a)
+  ..['taches'] = [
+    for (final t in (a['taches'] as List?) ?? const [])
+      if (t is Map) _tacheDe2Vers3(Map<String, dynamic>.from(t)),
+  ];
+
+Map<String, dynamic> _de2Vers3(Map<String, dynamic> v2) {
+  final corbeille = <Map<String, dynamic>>[];
+  for (final c in (v2['corbeille'] as List?) ?? const []) {
+    if (c is! Map) continue;
+    final e = Map<String, dynamic>.from(c);
+    final contenu = e['contenu'] is Map ? Map<String, dynamic>.from(e['contenu'] as Map) : <String, dynamic>{};
+    // Les éléments jetés à la corbeille sont convertis eux aussi, pour rester récupérables.
+    if (e['type'] == 'tache') e['contenu'] = _tacheDe2Vers3(contenu);
+    if (e['type'] == 'amenagement') e['contenu'] = _amenagementDe2Vers3(contenu);
+    corbeille.add(e);
+  }
+  return Map<String, dynamic>.from(v2)
+    ..['schema'] = 3
+    ..['amenagements'] = [
+      for (final a in (v2['amenagements'] as List?) ?? const [])
+        if (a is Map) _amenagementDe2Vers3(Map<String, dynamic>.from(a)),
+    ]
+    ..['modeles'] = (v2['modeles'] is List) ? v2['modeles'] : modelesParDefaut().map((m) => m.toJson()).toList()
+    ..['corbeille'] = corbeille;
+}
+
+/// Tous les textes saisis par l'utilisateur, quel que soit le format
+/// (sert aux contrôles : aucun ne doit disparaître d'une migration).
 List<String> textesSaisis(Map<String, dynamic> j) {
   final out = <String>[];
+  void element(Object? e) {
+    if (e is! Map) return;
+    out.add('${e['t']}');
+    if (e['x'] is Map) out.addAll((e['x'] as Map).values.map((v) => '$v'));
+  }
+
   for (final a in (j['amenagements'] as List?) ?? const []) {
     if (a is! Map) continue;
     out.add('${a['nom']}');
@@ -106,8 +182,17 @@ List<String> textesSaisis(Map<String, dynamic> j) {
       out.add('${t['nom']}');
       for (final k in ['materiel', 'aPenser', 'deroule', 'notes']) {
         for (final e in (t[k] as List?) ?? const []) {
-          if (e is Map) out.add('${e['t']}');
+          element(e);
         }
+      }
+      for (final r in (t['rubriques'] as List?) ?? const []) {
+        if (r is! Map) continue;
+        for (final e in (r['elements'] as List?) ?? const []) {
+          element(e);
+        }
+      }
+      for (final p in (t['historique'] as List?) ?? const []) {
+        if (p is Map && '${p['t']}'.isNotEmpty) out.add('${p['t']}');
       }
     }
   }

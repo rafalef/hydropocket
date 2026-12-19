@@ -62,28 +62,30 @@ List<Resultat> rechercher(String requete) {
       if (trouve('${t.nom} ${a.nom}')) {
         r.add(Resultat('Carnet', t.nom, a.nom, null, Icons.task_alt_rounded, kTurquoise, ouvrir, t.favori ? 4 : 3));
       }
-      for (final (liste, nom, icone) in [
-        (t.materiel, 'Matériel', Icons.backpack_outlined),
-        (t.aPenser, 'À penser', Icons.lightbulb_outline_rounded),
-        (t.deroule, 'Déroulé', Icons.format_list_numbered_rounded),
-      ]) {
-        for (final e in liste) {
-          if (trouve(e.texte)) {
-            r.add(Resultat('Carnet', e.texte, '${a.nom} › ${t.nom} › $nom', null, icone, kTurquoise, ouvrir, 2));
+      for (final ru in t.rubriques) {
+        final (icone, couleur) = apparence(ru.type);
+        for (final e in ru.elements) {
+          final tout = '${e.texte} ${e.champs.values.join(' ')}';
+          if (!trouve(tout)) continue;
+          final chemin = '${a.nom} › ${t.nom} › ${ru.titre}';
+          switch (ru.type) {
+            case 'notes':
+            case 'rex':
+              r.add(Resultat('Notes', ru.type == 'rex' ? e.texte : '${a.nom} › ${t.nom}',
+                  ru.type == 'rex' ? chemin : dateRelative(e.date ?? DateTime(2000)), extrait(tout), icone, couleur, ouvrir, e.favori ? 3 : 2));
+            case 'questions':
+              r.add(Resultat('Questions', e.texte, chemin, e.repondue ? extrait(e.reponse) ?? e.reponse : 'En attente de réponse',
+                  icone, e.repondue ? kVert : kBleu, ouvrir, 2));
+            default:
+              r.add(Resultat('Carnet', e.texte, chemin, null, icone, couleur, ouvrir, 2));
           }
-        }
-      }
-      for (final n in t.notes) {
-        if (trouve(n.texte)) {
-          r.add(Resultat('Notes', '${a.nom} › ${t.nom}', dateRelative(n.date), extrait(n.texte), Icons.edit_note_rounded,
-              kAmbre, ouvrir, n.favori ? 3 : 2));
         }
       }
     }
   }
   for (final n in d.aClasser) {
-    if (trouve(n.texte)) {
-      r.add(Resultat('Notes', 'À classer', dateRelative(n.date), extrait(n.texte), Icons.inbox_rounded, kAmbre,
+    if (trouve('${n.texte} ${n.reponse}')) {
+      r.add(Resultat(n.question ? 'Questions' : 'Notes', 'À classer', dateRelative(n.date), extrait(n.texte), Icons.inbox_rounded, kAmbre,
           (ctx) => Navigator.push(ctx, MaterialPageRoute(builder: (_) => const AClasserPage())), 2));
     }
   }
@@ -117,7 +119,7 @@ class _RecherchePageState extends State<RecherchePage> {
   Widget build(BuildContext context) {
     final res = rechercher(_q);
     final groupes = <String, List<Resultat>>{};
-    for (final g in ['Carnet', 'Notes', 'Outils', 'Savoir']) {
+    for (final g in ['Carnet', 'Notes', 'Questions', 'Outils', 'Savoir']) {
       final l = res.where((r) => r.groupe == g).toList();
       if (l.isNotEmpty) groupes[g] = l;
     }
@@ -146,7 +148,7 @@ class _RecherchePageState extends State<RecherchePage> {
             const EcranVide(
               icone: Icons.travel_explore_rounded,
               titre: 'Recherche universelle',
-              texte: 'Tes notes, ton matériel, tes tâches, les outils de calcul et les contenus de Savoir. '
+              texte: 'Tes notes, tes questions, ton matériel, tes fiches, les outils de calcul et les contenus de Savoir. '
                   'Les accents et majuscules ne comptent pas.',
             )
           else if (res.isEmpty)

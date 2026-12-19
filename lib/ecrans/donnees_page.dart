@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../donnees/chiffrement.dart';
 import '../donnees/coffre.dart';
+import '../donnees/migration.dart' show kSchemaActuel;
 import '../donnees/modele.dart';
 import '../plateforme/fichiers.dart';
 import '../theme.dart';
@@ -290,7 +291,7 @@ class _DonneesPageState extends State<DonneesPage> {
                   style: TextStyle(color: kGrisFonce, fontSize: 12.5, height: 1.4),
                 ),
                 const SizedBox(height: 6),
-                const Text('Version $kVersionAppli · format de données 2', style: TextStyle(color: kGrisFonce, fontSize: 12.5)),
+                const Text('Version $kVersionAppli · format de données $kSchemaActuel', style: TextStyle(color: kGrisFonce, fontSize: 12.5)),
               ],
             ),
             if (_occupe)
@@ -310,7 +311,10 @@ class CorbeillePage extends StatelessWidget {
 
   static const _libelles = {
     'amenagement': ('Aménagement', Icons.water_rounded),
-    'tache': ('Tâche', Icons.task_alt_rounded),
+    'tache': ('Fiche', Icons.task_alt_rounded),
+    'rubrique': ('Rubrique', Icons.view_agenda_outlined),
+    'element': ('Élément', Icons.short_text_rounded),
+    'modele': ('Modèle', Icons.description_outlined),
     'note': ('Note', Icons.edit_note_rounded),
     'noteRapide': ('Note rapide', Icons.inbox_rounded),
   };

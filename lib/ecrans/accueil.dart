@@ -1,4 +1,5 @@
-// HydroPocket — Accueil : recherche, raccourcis, rappels, favoris, dernières notes.
+// HydroPocket — Accueil, tableau de bord personnel : recherche, raccourcis, questions en attente,
+// fiches à refaire, favoris, dernières notes.
 
 import 'package:flutter/material.dart';
 
@@ -9,6 +10,7 @@ import '../outils.dart';
 import '../theme.dart';
 import 'a_classer.dart';
 import 'donnees_page.dart';
+import 'questions.dart';
 import 'recherche.dart';
 
 const _jours = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
@@ -16,7 +18,7 @@ const _mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet',
 
 String dateLongue(DateTime d) => '${_jours[d.weekday - 1]} ${d.day} ${_mois[d.month - 1]}';
 
-/// Un raccourci de l'accueil : action, page, outil ou tâche.
+/// Un raccourci de l'accueil : action, page, outil ou fiche.
 class Raccourci {
   Raccourci(this.id, this.libelle, this.icone, this.couleur, this.ouvrir);
   final String id;
@@ -30,29 +32,22 @@ List<Raccourci> raccourcisDisponibles() {
   final d = Coffre.instance.donnees;
   return [
     Raccourci('action:noteRapide', 'Note rapide', Icons.edit_rounded, kAmbre, (c) => ouvrirNoteRapide(c)),
+    Raccourci('action:question', 'Question', Icons.help_outline_rounded, kBleu, (c) => ouvrirNoteRapide(c, question: true)),
     Raccourci('page:aClasser', 'À classer', Icons.inbox_rounded, kAmbre,
         (c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const AClasserPage()))),
+    Raccourci('page:questions', 'Questions', Icons.forum_outlined, kBleu,
+        (c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const QuestionsPage()))),
     Raccourci('page:recherche', 'Rechercher', Icons.search_rounded, kTurquoise,
         (c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const RecherchePage()))),
     for (final o in kOutils)
       Raccourci('outil:${o.id}', o.court ?? o.nom, o.icone, kBleu, (c) => Navigator.push(c, MaterialPageRoute(builder: (_) => o.page()))),
-    for (final a in d.amenagements)
-      for (final t in a.taches)
-        Raccourci('tache:${t.id}', '${t.nom} · ${a.nom}', Icons.task_alt_rounded, kTurquoise, (c) => ouvrirTache(c, t)),
+    for (final (a, t) in d.toutesTaches)
+      Raccourci('tache:${t.id}', '${t.nom} · ${a.nom}', Icons.task_alt_rounded, kTurquoise, (c) => ouvrirTache(c, t)),
   ];
 }
 
 class AccueilPage extends StatelessWidget {
   const AccueilPage({super.key});
-
-  Future<void> _modifierRaccourcis(BuildContext context) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      builder: (ctx) => const _EditeurRaccourcis(),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -63,70 +58,112 @@ class AccueilPage extends StatelessWidget {
         final d = c.donnees;
         final dispo = {for (final r in raccourcisDisponibles()) r.id: r};
         final raccourcis = d.reglages.raccourcis.map((id) => dispo[id]).whereType<Raccourci>().toList();
+        final maintenant = DateTime.now();
 
-        final favorisTaches = [for (final a in d.amenagements) for (final t in a.taches) if (t.favori) (a, t)];
-        final notes = <(DateTime, String, String?, Note?, Amenagement?, Tache?)>[
-          for (final a in d.amenagements)
-            for (final t in a.taches)
-              for (final n in t.notes) (n.date, n.texte, '${a.nom} › ${t.nom}', n, a, t),
-          for (final n in d.aClasser) (n.date, n.texte, 'À classer', null, null, null),
+        final enAttente = toutesQuestions(d).where((q) => !q.repondue).toList();
+        final aRefaire = [
+          for (final (a, t) in d.toutesTaches)
+            if (t.prochaine != null && t.prochaine!.isBefore(maintenant.add(const Duration(days: 14)))) (a, t),
+        ]..sort((x, y) => x.$2.prochaine!.compareTo(y.$2.prochaine!));
+        final favorisFiches = [for (final (a, t) in d.toutesTaches) if (t.favori) (a, t)];
+        final notes = <(DateTime, String, String, Entree?, Tache?)>[
+          for (final (a, t) in d.toutesTaches)
+            for (final n in t.notes) (n.date ?? DateTime(2000), n.texte, '${a.nom} › ${t.nom}', n, t),
+          for (final n in d.aClasser)
+            if (!n.question) (n.date, n.texte, 'À classer', null, null),
         ]..sort((x, y) => y.$1.compareTo(x.$1));
         final favorisNotes = notes.where((n) => n.$4?.favori ?? false).toList();
 
         return Scaffold(
-          floatingActionButton: const BoutonNoteRapide(heroTag: 'note-accueil'),
           body: SafeArea(
             bottom: false,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
               children: [
-                TitreEcran('Bonjour', surtitre: dateLongue(DateTime.now()), actions: [
+                TitreEcran('Bonjour', surtitre: dateLongue(maintenant), actions: [
                   IconButton(
                     tooltip: 'Données et sauvegardes',
                     icon: const Icon(Icons.shield_outlined, color: kTexte),
                     onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DonneesPage())),
                   ),
                 ]),
-                _BarreRecherche(),
+                const _BarreRecherche(),
                 if (c.alerte != null) ...[
-                  const SizedBox(height: 14),
-                  Bloc(
-                    accent: kBleu,
-                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Icon(Icons.info_outline_rounded, color: kBleu),
-                      const SizedBox(width: 12),
-                      Expanded(child: Text(c.alerte!, style: Typo.corps.copyWith(fontSize: 14))),
-                      GestureDetector(
-                        onTap: c.effacerAlerte,
-                        child: const Icon(Icons.close_rounded, color: kGris, size: 20),
+                  const SizedBox(height: 10),
+                  Bandeau(
+                    icone: Icons.info_outline_rounded,
+                    texte: c.alerte!,
+                    onTap: () => showDialog<void>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        content: Text(c.alerte ?? '', style: Typo.corps),
+                        actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
                       ),
-                    ]),
+                    ),
+                    onFermer: c.effacerAlerte,
                   ),
                 ],
                 if (c.exportConseille) ...[
-                  const SizedBox(height: 14),
-                  _RappelExport(),
+                  const SizedBox(height: 10),
+                  Bandeau(
+                    icone: Icons.cloud_upload_outlined,
+                    couleur: kAmbre,
+                    texte: d.reglages.derniereExport == null ? 'Aucune sauvegarde externe' : 'Sauvegarde externe à refaire',
+                    action: 'Exporter',
+                    onAction: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DonneesPage())),
+                    onFermer: c.reporterRappel,
+                  ),
                 ],
                 TitreSection('Raccourcis', action: 'Modifier', onAction: () => _modifierRaccourcis(context)),
                 _GrilleRaccourcis(raccourcis),
                 if (d.aClasser.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Carte(
-                    accent: kAmbre,
-                    padding: const EdgeInsets.all(14),
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AClasserPage())),
-                    child: Row(children: [
-                      const Pictogramme(Icons.inbox_rounded, couleur: kAmbre, taille: 38),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text('${d.aClasser.length} note${d.aClasser.length > 1 ? 's' : ''} à classer',
-                            style: Typo.carte),
-                      ),
-                      const Text('Ranger', style: TextStyle(color: kAmbre, fontWeight: FontWeight.w800)),
-                    ]),
+                  const SizedBox(height: 10),
+                  Bandeau(
+                    icone: Icons.inbox_rounded,
+                    couleur: kAmbre,
+                    texte: '${d.aClasser.length} élément${d.aClasser.length > 1 ? 's' : ''} à classer',
+                    action: 'Ranger',
+                    onAction: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AClasserPage())),
                   ),
                 ],
-                if (favorisTaches.isNotEmpty || favorisNotes.isNotEmpty) ...[
+                if (enAttente.isNotEmpty) ...[
+                  TitreSection('Questions en attente · ${enAttente.length}',
+                      action: 'Tout voir',
+                      onAction: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const QuestionsPage()))),
+                  for (final q in enAttente.take(3))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: q.carte(context, onTap: () => q.repondre(context)),
+                    ),
+                ],
+                if (aRefaire.isNotEmpty) ...[
+                  const TitreSection('À refaire bientôt'),
+                  for (final (a, t) in aRefaire.take(4))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Carte(
+                        padding: const EdgeInsets.all(14),
+                        onTap: () => ouvrirTache(context, t),
+                        child: Row(children: [
+                          Icon(Icons.event_repeat_rounded,
+                              color: t.prochaine!.isBefore(maintenant) ? kAmbre : kTurquoise, size: 20),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text(t.nom, style: Typo.carte.copyWith(fontSize: 15)),
+                              Text(a.nom, style: Typo.discret.copyWith(fontSize: 12.5)),
+                            ]),
+                          ),
+                          Text(
+                            t.prochaine!.isBefore(maintenant) ? 'À refaire' : 'Vers le ${dateCourte(t.prochaine!)}',
+                            style: TextStyle(
+                                color: t.prochaine!.isBefore(maintenant) ? kAmbre : kGris, fontSize: 12.5, fontWeight: FontWeight.w700),
+                          ),
+                        ]),
+                      ),
+                    ),
+                ],
+                if (favorisFiches.isNotEmpty || favorisNotes.isNotEmpty) ...[
                   const TitreSection('Favoris'),
                   SizedBox(
                     height: 96,
@@ -134,7 +171,7 @@ class AccueilPage extends StatelessWidget {
                       scrollDirection: Axis.horizontal,
                       clipBehavior: Clip.none,
                       children: [
-                        for (final (a, t) in favorisTaches)
+                        for (final (a, t) in favorisFiches)
                           Padding(
                             padding: const EdgeInsets.only(right: 10),
                             child: SizedBox(
@@ -146,7 +183,8 @@ class AccueilPage extends StatelessWidget {
                                   const Icon(Icons.star_rounded, color: kAmbre, size: 18),
                                   const Spacer(),
                                   Text(t.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: Typo.carte),
-                                  Text(a.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: Typo.discret.copyWith(fontSize: 12.5)),
+                                  Text(a.nom,
+                                      maxLines: 1, overflow: TextOverflow.ellipsis, style: Typo.discret.copyWith(fontSize: 12.5)),
                                 ]),
                               ),
                             ),
@@ -159,13 +197,13 @@ class AccueilPage extends StatelessWidget {
                               child: Carte(
                                 padding: const EdgeInsets.all(14),
                                 accent: kAmbre,
-                                onTap: () => ouvrirTache(context, n.$6!),
+                                onTap: () => ouvrirTache(context, n.$5!),
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                   Row(children: [
                                     const Icon(Icons.edit_note_rounded, color: kAmbre, size: 18),
                                     const SizedBox(width: 6),
                                     Expanded(
-                                      child: Text(n.$6!.nom,
+                                      child: Text(n.$5!.nom,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(color: kAmbre, fontSize: 12, fontWeight: FontWeight.w800)),
@@ -200,7 +238,7 @@ class AccueilPage extends StatelessWidget {
                       ),
                     ]),
                   ),
-                for (final n in notes.take(4))
+                for (final n in notes.take(3))
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: CarteNote(
@@ -209,8 +247,8 @@ class AccueilPage extends StatelessWidget {
                       contexte: n.$3,
                       favori: n.$4?.favori ?? false,
                       lignes: 3,
-                      onTap: () => n.$6 != null
-                          ? ouvrirTache(context, n.$6!)
+                      onTap: () => n.$5 != null
+                          ? ouvrirTache(context, n.$5!)
                           : Navigator.push(context, MaterialPageRoute(builder: (_) => const AClasserPage())),
                     ),
                   ),
@@ -221,60 +259,32 @@ class AccueilPage extends StatelessWidget {
       },
     );
   }
+
+  Future<void> _modifierRaccourcis(BuildContext context) => showModalBottomSheet<void>(
+        context: context,
+        useRootNavigator: true,
+        isScrollControlled: true,
+        builder: (ctx) => const _EditeurRaccourcis(),
+      );
 }
 
 class _BarreRecherche extends StatelessWidget {
+  const _BarreRecherche();
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RecherchePage())),
       child: Container(
-        height: 52,
+        height: 50,
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: BoxDecoration(
-          color: kFondHaut,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: kBord),
-        ),
+        decoration: BoxDecoration(color: kFondHaut, borderRadius: BorderRadius.circular(16), border: Border.all(color: kBord)),
         child: const Row(children: [
           Icon(Icons.search_rounded, color: kTurquoise),
           SizedBox(width: 12),
           Expanded(child: Text('Rechercher partout…', style: TextStyle(color: kGris, fontSize: 15))),
         ]),
       ),
-    );
-  }
-}
-
-class _RappelExport extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final c = Coffre.instance;
-    final jamais = c.donnees.reglages.derniereExport == null;
-    return Bloc(
-      accent: kAmbre,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const Pictogramme(Icons.cloud_upload_outlined, couleur: kAmbre, taille: 38),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Sauvegarde externe conseillée', style: Typo.carte),
-              Text(jamais ? 'Aucun export pour l\u2019instant' : 'Dernier export il y a plus d\u2019un mois',
-                  style: Typo.discret.copyWith(fontSize: 12.5)),
-            ]),
-          ),
-        ]),
-        const SizedBox(height: 10),
-        Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-          TextButton(onPressed: c.reporterRappel, child: const Text('Plus tard', style: TextStyle(color: kGris))),
-          const SizedBox(width: 4),
-          FilledButton(
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DonneesPage())),
-            child: const Text('Exporter'),
-          ),
-        ]),
-      ]),
     );
   }
 }
@@ -303,10 +313,7 @@ class _GrilleRaccourcis extends StatelessWidget {
                 child: Column(children: [
                   Pictogramme(r.icone, couleur: r.couleur, taille: 40),
                   const SizedBox(height: 8),
-                  SizedBox(
-                    height: 30,
-                    child: Center(child: _Libelle(r.libelle.split(' · ').first)),
-                  ),
+                  SizedBox(height: 30, child: Center(child: _Libelle(r.libelle.split(' · ').first))),
                 ]),
               ),
             ),
@@ -325,7 +332,6 @@ class _Libelle extends StatelessWidget {
   Widget build(BuildContext context) {
     const style = TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: kTexte, height: 1.2);
     final t = Text(texte, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: style);
-    // Un seul mot long : réduit plutôt que coupé.
     return texte.contains(' ') ? t : FittedBox(fit: BoxFit.scaleDown, child: Text(texte, maxLines: 1, style: style));
   }
 }
@@ -345,10 +351,7 @@ class _EditeurRaccourcis extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.8),
             child: ListView(shrinkWrap: true, children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(22, 0, 22, 4),
-                child: Text('Raccourcis de l\u2019accueil', style: Typo.titre),
-              ),
+              const Padding(padding: EdgeInsets.fromLTRB(22, 0, 22, 4), child: Text('Raccourcis de l\u2019accueil', style: Typo.titre)),
               const Padding(
                 padding: EdgeInsets.fromLTRB(22, 0, 22, 8),
                 child: Text('Huit au maximum, dans l\u2019ordre où tu les coches.', style: Typo.discret),

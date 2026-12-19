@@ -16,7 +16,7 @@ import 'migration.dart';
 import 'modele.dart';
 
 /// Version de l'appli. À augmenter à chaque publication : déclenche une copie « avant mise à jour ».
-const kVersionAppli = '0.2.0';
+const kVersionAppli = '0.3.0';
 
 const kCleV1 = 'hydropocket_carnet_v1';
 const kCleDonnees = 'hydropocket_donnees_v2';
@@ -372,22 +372,55 @@ class Coffre extends ChangeNotifier {
         () => a.taches.remove(t),
       );
 
-  Future<void> supprimerNote(Amenagement a, Tache t, Note n) => _jeter(
+  Future<void> supprimerRubrique(Amenagement a, Tache t, Rubrique r) => _jeter(
         ElementCorbeille(
             id: nouvelId(),
-            type: 'note',
+            type: 'rubrique',
             supprimeLe: _maintenant(),
-            libelle: n.texte,
-            contenu: n.toJson(),
+            libelle: '${t.nom} › ${r.titre}',
+            contenu: r.toJson(),
             amenagementId: a.id,
             tacheId: t.id),
-        () => t.notes.remove(n),
+        () => t.rubriques.remove(r),
+      );
+
+  Future<void> supprimerElement(Amenagement a, Tache t, Rubrique r, Entree e) => _jeter(
+        ElementCorbeille(
+            id: nouvelId(),
+            type: 'element',
+            supprimeLe: _maintenant(),
+            libelle: e.texte,
+            contenu: {...e.toJson(), 'position': r.elements.indexOf(e), 'rubriqueType': r.type, 'rubriqueTitre': r.titre},
+            amenagementId: a.id,
+            tacheId: t.id,
+            rubriqueId: r.id),
+        () => r.elements.remove(e),
       );
 
   Future<void> supprimerNoteRapide(NoteRapide n) => _jeter(
         ElementCorbeille(id: nouvelId(), type: 'noteRapide', supprimeLe: _maintenant(), libelle: n.texte, contenu: n.toJson()),
         () => donnees.aClasser.remove(n),
       );
+
+  Future<void> supprimerModele(Modele m) => _jeter(
+        ElementCorbeille(
+            id: nouvelId(), type: 'modele', supprimeLe: _maintenant(), libelle: 'Modèle « ${m.nom} »', contenu: m.toJson()),
+        () => donnees.modeles.remove(m),
+      );
+
+  /// Tâche d'origine d'un élément de la corbeille, ou tâche de secours si elle a disparu.
+  Tache _tacheOuNouvelle(ElementCorbeille e) {
+    final t = donnees.tacheParId(e.tacheId ?? '');
+    if (t != null) return t;
+    var a = donnees.amenagements.where((x) => x.id == e.amenagementId).firstOrNull;
+    if (a == null) {
+      a = Amenagement(nouvelId(), 'Récupéré de la corbeille');
+      donnees.amenagements.add(a);
+    }
+    final nt = Tache(nouvelId(), 'Récupéré de la corbeille');
+    a.taches.add(nt);
+    return nt;
+  }
 
   /// Remet un élément à sa place (ou au plus près si son parent a disparu).
   Future<void> recuperer(ElementCorbeille e) => modifier(() {
@@ -405,16 +438,28 @@ class Coffre extends ChangeNotifier {
               nouvel.taches.add(t);
               donnees.amenagements.add(nouvel);
             }
+          case 'rubrique':
+            _tacheOuNouvelle(e).rubriques.add(Rubrique.fromJson(e.contenu));
+          case 'element':
+            final t = _tacheOuNouvelle(e);
+            final type = e.contenu['rubriqueType'] as String? ?? 'liste';
+            final r = t.rubriques.where((x) => x.id == e.rubriqueId).firstOrNull ??
+                t.rubriqueDeType(type, titreSiNouvelle: e.contenu['rubriqueTitre'] as String? ?? 'Récupéré');
+            final pos = (e.contenu['position'] as int? ?? r.elements.length).clamp(0, r.elements.length);
+            r.elements.insert(pos, Entree.fromJson(e.contenu));
           case 'note':
-            final n = Note.fromJson(e.contenu);
+            // Note jetée avec la version 0.2.
             final t = donnees.tacheParId(e.tacheId ?? '');
+            final el = Entree.fromJson(e.contenu);
             if (t != null) {
-              t.notes.add(n);
+              t.rubriqueDeType('notes', titreSiNouvelle: 'Notes').elements.add(el);
             } else {
-              donnees.aClasser.insert(0, NoteRapide(nouvelId(), n.date, n.texte));
+              donnees.aClasser.insert(0, NoteRapide(nouvelId(), el.date ?? _maintenant(), el.texte));
             }
           case 'noteRapide':
             donnees.aClasser.insert(0, NoteRapide.fromJson(e.contenu));
+          case 'modele':
+            donnees.modeles.add(Modele.fromJson(e.contenu));
         }
       });
 

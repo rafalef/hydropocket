@@ -1,63 +1,159 @@
-// HydroPocket — modèle de données du carnet (format 2).
+// HydroPocket — modèle de données du carnet (format 3).
 // Fichier sans dépendance à Flutter : il est testé seul, hors de l'appli.
+//
+// Une fiche (Tache) est faite de rubriques ; chaque rubrique a un type qui décide
+// de son affichage. Les rubriques sont personnalisables et viennent d'un modèle.
 
-String nouvelId() => DateTime.now().microsecondsSinceEpoch.toRadixString(36);
+int _compteurId = 0;
+String nouvelId() => '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}${(_compteurId++).toRadixString(36)}';
 
 DateTime? _date(Object? v) => v is String ? DateTime.tryParse(v) : null;
 String _texte(Object? v) => v is String ? v : (v == null ? '' : '$v');
 List<Map<String, dynamic>> _liste(Object? v) =>
     v is List ? v.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : <Map<String, dynamic>>[];
 
-/// Ligne de liste : matériel, point à penser, étape du déroulé.
-class Item {
-  Item(this.texte, {this.coche = false});
-  String texte;
-  bool coche;
-  Map<String, dynamic> toJson() => {'t': texte, 'c': coche};
-  static Item fromJson(Map<String, dynamic> j) => Item(_texte(j['t']), coche: j['c'] == true);
+// ------------------------------------------------------------------ types de rubriques
+
+class TypeRubrique {
+  const TypeRubrique(this.id, this.nom, this.description);
+  final String id;
+  final String nom;
+  final String description;
 }
 
-/// Note personnelle datée, rattachée à une tâche.
-class Note {
-  Note(this.id, this.date, this.texte, {this.favori = false});
+const kTypesRubriques = [
+  TypeRubrique('cases', 'Liste à cocher', 'Matériel, préparation : cases réinitialisables'),
+  TypeRubrique('liste', 'Points', 'Points d\u2019attention, à penser'),
+  TypeRubrique('etapes', 'Étapes', 'Déroulé numéroté, dans l\u2019ordre'),
+  TypeRubrique('notes', 'Notes datées', 'Ce que tu apprends, au fil des formations'),
+  TypeRubrique('questions', 'Questions à poser', 'Questions en attente, puis leur réponse'),
+  TypeRubrique('rex', 'Retours d\u2019expérience', 'Contexte, faits, enseignement'),
+  TypeRubrique('references', 'Documents de référence', 'Titre et référence des documents officiels'),
+];
+
+TypeRubrique typeRubrique(String id) =>
+    kTypesRubriques.firstWhere((t) => t.id == id, orElse: () => kTypesRubriques[1]);
+
+// ------------------------------------------------------------------ éléments
+
+/// Élément d'une rubrique. Selon le type :
+///  cases/liste/etapes : texte (+ coche) ;
+///  notes : texte + date ;
+///  questions : texte = question, champs['reponse'], date = date de réponse ;
+///  rex : texte = titre, date, champs contexte / faits / enseignement ;
+///  references : texte = titre, champs ref / ou.
+/// Les clés JSON (t, c, d, f) sont celles des anciennes lignes et notes : rien à convertir.
+class Entree {
+  Entree({required this.id, this.texte = '', this.coche = false, this.date, this.favori = false, Map<String, String>? champs})
+      : champs = champs ?? {};
   final String id;
-  DateTime date;
   String texte;
+  bool coche;
+  DateTime? date;
   bool favori;
-  Map<String, dynamic> toJson() => {'id': id, 'd': date.toIso8601String(), 't': texte, 'f': favori};
-  static Note fromJson(Map<String, dynamic> j) =>
-      Note(_texte(j['id']), _date(j['d']) ?? DateTime(2000), _texte(j['t']), favori: j['f'] == true);
+  final Map<String, String> champs;
+
+  String get reponse => champs['reponse'] ?? '';
+  bool get repondue => reponse.trim().isNotEmpty;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        't': texte,
+        'c': coche,
+        'd': date?.toIso8601String(),
+        'f': favori,
+        if (champs.isNotEmpty) 'x': champs,
+      };
+
+  static Entree fromJson(Map<String, dynamic> j) => Entree(
+        id: _texte(j['id']).isEmpty ? nouvelId() : _texte(j['id']),
+        texte: _texte(j['t']),
+        coche: j['c'] == true,
+        date: _date(j['d']),
+        favori: j['f'] == true,
+        champs: j['x'] is Map ? (j['x'] as Map).map((k, v) => MapEntry('$k', _texte(v))) : null,
+      );
+
+  Entree copie() => Entree(id: nouvelId(), texte: texte, coche: false, date: date, champs: {...champs});
+}
+
+class Rubrique {
+  Rubrique(this.id, this.titre, this.type);
+  final String id;
+  String titre;
+  final String type;
+  final List<Entree> elements = [];
+
+  Map<String, dynamic> toJson() =>
+      {'id': id, 'titre': titre, 'type': type, 'elements': elements.map((e) => e.toJson()).toList()};
+
+  static Rubrique fromJson(Map<String, dynamic> j) {
+    final r = Rubrique(_texte(j['id']), _texte(j['titre']), _texte(j['type']));
+    r.elements.addAll(_liste(j['elements']).map(Entree.fromJson));
+    return r;
+  }
+}
+
+/// Une réalisation de la tâche, avec un commentaire facultatif.
+class Passage {
+  Passage(this.date, [this.commentaire = '']);
+  DateTime date;
+  String commentaire;
+  Map<String, dynamic> toJson() => {'d': date.toIso8601String(), 't': commentaire};
+  static Passage fromJson(Map<String, dynamic> j) => Passage(_date(j['d']) ?? DateTime(2000), _texte(j['t']));
 }
 
 class Tache {
-  Tache(this.id, this.nom, {this.favori = false});
+  Tache(this.id, this.nom, {this.favori = false, this.modele});
   final String id;
   String nom;
   bool favori;
-  final List<Item> materiel = [];
-  final List<Item> aPenser = [];
-  final List<Item> deroule = [];
-  final List<Note> notes = [];
-  DateTime? derniere;
+  String? modele;
+  int? periodiciteJours;
+  final List<Passage> historique = [];
+  final List<Rubrique> rubriques = [];
+
+  DateTime? get derniere {
+    if (historique.isEmpty) return null;
+    return historique.map((p) => p.date).reduce((a, b) => a.isAfter(b) ? a : b);
+  }
+
+  DateTime? get prochaine {
+    final d = derniere;
+    final p = periodiciteJours;
+    if (d == null || p == null || p <= 0) return null;
+    return d.add(Duration(days: p));
+  }
+
+  Iterable<Entree> elementsDeType(String type) => rubriques.where((r) => r.type == type).expand((r) => r.elements);
+  Iterable<Entree> get notes => elementsDeType('notes');
+  Iterable<Entree> get questionsEnAttente => elementsDeType('questions').where((e) => !e.repondue);
+
+  /// Rubrique du type demandé ; créée à la fin si elle n'existe pas.
+  Rubrique rubriqueDeType(String type, {required String titreSiNouvelle}) {
+    for (final r in rubriques) {
+      if (r.type == type) return r;
+    }
+    final r = Rubrique(nouvelId(), titreSiNouvelle, type);
+    rubriques.add(r);
+    return r;
+  }
 
   Map<String, dynamic> toJson() => {
         'id': id,
         'nom': nom,
         'favori': favori,
-        'materiel': materiel.map((e) => e.toJson()).toList(),
-        'aPenser': aPenser.map((e) => e.toJson()).toList(),
-        'deroule': deroule.map((e) => e.toJson()).toList(),
-        'notes': notes.map((e) => e.toJson()).toList(),
-        'derniere': derniere?.toIso8601String(),
+        'modele': modele,
+        'periodicite': periodiciteJours,
+        'historique': historique.map((p) => p.toJson()).toList(),
+        'rubriques': rubriques.map((r) => r.toJson()).toList(),
       };
 
   static Tache fromJson(Map<String, dynamic> j) {
-    final t = Tache(_texte(j['id']), _texte(j['nom']), favori: j['favori'] == true);
-    t.materiel.addAll(_liste(j['materiel']).map(Item.fromJson));
-    t.aPenser.addAll(_liste(j['aPenser']).map(Item.fromJson));
-    t.deroule.addAll(_liste(j['deroule']).map(Item.fromJson));
-    t.notes.addAll(_liste(j['notes']).map(Note.fromJson));
-    t.derniere = _date(j['derniere']);
+    final t = Tache(_texte(j['id']), _texte(j['nom']), favori: j['favori'] == true, modele: j['modele'] as String?);
+    t.periodiciteJours = j['periodicite'] is int ? j['periodicite'] as int : null;
+    t.historique.addAll(_liste(j['historique']).map(Passage.fromJson));
+    t.rubriques.addAll(_liste(j['rubriques']).map(Rubrique.fromJson));
     return t;
   }
 }
@@ -77,16 +173,128 @@ class Amenagement {
   }
 }
 
-/// Note prise au vol, pas encore rangée (« À classer »).
+/// Note ou question prise au vol, pas encore rangée (« À classer »).
 class NoteRapide {
-  NoteRapide(this.id, this.date, this.texte);
+  NoteRapide(this.id, this.date, this.texte, {this.question = false, this.reponse = ''});
   final String id;
   final DateTime date;
   String texte;
-  Map<String, dynamic> toJson() => {'id': id, 'd': date.toIso8601String(), 't': texte};
-  static NoteRapide fromJson(Map<String, dynamic> j) =>
-      NoteRapide(_texte(j['id']), _date(j['d']) ?? DateTime(2000), _texte(j['t']));
+  bool question;
+  String reponse;
+  Map<String, dynamic> toJson() =>
+      {'id': id, 'd': date.toIso8601String(), 't': texte, if (question) 'q': true, if (reponse.isNotEmpty) 'r': reponse};
+  static NoteRapide fromJson(Map<String, dynamic> j) => NoteRapide(_texte(j['id']), _date(j['d']) ?? DateTime(2000), _texte(j['t']),
+      question: j['q'] == true, reponse: _texte(j['r']));
 }
+
+// ------------------------------------------------------------------ modèles de fiches
+
+class RubriqueModele {
+  RubriqueModele(this.titre, this.type, [List<String>? elements]) : elements = elements ?? [];
+  String titre;
+  final String type;
+  final List<String> elements;
+  Map<String, dynamic> toJson() => {'titre': titre, 'type': type, if (elements.isNotEmpty) 'elements': elements};
+  static RubriqueModele fromJson(Map<String, dynamic> j) => RubriqueModele(
+      _texte(j['titre']), _texte(j['type']), (j['elements'] is List) ? (j['elements'] as List).map(_texte).toList() : null);
+}
+
+class Modele {
+  Modele(this.id, this.nom);
+  final String id;
+  String nom;
+  final List<RubriqueModele> rubriques = [];
+
+  Map<String, dynamic> toJson() => {'id': id, 'nom': nom, 'rubriques': rubriques.map((r) => r.toJson()).toList()};
+  static Modele fromJson(Map<String, dynamic> j) {
+    final m = Modele(_texte(j['id']), _texte(j['nom']));
+    m.rubriques.addAll(_liste(j['rubriques']).map(RubriqueModele.fromJson));
+    return m;
+  }
+
+  /// Nouvelle fiche à partir du modèle.
+  Tache creerFiche(String nom) {
+    final t = Tache(nouvelId(), nom, modele: id);
+    for (final rm in rubriques) {
+      final r = Rubrique(nouvelId(), rm.titre, rm.type);
+      r.elements.addAll(rm.elements.map((e) => Entree(id: nouvelId(), texte: e)));
+      t.rubriques.add(r);
+    }
+    return t;
+  }
+
+  /// Modèle à partir d'une fiche : structure et listes (pas les notes ni les questions).
+  static Modele depuisFiche(Tache t, String nom) {
+    final m = Modele(nouvelId(), nom);
+    for (final r in t.rubriques) {
+      final garder = const ['cases', 'liste', 'etapes'].contains(r.type);
+      m.rubriques.add(RubriqueModele(r.titre, r.type, garder ? r.elements.map((e) => e.texte).toList() : null));
+    }
+    return m;
+  }
+}
+
+/// Modèles fournis au départ ; entièrement modifiables ensuite.
+List<Modele> modelesParDefaut() {
+  Modele m(String id, String nom, List<(String, String)> rs) {
+    final x = Modele(id, nom);
+    x.rubriques.addAll(rs.map((r) => RubriqueModele(r.$1, r.$2)));
+    return x;
+  }
+
+  return [
+    m('m-auscultation', 'Auscultation', [
+      ('Matériel à prendre', 'cases'),
+      ('À penser', 'liste'),
+      ('Déroulé', 'etapes'),
+      ('Notes de formation', 'notes'),
+      ('Questions à poser', 'questions'),
+      ('Documents de référence', 'references'),
+    ]),
+    m('m-ronde', 'Ronde', [
+      ('Matériel à prendre', 'cases'),
+      ('Parcours', 'etapes'),
+      ('Points d\u2019attention', 'liste'),
+      ('Notes', 'notes'),
+      ('Questions à poser', 'questions'),
+    ]),
+    m('m-essai', 'Essai périodique', [
+      ('Préparation', 'cases'),
+      ('À penser', 'liste'),
+      ('Déroulé', 'etapes'),
+      ('Documents de référence', 'references'),
+      ('Notes', 'notes'),
+      ('Retours d\u2019expérience', 'rex'),
+    ]),
+    m('m-formation', 'Formation', [
+      ('Ce que j\u2019ai appris', 'notes'),
+      ('Points clés', 'liste'),
+      ('Questions à poser', 'questions'),
+      ('Documents de référence', 'references'),
+    ]),
+    m('m-rex', 'Retour d\u2019expérience', [
+      ('Retours d\u2019expérience', 'rex'),
+      ('Documents de référence', 'references'),
+      ('Notes', 'notes'),
+    ]),
+    m('m-intervention', 'Préparation d\u2019intervention', [
+      ('Matériel à prendre', 'cases'),
+      ('Points d\u2019attention', 'liste'),
+      ('Documents à consulter', 'references'),
+      ('Questions à poser', 'questions'),
+      ('Notes', 'notes'),
+    ]),
+    m('m-equipement', 'Découverte d\u2019un équipement', [
+      ('Rôle et principe', 'liste'),
+      ('Caractéristiques', 'liste'),
+      ('Notes', 'notes'),
+      ('Questions à poser', 'questions'),
+      ('Documents de référence', 'references'),
+    ]),
+  ];
+}
+
+// ------------------------------------------------------------------ corbeille, réglages
 
 /// Élément supprimé, conservé 30 jours pour pouvoir le récupérer.
 class ElementCorbeille {
@@ -98,14 +306,16 @@ class ElementCorbeille {
     required this.contenu,
     this.amenagementId,
     this.tacheId,
+    this.rubriqueId,
   });
   final String id;
-  final String type; // amenagement | tache | note | noteRapide
+  final String type; // amenagement | tache | rubrique | element | note | noteRapide | modele | passage
   final DateTime supprimeLe;
   final String libelle;
   final Map<String, dynamic> contenu;
   final String? amenagementId;
   final String? tacheId;
+  final String? rubriqueId;
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -115,6 +325,7 @@ class ElementCorbeille {
         'contenu': contenu,
         'amenagementId': amenagementId,
         'tacheId': tacheId,
+        if (rubriqueId != null) 'rubriqueId': rubriqueId,
       };
 
   static ElementCorbeille fromJson(Map<String, dynamic> j) => ElementCorbeille(
@@ -125,6 +336,7 @@ class ElementCorbeille {
         contenu: j['contenu'] is Map ? Map<String, dynamic>.from(j['contenu'] as Map) : <String, dynamic>{},
         amenagementId: j['amenagementId'] as String?,
         tacheId: j['tacheId'] as String?,
+        rubriqueId: j['rubriqueId'] as String?,
       );
 }
 
@@ -154,39 +366,51 @@ class Reglages {
 class Donnees {
   final List<Amenagement> amenagements = [];
   final List<NoteRapide> aClasser = [];
+  final List<Modele> modeles = [];
   final List<ElementCorbeille> corbeille = [];
   Reglages reglages = Reglages();
 
   bool get estVide => amenagements.isEmpty && aClasser.isEmpty;
 
   Map<String, dynamic> toJson() => {
-        'schema': 2,
+        'schema': 3,
         'amenagements': amenagements.map((a) => a.toJson()).toList(),
         'aClasser': aClasser.map((n) => n.toJson()).toList(),
+        'modeles': modeles.map((m) => m.toJson()).toList(),
         'corbeille': corbeille.map((c) => c.toJson()).toList(),
         'reglages': reglages.toJson(),
       };
 
-  /// Attend des données déjà au format 2 (voir migration.dart).
+  /// Attend des données déjà au format actuel (voir migration.dart).
   static Donnees fromJson(Map<String, dynamic> j) {
     final d = Donnees();
     d.amenagements.addAll(_liste(j['amenagements']).map(Amenagement.fromJson));
     d.aClasser.addAll(_liste(j['aClasser']).map(NoteRapide.fromJson));
+    d.modeles.addAll(_liste(j['modeles']).map(Modele.fromJson));
     d.corbeille.addAll(_liste(j['corbeille']).map(ElementCorbeille.fromJson));
     if (j['reglages'] is Map) d.reglages = Reglages.fromJson(Map<String, dynamic>.from(j['reglages'] as Map));
     return d;
   }
 
-  // ---------------------------------------------------------------- statistiques
+  // ---------------------------------------------------------------- parcours
 
-  int get nbTaches => amenagements.fold(0, (s, a) => s + a.taches.length);
-  int get nbNotes => amenagements.fold(0, (s, a) => s + a.taches.fold(0, (s2, t) => s2 + t.notes.length)) + aClasser.length;
-
-  Tache? tacheParId(String id) {
+  Iterable<(Amenagement, Tache)> get toutesTaches sync* {
     for (final a in amenagements) {
       for (final t in a.taches) {
-        if (t.id == id) return t;
+        yield (a, t);
       }
+    }
+  }
+
+  int get nbTaches => amenagements.fold(0, (s, a) => s + a.taches.length);
+  int get nbNotes => toutesTaches.fold(0, (s, x) => s + x.$2.notes.length) + aClasser.where((n) => !n.question).length;
+  int get nbQuestionsEnAttente =>
+      toutesTaches.fold(0, (s, x) => s + x.$2.questionsEnAttente.length) +
+      aClasser.where((n) => n.question && n.reponse.isEmpty).length;
+
+  Tache? tacheParId(String id) {
+    for (final (_, t) in toutesTaches) {
+      if (t.id == id) return t;
     }
     return null;
   }
@@ -197,4 +421,6 @@ class Donnees {
     }
     return null;
   }
+
+  Modele? modeleParId(String? id) => id == null ? null : modeles.where((m) => m.id == id).firstOrNull;
 }

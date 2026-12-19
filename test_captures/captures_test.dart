@@ -23,25 +23,56 @@ Future<void> _polices() async {
 }
 
 Donnees _exemple() {
-  final d = Donnees();
+  final d = Donnees()..modeles.addAll(modelesParDefaut());
   final las = Amenagement('a1', 'Les Combes');
-  final ausc = Tache('t1', 'Auscultation', favori: true)..derniere = DateTime.now().subtract(const Duration(days: 12));
-  ausc.materiel.addAll([Item('Sonde piézométrique', coche: true), Item('Clé de regard'), Item('Lampe frontale', coche: true), Item('Fiche de relevés')]);
-  ausc.aPenser.addAll([Item('Prévenir avant de descendre en galerie'), Item('Vérifier la charge de la sonde la veille')]);
-  ausc.deroule.addAll([Item('Relever les piézomètres dans l\u2019ordre du circuit'), Item('Noter l\u2019heure de chaque mesure')]);
-  ausc.notes.addAll([
-    Note('n1', DateTime.now().subtract(const Duration(hours: 3)),
-        'Une mesure qui s\u2019écarte nettement de la série précédente : refaire la mesure avant de conclure.', favori: true),
-    Note('n2', DateTime.now().subtract(const Duration(days: 2)), 'Toujours comparer à la même saison de l\u2019année précédente.'),
+  final ausc = d.modeles.first.creerFiche('Auscultation')..favori = true;
+  ausc.periodiciteJours = 91;
+  ausc.historique.addAll([
+    Passage(DateTime.now().subtract(const Duration(days: 100)), 'Niveau retenue bas'),
+    Passage(DateTime.now().subtract(const Duration(days: 12)), ''),
   ]);
-  final ronde = Tache('t2', 'Ronde');
-  ronde.materiel.addAll([Item('Thermomètre infrarouge'), Item('Carnet')]);
-  las.taches.addAll([ausc, ronde, Tache('t3', 'Essais périodiques')]);
-  final b = Amenagement('a2', 'Aménagement B')..taches.add(Tache('t4', 'Visite d\u2019installation'));
+  Rubrique r(String type) => ausc.rubriques.firstWhere((x) => x.type == type);
+  r('cases').elements.addAll([
+    Entree(id: 'm1', texte: 'Sonde piézométrique', coche: true),
+    Entree(id: 'm2', texte: 'Clé de regard'),
+    Entree(id: 'm3', texte: 'Lampe frontale', coche: true),
+  ]);
+  r('liste').elements.add(Entree(id: 'p1', texte: 'Prévenir avant de descendre en galerie'));
+  r('etapes').elements.addAll([
+    Entree(id: 'e1', texte: 'Relever les piézomètres dans l\u2019ordre du circuit'),
+    Entree(id: 'e2', texte: 'Noter l\u2019heure de chaque mesure'),
+  ]);
+  r('notes').elements.add(Entree(
+      id: 'n1',
+      date: DateTime.now().subtract(const Duration(hours: 3)),
+      texte: 'Une mesure qui s\u2019écarte nettement de la série précédente : refaire la mesure avant de conclure.',
+      favori: true));
+  r('questions').elements.addAll([
+    Entree(id: 'q1', texte: 'Pourquoi relève-t-on toujours dans le même ordre ?'),
+    Entree(
+        id: 'q2',
+        texte: 'Que faire si un piézomètre est noyé ?',
+        champs: {'reponse': 'Le signaler et noter l\u2019observation, sans conclure seul.'},
+        date: DateTime.now().subtract(const Duration(days: 1))),
+  ]);
+  r('references').elements.add(Entree(id: 'd1', texte: 'Consigne d\u2019auscultation', champs: {'ref': 'Réf. et indice du document', 'ou': 'Classeur salle de commande'}));
+  ausc.rubriques.add(Rubrique('rx', 'Retours d\u2019expérience', 'rex')
+    ..elements.add(Entree(id: 'x1', texte: 'Mesure aberrante en hiver', date: DateTime(2026, 11, 20), champs: {
+      'contexte': 'Relevé après une forte pluie.',
+      'faits': 'Valeur très supérieure à la série.',
+      'enseignement': 'Toujours noter la météo des jours précédents.',
+    })));
+  final ronde = d.modeles[1].creerFiche('Ronde')..periodiciteJours = 7;
+  ronde.historique.add(Passage(DateTime.now().subtract(const Duration(days: 9))));
+  las.taches.addAll([ausc, ronde, d.modeles[2].creerFiche('Essais périodiques')]);
+  final b = Amenagement('a2', 'Aménagement B')..taches.add(d.modeles.last.creerFiche('Vanne de tête'));
   d.amenagements.addAll([las, b]);
-  d.aClasser.add(NoteRapide('r1', DateTime.now().subtract(const Duration(minutes: 20)),
-      'Demander comment on lit la courbe de tarage du déversoir.'));
-  d.reglages.raccourcis = ['action:noteRapide', 'outil:boucle420', 'outil:pressions', 'tache:t1'];
+  d.aClasser.addAll([
+    NoteRapide('r1', DateTime.now().subtract(const Duration(minutes: 20)), 'Comment lit-on la courbe de tarage du déversoir ?',
+        question: true),
+    NoteRapide('r2', DateTime.now().subtract(const Duration(hours: 2)), 'Penser à la clé de 13 pour le coffret.'),
+  ]);
+  d.reglages.raccourcis = ['action:noteRapide', 'action:question', 'outil:boucle420', 'tache:${ausc.id}'];
   return d;
 }
 
@@ -69,49 +100,65 @@ void main() {
   testWidgets('Accueil', (t) async {
     await _ecran(t, donnees: _exemple());
     await _photo(t, '01_accueil');
-    await t.tap(find.text('Note'));
+    await t.drag(find.byType(ListView).first, const Offset(0, -700));
+    await _photo(t, '02_accueil_bas');
+    await t.drag(find.byType(ListView).first, const Offset(0, 700));
     await t.pumpAndSettle();
-    await _photo(t, '02_note_rapide');
+    await t.tap(find.text('Question').first);
+    await t.pumpAndSettle();
+    await _photo(t, '03_question_rapide');
   });
 
-  testWidgets('Carnet', (t) async {
+  testWidgets('Carnet et fiche', (t) async {
     await _ecran(t, donnees: _exemple());
     await t.tap(find.text('Carnet').last);
-    await _photo(t, '03_carnet');
+    await _photo(t, '04_carnet');
     await t.tap(find.text('Les Combes'));
-    await _photo(t, '04_amenagement');
+    await _photo(t, '05_amenagement');
     await t.tap(find.text('Auscultation').last);
-    await _photo(t, '05_tache');
-    await t.drag(find.byType(ListView).last, const Offset(0, -900));
-    await _photo(t, '06_tache_bas');
+    await _photo(t, '06_fiche');
+    for (var i = 0; i < 4; i++) {
+      await t.drag(find.byType(ListView).last, const Offset(0, -650));
+      await _photo(t, '0${7 + i}_fiche_suite');
+    }
   });
 
-  testWidgets('Savoir, Outils, Réviser', (t) async {
+  testWidgets('Modèles, questions, historique', (t) async {
+    await _ecran(t, donnees: _exemple());
+    await t.tap(find.text('Carnet').last);
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip('Plus').first);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Modèles de fiches'));
+    await _photo(t, '11_modeles');
+    await t.tap(find.text('Essai périodique').first);
+    await _photo(t, '12_modele');
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip('Plus').first);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Toutes mes questions'));
+    await _photo(t, '13_questions');
+  });
+
+  testWidgets('Savoir, Réviser, recherche, données', (t) async {
     await _ecran(t, donnees: _exemple());
     await t.tap(find.text('Savoir').last);
-    await _photo(t, '07_savoir');
-    await t.tap(find.text('Outils').last);
-    await _photo(t, '08_outils');
+    await _photo(t, '14_savoir');
     await t.tap(find.text('Réviser').last);
-    await _photo(t, '09_reviser');
-  });
-
-  testWidgets('Recherche et données', (t) async {
-    await _ecran(t, donnees: _exemple());
+    await _photo(t, '15_reviser');
+    await t.tap(find.text('Accueil').last);
+    await t.pumpAndSettle();
     await t.tap(find.text('Rechercher partout…'));
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField), 'piezo');
-    await _photo(t, '10_recherche');
-    await t.pageBack();
-    await t.pumpAndSettle();
-    await t.tap(find.byTooltip('Données et sauvegardes').first);
-    await _photo(t, '11_donnees');
+    await _photo(t, '16_recherche');
   });
 
   testWidgets('Premier lancement', (t) async {
-    await _ecran(t, donnees: Donnees());
-    await _photo(t, '12_accueil_vide');
-    await t.tap(find.text('Carnet').last);
-    await _photo(t, '13_carnet_vide');
+    await _ecran(t, donnees: Donnees()..modeles.addAll(modelesParDefaut()));
+    await _photo(t, '17_accueil_vide');
   });
 }

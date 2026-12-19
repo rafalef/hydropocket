@@ -42,6 +42,70 @@ final carnetV1 = jsonEncode({
   ],
 });
 
+/// Données au format 2, telles qu'enregistrées par la version 0.2 (avec un élément en corbeille).
+final donneesV2 = jsonEncode({
+  'schema': 2,
+  'amenagements': [
+    {
+      'id': 'a1',
+      'nom': 'Les Combes',
+      'taches': [
+        {
+          'id': 't1',
+          'nom': 'Auscultation',
+          'favori': true,
+          'materiel': [
+            {'t': 'Sonde piézo', 'c': true}
+          ],
+          'aPenser': [
+            {'t': 'Prévenir', 'c': false}
+          ],
+          'deroule': [],
+          'notes': [
+            {'id': 'n1', 'd': '2026-12-19T08:00:00.000', 't': 'Note favorite', 'f': true}
+          ],
+          'derniere': '2026-12-01T00:00:00.000',
+        }
+      ],
+    }
+  ],
+  'aClasser': [
+    {'id': 'r1', 'd': '2026-12-19T09:00:00.000', 't': 'Note à ranger'}
+  ],
+  'corbeille': [
+    {
+      'id': 'c1',
+      'type': 'tache',
+      'supprimeLe': '2026-12-19T10:00:00.000',
+      'libelle': 'Les Combes › Ronde',
+      'contenu': {
+        'id': 't2',
+        'nom': 'Ronde',
+        'favori': false,
+        'materiel': [
+          {'t': 'Thermomètre', 'c': false}
+        ],
+        'aPenser': [],
+        'deroule': [],
+        'notes': [],
+        'derniere': null,
+      },
+      'amenagementId': 'a1',
+      'tacheId': null,
+    }
+  ],
+  'reglages': {
+    'raccourcis': ['action:noteRapide', 'outil:boucle420'],
+    'derniereExport': '2026-12-19T10:30:00.000',
+  },
+});
+
+/// JSON des données personnelles (sans les réglages de rappel), pour comparer deux états.
+String contenu(Donnees d) {
+  final j = d.toJson()..remove('reglages');
+  return jsonEncode(j);
+}
+
 class Horloge {
   DateTime t = DateTime(2026, 12, 19, 10);
   DateTime call() => t;
@@ -74,11 +138,15 @@ void main() {
       final t = d.amenagements.first.taches.first;
       expect(d.amenagements.first.id, '1734600000000000');
       expect(t.id, '1734600000000001');
-      expect(t.materiel.first.coche, isTrue);
+      expect(t.rubriques.map((r) => r.type), ['cases', 'liste', 'etapes', 'notes']);
+      expect(t.rubriques.first.titre, 'Matériel à prendre');
+      expect(t.rubriques.first.elements.first.coche, isTrue);
+      expect(t.rubriques.first.elements.map((e) => e.texte), ['Sonde piézo', 'Clé']);
       expect(t.derniere, DateTime(2026, 12, 18));
       expect(t.notes.first.date, DateTime(2026, 12, 18, 9, 30));
       expect(t.notes.map((n) => n.id).toSet().length, 2, reason: 'chaque note reçoit un identifiant unique');
       expect(d.amenagements[1].taches, isEmpty);
+      expect(d.modeles.length, 7, reason: 'les modèles par défaut sont ajoutés');
     });
 
     test('migration stable : relancée, elle donne le même résultat', () {
@@ -116,6 +184,81 @@ void main() {
     test('format plus récent refusé', () {
       expect(() => lireEtMigrer('{"schema":99}'), throwsA(isA<ErreurDonnees>()));
       expect(() => lireEtMigrer('pas du json'), throwsA(isA<ErreurDonnees>()));
+    });
+  });
+
+  group('Migration 2 → 3', () {
+    test('aucun texte perdu, états et dates conservés', () {
+      final v2 = jsonDecode(donneesV2) as Map<String, dynamic>;
+      final v3 = migrer(v2);
+      expect(v3['schema'], 3);
+      expect(textesSaisis(v3), textesSaisis(v2));
+      final d = Donnees.fromJson(v3);
+      final t = d.amenagements.single.taches.single;
+      expect(t.favori, isTrue);
+      expect(t.notes.single.favori, isTrue);
+      expect(t.notes.single.id, 'n1');
+      expect(t.derniere, DateTime(2026, 12, 1));
+      expect(t.historique.length, 1);
+      expect(d.aClasser.single.texte, 'Note à ranger');
+      expect(d.reglages.raccourcis, ['action:noteRapide', 'outil:boucle420']);
+      expect(d.reglages.derniereExport, DateTime(2026, 12, 19, 10, 30));
+    });
+
+    test('la tâche en corbeille reste récupérable après conversion', () async {
+      final s = StockageMemoire()
+        ..valeurs[kCleDonnees] = donneesV2
+        ..valeurs[kCleVersion] = '0.2.0';
+      final c = Coffre(s, versionAppli: '0.3.0');
+      await c.charger();
+      await c.recuperer(c.donnees.corbeille.single);
+      final ronde = c.donnees.amenagements.single.taches.firstWhere((t) => t.nom == 'Ronde');
+      expect(ronde.rubriques.first.elements.single.texte, 'Thermomètre');
+    });
+
+    test('migration stable et aller-retour sans perte', () {
+      final v3 = migrer(jsonDecode(donneesV2) as Map<String, dynamic>);
+      expect(jsonEncode(migrer(jsonDecode(jsonEncode(v3)) as Map<String, dynamic>)), jsonEncode(v3));
+      final relu = Donnees.fromJson(v3).toJson();
+      expect(textesSaisis(relu), textesSaisis(v3));
+    });
+  });
+
+  group('Mise à jour 0.2 → 0.3 sur l\u2019appareil', () {
+    test('copie avant mise à jour identique à l\u2019octet près, puis données relues depuis le stockage', () async {
+      final s = StockageMemoire()
+        ..valeurs[kCleV1] = carnetV1
+        ..valeurs[kCleDonnees] = donneesV2
+        ..valeurs[kCleVersion] = '0.2.0';
+      final c = Coffre(s, versionAppli: '0.3.0');
+      await c.charger();
+      final avant = c.sauvegardes().firstWhere((x) => x.raison.contains('0.2.0 → 0.3.0'));
+      expect(s.valeurs['$kPrefixeSauvegarde${avant.id}'], donneesV2);
+      expect(c.verifier(avant), Integrite.intacte);
+      expect(s.valeurs[kCleV1], carnetV1, reason: 'la clé du format 1 reste intacte');
+
+      // Relecture par une nouvelle instance : ce qui est affiché est bien ce qui est enregistré.
+      final c2 = Coffre(s, versionAppli: '0.3.0');
+      await c2.charger();
+      expect(contenu(c2.donnees), contenu(c.donnees));
+      expect(c2.donnees.nbNotes, 2);
+    });
+
+    test('restaurer la copie d\u2019avant mise à jour redonne exactement le contenu d\u2019origine', () async {
+      final h = Horloge();
+      final s = StockageMemoire()
+        ..valeurs[kCleDonnees] = donneesV2
+        ..valeurs[kCleVersion] = '0.2.0';
+      final c = Coffre(s, versionAppli: '0.3.0', horloge: h.call);
+      await c.charger();
+      final attendu = contenu(Donnees.fromJson(lireEtMigrer(donneesV2)));
+      h.t = h.t.add(const Duration(minutes: 1));
+      await c.modifier(() => c.donnees.amenagements.clear());
+      h.t = h.t.add(const Duration(minutes: 1));
+      await c.restaurer(c.sauvegardes().firstWhere((x) => x.raison.contains('0.3.0')));
+      final c2 = Coffre(s, versionAppli: '0.3.0', horloge: h.call);
+      await c2.charger();
+      expect(contenu(c2.donnees), attendu);
     });
   });
 
@@ -219,13 +362,22 @@ void main() {
       await c.charger();
       final a = c.donnees.amenagements.first;
       final t = a.taches.first;
-      await c.supprimerNote(a, t, t.notes.first);
+      final rNotes = t.rubriques.firstWhere((r) => r.type == 'notes');
+      final premiere = rNotes.elements.first.texte;
+      await c.supprimerElement(a, t, rNotes, rNotes.elements.first);
       await c.supprimerTache(a, t);
       expect(a.taches.length, 1);
       expect(c.donnees.corbeille.length, 2);
       await c.recuperer(c.donnees.corbeille.firstWhere((e) => e.type == 'tache'));
       await c.recuperer(c.donnees.corbeille.single);
-      expect(c.donnees.tacheParId('1734600000000001')!.notes.length, 2);
+      final retour = c.donnees.tacheParId('1734600000000001')!;
+      expect(retour.notes.length, 2);
+      expect(retour.notes.first.texte, premiere, reason: 'remise à sa place d\u2019origine');
+
+      final rubrique = retour.rubriques.first;
+      await c.supprimerRubrique(c.donnees.amenagementDe(retour)!, retour, rubrique);
+      await c.recuperer(c.donnees.corbeille.first);
+      expect(retour.rubriques.last.elements.length, 2);
 
       await c.supprimerAmenagement(c.donnees.amenagements.last);
       h.t = h.t.add(const Duration(days: 31));
@@ -243,6 +395,29 @@ void main() {
       expect(c.exportConseille, isFalse);
       h.t = h.t.add(const Duration(days: 31));
       expect(c.exportConseille, isTrue);
+    });
+  });
+
+  group('Fiches', () {
+    test('modèle → fiche → modèle', () {
+      final m = modelesParDefaut().first;
+      final f = m.creerFiche('Auscultation Les Combes');
+      expect(f.rubriques.map((r) => r.titre), m.rubriques.map((r) => r.titre));
+      f.rubriques.first.elements.add(Entree(id: 'e', texte: 'Sonde', coche: true));
+      f.rubriques.firstWhere((r) => r.type == 'notes').elements.add(Entree(id: 'n', texte: 'note perso'));
+      final m2 = Modele.depuisFiche(f, 'Mon modèle');
+      expect(m2.rubriques.first.elements, ['Sonde']);
+      expect(m2.rubriques.firstWhere((r) => r.type == 'notes').elements, isEmpty, reason: 'les notes ne passent pas dans un modèle');
+      final f2 = m2.creerFiche('Nouvelle');
+      expect(f2.rubriques.first.elements.single.coche, isFalse);
+    });
+
+    test('récurrence et historique', () {
+      final t = Tache('t', 'Essai')..periodiciteJours = 30;
+      expect(t.prochaine, isNull);
+      t.historique.addAll([Passage(DateTime(2026, 11, 1)), Passage(DateTime(2026, 12, 1), 'RAS')]);
+      expect(t.derniere, DateTime(2026, 12, 1));
+      expect(t.prochaine, DateTime(2026, 12, 31));
     });
   });
 
@@ -269,6 +444,40 @@ void main() {
       octets[0] ^= 1;
       j['donnees'] = base64Encode(octets);
       await expectLater(dechiffrer(jsonEncode(j), 'phrase de passe'), throwsA(isA<MotDePasseIncorrect>()));
+    });
+
+    test('chaîne complète : export chiffré, effacement, restauration, relecture depuis le stockage', () async {
+      final s = StockageMemoire()
+        ..valeurs[kCleDonnees] = donneesV2
+        ..valeurs[kCleVersion] = '0.2.0';
+      final c = Coffre(s, versionAppli: '0.3.0');
+      await c.charger();
+      final t = c.donnees.amenagements.first.taches.first;
+      await c.modifier(() {
+        t.periodiciteJours = 91;
+        t.rubriqueDeType('questions', titreSiNouvelle: 'Questions à poser').elements.add(
+            Entree(id: 'q1', texte: 'Pourquoi ?', champs: {'reponse': 'Parce que.'}, date: DateTime(2026, 12, 19)));
+        t.rubriqueDeType('rex', titreSiNouvelle: 'REX').elements.add(
+            Entree(id: 'x1', texte: 'Titre', champs: {'contexte': 'C', 'faits': 'F', 'enseignement': 'E'}));
+      });
+      final attendu = contenu(c.donnees);
+      final fichier = await chiffrer(c.exportClair(), 'mot de passe solide', iterations: 1000);
+
+      await c.modifier(() {
+        c.donnees.amenagements.clear();
+        c.donnees.aClasser.clear();
+        c.donnees.modeles.clear();
+        c.donnees.corbeille.clear();
+      });
+      expect(c.donnees.nbTaches, 0);
+
+      final clair = await dechiffrer(fichier, 'mot de passe solide');
+      await c.remplacerPar(c.lireExport(clair), 'fichier');
+
+      final relu = Coffre(s, versionAppli: '0.3.0');
+      await relu.charger();
+      expect(contenu(relu.donnees), attendu);
+      expect(relu.donnees.amenagements.first.taches.first.periodiciteJours, 91);
     });
 
     test('importation : copie de sécurité avant de remplacer', () async {

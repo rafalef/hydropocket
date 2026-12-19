@@ -381,6 +381,106 @@ Future<String?> saisir(BuildContext context, String titre,
   );
 }
 
+class ChampForm {
+  const ChampForm(this.cle, this.libelle, {this.long = false, this.initial = '', this.aide});
+  final String cle;
+  final String libelle;
+  final bool long;
+  final String initial;
+  final String? aide;
+}
+
+/// Fenêtre à plusieurs champs. Renvoie les valeurs (clé → texte) ou null si annulé.
+Future<Map<String, String>?> saisirChamps(BuildContext context, String titre, List<ChampForm> champs,
+    {String valider = 'Enregistrer', String? note}) {
+  final ctrls = {for (final c in champs) c.cle: TextEditingController(text: c.initial)};
+  return showDialog<Map<String, String>>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(titre),
+      scrollable: true,
+      content: SizedBox(
+        width: 440,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (note != null) ...[
+            Text(note, style: Typo.discret.copyWith(fontSize: 12.5)),
+            const SizedBox(height: 12),
+          ],
+          for (var i = 0; i < champs.length; i++) ...[
+            TextField(
+              controller: ctrls[champs[i].cle],
+              autofocus: i == 0,
+              minLines: champs[i].long ? 2 : 1,
+              maxLines: champs[i].long ? 6 : 1,
+              textCapitalization: TextCapitalization.sentences,
+              style: Typo.corps,
+              decoration: InputDecoration(labelText: champs[i].libelle, hintText: champs[i].aide, alignLabelWithHint: true),
+            ),
+            const SizedBox(height: 12),
+          ],
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler', style: TextStyle(color: kGris))),
+        FilledButton(
+          onPressed: () => Navigator.pop(ctx, {for (final e in ctrls.entries) e.key: e.value.text.trim()}),
+          child: Text(valider),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Bandeau d'information compact : une ligne, une action, une croix.
+class Bandeau extends StatelessWidget {
+  const Bandeau({super.key, required this.icone, required this.texte, this.couleur = kBleu, this.action, this.onAction, this.onFermer, this.onTap});
+  final IconData icone;
+  final String texte;
+  final Color couleur;
+  final String? action;
+  final VoidCallback? onAction;
+  final VoidCallback? onFermer;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+        decoration: BoxDecoration(
+          color: couleur.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: couleur.withValues(alpha: 0.3)),
+        ),
+        child: Row(children: [
+          Icon(icone, color: couleur, size: 18),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(texte,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: kTexte, fontSize: 13.5, fontWeight: FontWeight.w600, height: 1.3)),
+          ),
+          if (action != null)
+            TextButton(
+              onPressed: onAction,
+              style: TextButton.styleFrom(
+                  foregroundColor: couleur, padding: const EdgeInsets.symmetric(horizontal: 10), minimumSize: const Size(0, 34)),
+              child: Text(action!, style: const TextStyle(fontWeight: FontWeight.w800)),
+            ),
+          if (onFermer != null)
+            IconButton(
+              onPressed: onFermer,
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Icons.close_rounded, color: kGris, size: 18),
+            ),
+        ]),
+      ),
+    );
+  }
+}
+
 Future<bool> confirmer(BuildContext context, String message, {String action = 'Supprimer', String? titre}) async {
   final r = await showDialog<bool>(
     context: context,
@@ -424,6 +524,16 @@ class LigneAction extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Lit une date « JJ/MM/AAAA ». Renvoie null si invalide.
+DateTime? lireDate(String s) {
+  final m = RegExp(r'^\s*(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})\s*$').firstMatch(s);
+  if (m == null) return null;
+  var an = int.parse(m.group(3)!);
+  if (an < 100) an += 2000;
+  final d = DateTime(an, int.parse(m.group(2)!), int.parse(m.group(1)!));
+  return d.day == int.parse(m.group(1)!) ? d : null;
 }
 
 String dateCourte(DateTime d) =>
