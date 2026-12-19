@@ -1,0 +1,92 @@
+{
+ "format": "hydropocket-illustration",
+ "version": 1,
+ "id": "pressostat",
+ "titre": "Pressostat à membrane",
+ "image": "assets/illustrations/pressostat.webp",
+ "largeur": 1024,
+ "hauteur": 1536,
+ "origine": "Image générée par ChatGPT sur invite générique, sans texte ; repères ajoutés par HydroPocket.",
+ "reperes": [
+  {
+   "n": 1,
+   "x": 0.43,
+   "y": 0.82,
+   "nom": "Raccord de pression",
+   "texte": "Se visse sur le circuit surveillé (huile, eau, air) ; le fluide remplit la chambre sous la membrane.",
+   "fiche": null
+  },
+  {
+   "n": 2,
+   "x": 0.4,
+   "y": 0.7,
+   "nom": "Chambre sous membrane",
+   "texte": "La pression du circuit pousse la membrane vers le haut.",
+   "fiche": null
+  },
+  {
+   "n": 3,
+   "x": 0.6,
+   "y": 0.65,
+   "nom": "Membrane ondulée",
+   "texte": "Plus la pression monte, plus elle se soulève ; ses ondulations lui donnent de la course.",
+   "fiche": null
+  },
+  {
+   "n": 4,
+   "x": 0.42,
+   "y": 0.53,
+   "nom": "Poussoir",
+   "texte": "Transmet le mouvement de la membrane au levier.",
+   "fiche": null
+  },
+  {
+   "n": 5,
+   "x": 0.3,
+   "y": 0.48,
+   "nom": "Axe du levier",
+   "texte": "Le levier pivote ici : poussé par le poussoir d'un côté, retenu par le ressort de consigne de l'autre.",
+   "fiche": null
+  },
+  {
+   "n": 6,
+   "x": 0.32,
+   "y": 0.33,
+   "nom": "Ressort de consigne",
+   "texte": "S'oppose à la pression. Le contact bascule quand la poussée de la membrane dépasse la force du ressort.",
+   "fiche": null
+  },
+  {
+   "n": 7,
+   "x": 0.33,
+   "y": 0.07,
+   "nom": "Vis de consigne",
+   "texte": "Comprimer davantage le ressort relève le seuil de déclenchement.",
+   "fiche": null
+  },
+  {
+   "n": 8,
+   "x": 0.49,
+   "y": 0.38,
+   "nom": "Ressort de différentiel",
+   "texte": "Règle l'écart entre le seuil de déclenchement en montée et celui de retour en descente, pour que le contact ne batte pas autour du seuil.",
+   "fiche": null
+  },
+  {
+   "n": 9,
+   "x": 0.66,
+   "y": 0.43,
+   "nom": "Microrupteur",
+   "texte": "Contact inverseur : une borne commune, un contact ouvert au repos, un contact fermé au repos. On câble celui qui donne le bon sens d'alarme.",
+   "fiche": "logique-securites"
+  },
+  {
+   "n": 10,
+   "x": 0.9,
+   "y": 0.3,
+   "nom": "Presse-étoupe",
+   "texte": "Fait entrer le câble en gardant le boîtier étanche.",
+   "fiche": null
+  }
+ ]
+}
