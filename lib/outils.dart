@@ -508,7 +508,7 @@ Widget pt100Page() => CalculateurPage(
           nom: 'Résistance → température',
           champs: const [ChampCalcul('r', 'Résistance mesurée', 'Ω', '107,79')],
           calcul: (v) => [('Température', '${fr(pt100Temperature(v['r']!), 2)} °C', true)],
-          formule: (v) => ['R = R0 (1 + A·t + B·t²)  (t ≥ 0 °C)', 'A = 3,9083·10⁻³ ; B = −5,775·10⁻⁷', 'Inversion pour R = ${fr(v['r']!, 2)} Ω'],
+          formule: (v) => ['R = R0 (1 + A·t + B·t²)  (t ≥ 0 °C)', 'A = 0,0039083 ; B = −0,0000005775', 'Inversion pour R = ${fr(v['r']!, 2)} Ω'],
         ),
         ModeCalcul(
           nom: 'Température → résistance',

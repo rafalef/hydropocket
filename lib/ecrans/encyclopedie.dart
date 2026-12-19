@@ -280,9 +280,19 @@ class _EncycloFichePageState extends State<EncycloFichePage> {
               if (f.ordres.isNotEmpty)
                 _section('Ordres de grandeur', [for (final o in f.ordres) _puce(o, couleur: kBleu)], icone: Icons.straighten_rounded, couleur: kBleu),
               if (f.vigilance.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 14),
-                  child: Bandeau(icone: Icons.warning_amber_rounded, couleur: kAmbre, texte: f.vigilance.join(' ')),
+                Container(
+                  margin: const EdgeInsets.only(top: 14),
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: kAmbre.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: kAmbre.withValues(alpha: 0.35)),
+                  ),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Icon(Icons.warning_amber_rounded, color: kAmbre, size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(f.vigilance.join('\n'), style: Typo.corps.copyWith(fontSize: 14, color: kAmbre))),
+                  ]),
                 ),
               if (suivi != null && suivi.correction.isNotEmpty)
                 _section('Ma correction / précision', [
