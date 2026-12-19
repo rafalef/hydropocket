@@ -1,0 +1,35 @@
+name: Captures d'ecran
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  captures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Projet et dependances
+        run: |
+          flutter create --org com.raphfabre --project-name hydropocket_pilote --platforms web .
+          rm -f test/widget_test.dart
+          flutter pub get
+      - name: Rendu des ecrans
+        run: flutter test test_captures --update-goldens --reporter expanded
+      - name: Deposer les captures dans la branche captures
+        run: |
+          mkdir -p /tmp/c && cp test_captures/captures/*.png /tmp/c/
+          git config user.name "HydroPocket CI"
+          git config user.email "ci@users.noreply.github.com"
+          git checkout --orphan captures
+          git rm -rf -q .
+          cp /tmp/c/*.png .
+          git add *.png
+          git commit -qm "Captures $(date -u +%F_%H%M)"
+          git push -f origin captures
