@@ -10,23 +10,23 @@
  "reperes": [
   {
    "n": 1,
-   "x": 0.45,
-   "y": 0.44,
+   "x": 0.5,
+   "y": 0.38,
    "nom": "Primaire : la barre",
    "texte": "Le conducteur principal traverse le tore : il fait office de primaire à une seule spire. Tout le courant de la ligne y passe.",
    "fiche": null
   },
   {
    "n": 2,
-   "x": 0.47,
-   "y": 0.55,
+   "x": 0.51,
+   "y": 0.555,
    "nom": "Circuit magnétique (tore)",
    "texte": "Anneau en tôle magnétique qui canalise le champ créé par le courant primaire.",
    "fiche": null
   },
   {
    "n": 3,
-   "x": 0.66,
+   "x": 0.7,
    "y": 0.47,
    "nom": "Enroulement secondaire",
    "texte": "Beaucoup de spires de fil fin : le courant secondaire est le courant primaire divisé par le rapport (par exemple 1000 A / 1 A ou 5 A). Il alimente les relais de protection et les mesures.",
@@ -34,16 +34,16 @@
   },
   {
    "n": 4,
-   "x": 0.7,
-   "y": 0.31,
+   "x": 0.685,
+   "y": 0.315,
    "nom": "Isolation",
    "texte": "Sépare l'enroulement secondaire, à basse tension, du primaire et de la masse.",
    "fiche": null
   },
   {
    "n": 5,
-   "x": 0.25,
-   "y": 0.3,
+   "x": 0.2,
+   "y": 0.33,
    "nom": "Enveloppe en résine",
    "texte": "Enrobe et protège le tore et son enroulement.",
    "fiche": null
@@ -58,7 +58,7 @@
   },
   {
    "n": 7,
-   "x": 0.42,
+   "x": 0.41,
    "y": 0.66,
    "nom": "Presse-étoupe",
    "texte": "Entrée du câble qui part vers les relais et les appareils de mesure.",
@@ -66,8 +66,8 @@
   },
   {
    "n": 8,
-   "x": 0.94,
-   "y": 0.33,
+   "x": 0.52,
+   "y": 0.8,
    "nom": "Fixation de la barre",
    "texte": "La barre primaire est tenue de part et d'autre ; le tore lui-même ne porte pas le conducteur.",
    "fiche": null
