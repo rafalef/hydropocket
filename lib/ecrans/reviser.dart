@@ -122,8 +122,9 @@ class CarteApercu extends StatelessWidget {
     final choix = await showModalBottomSheet<String>(
       context: context,
       useRootNavigator: true,
+      isScrollControlled: true,
       builder: (ctx) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: ColonneFeuille(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(22, 0, 22, 4),
             child: Text(k.recto, style: Typo.carte, maxLines: 3, overflow: TextOverflow.ellipsis),

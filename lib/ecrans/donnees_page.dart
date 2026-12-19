@@ -60,6 +60,7 @@ class _DonneesPageState extends State<DonneesPage> {
     await showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
+      isScrollControlled: true,
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(22, 0, 22, 18),

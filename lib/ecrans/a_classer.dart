@@ -225,8 +225,9 @@ class AClasserPage extends StatelessWidget {
     final choix = await showModalBottomSheet<String>(
       context: context,
       useRootNavigator: true,
+      isScrollControlled: true,
       builder: (ctx) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
+        child: ColonneFeuille(mainAxisSize: MainAxisSize.min, children: [
           LigneAction(icone: Icons.drive_file_move_rounded, texte: 'Ranger dans une fiche', onTap: () => Navigator.pop(ctx, 'ranger')),
           LigneAction(icone: Icons.edit_rounded, texte: 'Modifier', onTap: () => Navigator.pop(ctx, 'modifier')),
           LigneAction(

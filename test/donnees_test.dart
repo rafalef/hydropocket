@@ -191,7 +191,7 @@ void main() {
     test('aucun texte perdu, états et dates conservés', () {
       final v2 = jsonDecode(donneesV2) as Map<String, dynamic>;
       final v3 = migrer(v2);
-      expect(v3['schema'], 3);
+      expect(v3['schema'], kSchemaActuel);
       expect(textesSaisis(v3), textesSaisis(v2));
       final d = Donnees.fromJson(v3);
       final t = d.amenagements.single.taches.single;

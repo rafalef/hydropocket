@@ -349,8 +349,9 @@ class TachePage extends StatelessWidget {
     final choix = await showModalBottomSheet<Object>(
       context: context,
       useRootNavigator: true,
+      isScrollControlled: true,
       builder: (ctx) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: ColonneFeuille(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Padding(padding: EdgeInsets.fromLTRB(22, 0, 22, 4), child: Text('Périodicité', style: Typo.titre)),
           const Padding(
             padding: EdgeInsets.fromLTRB(22, 0, 22, 8),
@@ -385,7 +386,7 @@ class TachePage extends StatelessWidget {
       useRootNavigator: true,
       isScrollControlled: true,
       builder: (ctx) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
+        child: ColonneFeuille(mainAxisSize: MainAxisSize.min, children: [
           const Padding(padding: EdgeInsets.fromLTRB(22, 0, 22, 8), child: Text('Ajouter une rubrique', style: Typo.titre)),
           for (final t in kTypesRubriques)
             LigneAction(icone: apparence(t.id).$1, texte: t.nom, detail: t.description, onTap: () => Navigator.pop(ctx, t.id)),
@@ -685,8 +686,9 @@ class _RubriqueVue extends StatelessWidget {
     final choix = await showModalBottomSheet<String>(
       context: context,
       useRootNavigator: true,
+      isScrollControlled: true,
       builder: (ctx) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
+        child: ColonneFeuille(mainAxisSize: MainAxisSize.min, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(22, 0, 22, 8),
             child: Text(e.texte, style: Typo.carte, maxLines: 3, overflow: TextOverflow.ellipsis),

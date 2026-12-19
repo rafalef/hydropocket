@@ -38,6 +38,7 @@ class HydroPocketApp extends StatelessWidget {
     return MaterialApp(
       title: 'HydroPocket',
       debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: messager,
       theme: themeHydro(),
       home: const Coquille(),
     );

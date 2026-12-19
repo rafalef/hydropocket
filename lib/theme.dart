@@ -294,7 +294,12 @@ class Pastille extends StatelessWidget {
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icone != null) ...[Icon(icone, size: 12, color: couleur), const SizedBox(width: 4)],
-        Text(texte, style: TextStyle(color: couleur, fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: 0.2)),
+        Flexible(
+          child: Text(texte,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: couleur, fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: 0.2)),
+        ),
       ]),
     );
   }
@@ -339,8 +344,26 @@ class EcranVide extends StatelessWidget {
 
 // ------------------------------------------------------------------ dialogues
 
+/// Messager global : un message peut partir même si l'écran qui l'a demandé vient de se fermer.
+final messager = GlobalKey<ScaffoldMessengerState>();
+
+/// Colonne d'une feuille du bas : défile si elle dépasse la hauteur de l'écran.
+class ColonneFeuille extends StatelessWidget {
+  const ColonneFeuille(
+      {super.key, required this.children, this.mainAxisSize = MainAxisSize.min, this.crossAxisAlignment = CrossAxisAlignment.center});
+  final List<Widget> children;
+  final MainAxisSize mainAxisSize;
+  final CrossAxisAlignment crossAxisAlignment;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+        child: Column(mainAxisSize: mainAxisSize, crossAxisAlignment: crossAxisAlignment, children: children),
+      );
+}
+
 void annoncer(BuildContext context, String message, {String? action, VoidCallback? onAction}) {
-  final m = ScaffoldMessenger.of(context);
+  final m = messager.currentState;
+  if (m == null) return;
   m.hideCurrentSnackBar();
   m.showSnackBar(SnackBar(
     content: Text(message),
