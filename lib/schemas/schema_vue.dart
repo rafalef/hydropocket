@@ -61,7 +61,7 @@ class _SchemaVueState extends State<SchemaVue> with SingleTickerProviderStateMix
     return FutureBuilder<Schema>(
       future: chargerSchema(widget.id),
       builder: (context, snap) {
-        if (snap.hasError) return const Text('Schéma indisponible.', style: Typo.discret);
+        if (snap.hasError) return Text('Schéma indisponible (${snap.error}).', style: Typo.discret);
         final s = snap.data;
         if (s == null) return const SizedBox(height: 160);
         final etat = _etat ?? s.etats.first.id;

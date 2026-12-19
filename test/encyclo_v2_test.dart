@@ -163,6 +163,8 @@ void main() {
       expect(c.donnees.encyclo['cavitation']!.epinglee, isTrue);
       expect(c.donnees.encyclo['cavitation']!.favori, isTrue);
 
+      await amener(t, find.byKey(const ValueKey('section-schema')));
+      expect(find.textContaining('Schéma indisponible'), findsNothing);
       await amener(t, find.byKey(const ValueKey('schema-dessin')));
       await t.tap(find.text('Niveau aval bas'));
       await t.pumpAndSettle();
