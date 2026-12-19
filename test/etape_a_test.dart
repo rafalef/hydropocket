@@ -219,7 +219,7 @@ void main() {
     expect(find.text('Comprendre une centrale'), findsOneWidget);
     await appuyer(t, find.text('Comprendre une centrale'));
     expect(find.text('Objectifs'.toUpperCase()), findsOneWidget);
-    await appuyer(t, find.text('Puissance et énergie d\u2019un groupe fictif'));
+    await appuyer(t, find.text("Puissance et énergie d'un groupe fictif"));
     expect(find.byKey(const ValueKey('bandeau-fictif')), findsOneWidget);
     await amener(t, find.byKey(const ValueKey('reponse-0')));
     await t.enterText(find.byKey(const ValueKey('reponse-0')), '10');
