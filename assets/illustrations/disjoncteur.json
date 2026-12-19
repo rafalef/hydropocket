@@ -1,0 +1,108 @@
+{
+ "format": "hydropocket-illustration",
+ "version": 1,
+ "id": "disjoncteur",
+ "titre": "Disjoncteur haute tension",
+ "image": "assets/illustrations/disjoncteur.webp",
+ "largeur": 1024,
+ "hauteur": 1536,
+ "origine": "Image générée par ChatGPT sur invite générique, sans texte ; repères ajoutés par HydroPocket.",
+ "reperes": [
+  {
+   "n": 1,
+   "x": 0.19,
+   "y": 0.08,
+   "nom": "Borne de raccordement",
+   "texte": "Plage où se raccorde la ligne ou le jeu de barres d'un côté du disjoncteur.",
+   "fiche": null
+  },
+  {
+   "n": 2,
+   "x": 0.84,
+   "y": 0.1,
+   "nom": "Autre borne",
+   "texte": "Raccordement de l'autre côté : le courant traverse la chambre de coupure d'une borne à l'autre quand les contacts sont fermés.",
+   "fiche": null
+  },
+  {
+   "n": 3,
+   "x": 0.43,
+   "y": 0.14,
+   "nom": "Chambre de coupure",
+   "texte": "Enveloppe étanche remplie de gaz isolant, où les contacts s'ouvrent et où l'arc électrique est éteint.",
+   "fiche": null
+  },
+  {
+   "n": 4,
+   "x": 0.52,
+   "y": 0.08,
+   "nom": "Contact fixe",
+   "texte": "Partie fixe du contact. À l'ouverture, un arc s'établit entre les contacts avant d'être éteint au passage du courant par zéro.",
+   "fiche": null
+  },
+  {
+   "n": 5,
+   "x": 0.52,
+   "y": 0.17,
+   "nom": "Contact mobile",
+   "texte": "Tiré vers le bas par la tige isolante pour ouvrir. Ici les contacts sont ouverts : l'intervalle entre eux isole les deux côtés.",
+   "fiche": null
+  },
+  {
+   "n": 6,
+   "x": 0.63,
+   "y": 0.19,
+   "nom": "Gaz isolant",
+   "texte": "Gaz sous pression (souvent de l'hexafluorure de soufre, SF6) qui isole et souffle l'arc. Sa pression est surveillée : trop basse, le disjoncteur est verrouillé.",
+   "fiche": null
+  },
+  {
+   "n": 7,
+   "x": 0.38,
+   "y": 0.4,
+   "nom": "Colonne isolante",
+   "texte": "Isolateur à ailettes qui tient la chambre sous tension à distance de la terre ; les ailettes allongent le chemin de fuite sous la pluie et la pollution.",
+   "fiche": null
+  },
+  {
+   "n": 8,
+   "x": 0.52,
+   "y": 0.42,
+   "nom": "Tige isolante de manœuvre",
+   "texte": "Transmet le mouvement de la commande, au potentiel de la terre, au contact mobile, sous tension.",
+   "fiche": null
+  },
+  {
+   "n": 9,
+   "x": 0.39,
+   "y": 0.74,
+   "nom": "Ressort de la commande",
+   "texte": "Ressort armé par un moteur : il stocke l'énergie d'une manœuvre rapide, disponible même sans alimentation.",
+   "fiche": null
+  },
+  {
+   "n": 10,
+   "x": 0.55,
+   "y": 0.8,
+   "nom": "Mécanisme de la commande",
+   "texte": "Arbre, cames et leviers qui libèrent le ressort sur ordre d'ouverture ou de fermeture (bobines de déclenchement et d'enclenchement).",
+   "fiche": "logique-securites"
+  },
+  {
+   "n": 11,
+   "x": 0.66,
+   "y": 0.66,
+   "nom": "Contacts auxiliaires",
+   "texte": "Recopient la position du disjoncteur (ouvert ou fermé) pour les automatismes et la signalisation.",
+   "fiche": "automate-es"
+  },
+  {
+   "n": 12,
+   "x": 0.4,
+   "y": 0.9,
+   "nom": "Châssis",
+   "texte": "Support métallique relié à la terre.",
+   "fiche": null
+  }
+ ]
+}
