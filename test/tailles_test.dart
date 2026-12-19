@@ -42,7 +42,15 @@ Donnees exemple() {
 
 Future<void> tout(WidgetTester t) async {
   Future<void> aller(Finder f) async {
-    if (f.evaluate().isEmpty) {
+    bool absent() {
+      try {
+        return f.evaluate().isEmpty;
+      } catch (_) {
+        return true;
+      }
+    }
+
+    if (absent()) {
       final textes = find.byType(Text).evaluate().map((e) => (e.widget as Text).data ?? '').where((x) => x.isNotEmpty).take(25).toList();
       // ignore: avoid_print
       print('Introuvable : $f\nÀ l\u2019écran : $textes\nDéfilables : ${find.byType(Scrollable).evaluate().length}');
@@ -80,9 +88,8 @@ Future<void> tout(WidgetTester t) async {
   await aller(find.text(long).first);
   await aller(find.textContaining('Auscultation des piézomètres').last);
   await defiler();
-  await t.pageBack();
-  await t.pumpAndSettle();
-  await t.pageBack();
+  // Second appui sur l'onglet : retour à sa racine.
+  await t.tap(find.text('Carnet').last);
   await t.pumpAndSettle();
   // Questions et fiche de savoir.
   await aller(find.byTooltip('Plus').first);
