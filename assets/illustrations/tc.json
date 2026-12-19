@@ -1,0 +1,76 @@
+{
+ "format": "hydropocket-illustration",
+ "version": 1,
+ "id": "tc",
+ "titre": "Transformateur de courant (TC) à tore",
+ "image": "assets/illustrations/tc.webp",
+ "largeur": 1024,
+ "hauteur": 1536,
+ "origine": "Image générée par ChatGPT sur invite générique, sans texte ; repères ajoutés par HydroPocket.",
+ "reperes": [
+  {
+   "n": 1,
+   "x": 0.45,
+   "y": 0.44,
+   "nom": "Primaire : la barre",
+   "texte": "Le conducteur principal traverse le tore : il fait office de primaire à une seule spire. Tout le courant de la ligne y passe.",
+   "fiche": null
+  },
+  {
+   "n": 2,
+   "x": 0.47,
+   "y": 0.55,
+   "nom": "Circuit magnétique (tore)",
+   "texte": "Anneau en tôle magnétique qui canalise le champ créé par le courant primaire.",
+   "fiche": null
+  },
+  {
+   "n": 3,
+   "x": 0.66,
+   "y": 0.47,
+   "nom": "Enroulement secondaire",
+   "texte": "Beaucoup de spires de fil fin : le courant secondaire est le courant primaire divisé par le rapport (par exemple 1000 A / 1 A ou 5 A). Il alimente les relais de protection et les mesures.",
+   "fiche": "protection-differentielle"
+  },
+  {
+   "n": 4,
+   "x": 0.7,
+   "y": 0.31,
+   "nom": "Isolation",
+   "texte": "Sépare l'enroulement secondaire, à basse tension, du primaire et de la masse.",
+   "fiche": null
+  },
+  {
+   "n": 5,
+   "x": 0.25,
+   "y": 0.3,
+   "nom": "Enveloppe en résine",
+   "texte": "Enrobe et protège le tore et son enroulement.",
+   "fiche": null
+  },
+  {
+   "n": 6,
+   "x": 0.26,
+   "y": 0.62,
+   "nom": "Bornier secondaire",
+   "texte": "Bornes du secondaire (repérées S1, S2…). Un secondaire de TC ne doit jamais être laissé ouvert en charge : il apparaît alors une surtension dangereuse. On le court-circuite avant toute intervention.",
+   "fiche": "protections-synoptique"
+  },
+  {
+   "n": 7,
+   "x": 0.42,
+   "y": 0.66,
+   "nom": "Presse-étoupe",
+   "texte": "Entrée du câble qui part vers les relais et les appareils de mesure.",
+   "fiche": null
+  },
+  {
+   "n": 8,
+   "x": 0.94,
+   "y": 0.33,
+   "nom": "Fixation de la barre",
+   "texte": "La barre primaire est tenue de part et d'autre ; le tore lui-même ne porte pas le conducteur.",
+   "fiche": null
+  }
+ ]
+}
