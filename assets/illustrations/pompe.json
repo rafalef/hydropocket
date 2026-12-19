@@ -1,0 +1,92 @@
+{
+ "format": "hydropocket-illustration",
+ "version": 1,
+ "id": "pompe",
+ "titre": "Pompe centrifuge",
+ "image": "assets/illustrations/pompe.webp",
+ "largeur": 1536,
+ "hauteur": 1024,
+ "origine": "Image générée par ChatGPT sur invite générique, sans texte ; repères ajoutés par HydroPocket.",
+ "reperes": [
+  {
+   "n": 1,
+   "x": 0.06,
+   "y": 0.46,
+   "nom": "Aspiration",
+   "texte": "L'eau arrive dans l'axe de l'arbre, au centre de la roue (l'« ouïe »). Une pression trop basse à l'aspiration fait caviter la pompe.",
+   "fiche": "cavitation"
+  },
+  {
+   "n": 2,
+   "x": 0.2,
+   "y": 0.56,
+   "nom": "Roue à aubes",
+   "texte": "Tournant vite, elle projette l'eau vers l'extérieur par la force centrifuge : elle lui donne de la vitesse.",
+   "fiche": null
+  },
+  {
+   "n": 3,
+   "x": 0.2,
+   "y": 0.27,
+   "nom": "Volute",
+   "texte": "Carter en colimaçon dont la section s'élargit : l'eau y ralentit et sa vitesse se transforme en pression.",
+   "fiche": null
+  },
+  {
+   "n": 4,
+   "x": 0.27,
+   "y": 0.06,
+   "nom": "Refoulement",
+   "texte": "Sortie de l'eau sous pression vers le circuit.",
+   "fiche": null
+  },
+  {
+   "n": 5,
+   "x": 0.33,
+   "y": 0.5,
+   "nom": "Garniture d'étanchéité",
+   "texte": "Empêche l'eau de fuir le long de l'arbre là où il sort du corps de pompe. Une petite fuite qui augmente signale son usure.",
+   "fiche": null
+  },
+  {
+   "n": 6,
+   "x": 0.5,
+   "y": 0.47,
+   "nom": "Roulements",
+   "texte": "Guident l'arbre et reprennent les efforts de la roue ; leur température et leurs vibrations se surveillent.",
+   "fiche": "vibrations-groupe"
+  },
+  {
+   "n": 7,
+   "x": 0.45,
+   "y": 0.57,
+   "nom": "Corps de paliers",
+   "texte": "Contient les roulements et leur lubrifiant.",
+   "fiche": null
+  },
+  {
+   "n": 8,
+   "x": 0.67,
+   "y": 0.42,
+   "nom": "Accouplement",
+   "texte": "Relie l'arbre de la pompe à celui du moteur en absorbant un léger désalignement.",
+   "fiche": null
+  },
+  {
+   "n": 9,
+   "x": 0.83,
+   "y": 0.3,
+   "nom": "Moteur électrique",
+   "texte": "Entraîne la pompe ; son ventilateur arrière refroidit la carcasse à ailettes.",
+   "fiche": null
+  },
+  {
+   "n": 10,
+   "x": 0.72,
+   "y": 0.82,
+   "nom": "Châssis",
+   "texte": "Socle commun boulonné qui garde pompe et moteur bien alignés.",
+   "fiche": null
+  }
+ ]
+}
