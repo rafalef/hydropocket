@@ -114,6 +114,8 @@ Future<void> tout(WidgetTester t) async {
   // Encyclopédie : domaine au nom long, fiche complète dépliée.
   await t.tap(find.text('Savoir').last);
   await t.pumpAndSettle();
+  await t.drag(find.byType(Scrollable).last, const Offset(0, 5000));
+  await t.pumpAndSettle();
   await aller(find.text('Barrages et auscultation').first);
   await aller(find.text('Pourquoi ausculter un barrage'));
   await aller(find.text('Approfondir'));

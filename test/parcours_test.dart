@@ -15,6 +15,19 @@ const question = 'Pourquoi aère-t-on la roue à charge partielle ?';
 const reponse = 'Pour casser la torche de cavitation et limiter les vibrations.';
 
 Future<void> appuyer(WidgetTester t, Finder f) async {
+  bool absent() {
+    try {
+      return f.evaluate().isEmpty;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  // Élément pas encore construit (plus bas dans la liste) : on défile.
+  for (var i = 0; i < 40 && absent(); i++) {
+    await t.drag(find.byType(Scrollable).last, const Offset(0, -300));
+    await t.pumpAndSettle();
+  }
   await t.ensureVisible(f);
   await t.pumpAndSettle();
   await t.tap(f);
