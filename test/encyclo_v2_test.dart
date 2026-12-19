@@ -166,9 +166,9 @@ void main() {
       await amener(t, find.byKey(const ValueKey('section-schema')));
       expect(find.textContaining('Schéma indisponible'), findsNothing);
       await amener(t, find.byKey(const ValueKey('schema-dessin')));
-      await t.tap(find.text('Niveau aval bas'));
-      await t.pumpAndSettle();
+      await appuyer(t, find.text('Niveau aval bas'));
       expect(find.textContaining('trop basse'), findsOneWidget);
+      await amener(t, find.byKey(const ValueKey('schema-dessin')));
       // Toucher la roue (coordonnées du schéma 170,100).
       final boite = t.getRect(find.byKey(const ValueKey('schema-dessin')));
       final k = boite.width / 360;
