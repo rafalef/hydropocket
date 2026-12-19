@@ -123,7 +123,9 @@ void main() {
 
     // Photo ajoutée depuis la page mission : liée au site et à la fiche, avertissement montré une fois.
     photosAChoisir = ['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='];
-    await appuyer(t, find.descendant(of: find.ancestor(of: find.textContaining('Photos ·'), matching: find.byType(Row)), matching: find.text('Ajouter')));
+    await amener(t, find.textContaining('Photos ·'));
+    await t.tap(find.text('Ajouter').first); // la section Photos précède Repères et Contacts
+    await t.pumpAndSettle();
     await t.tap(find.text('J’ai compris'));
     await t.pumpAndSettle();
     final p = c.donnees.photos.single;
