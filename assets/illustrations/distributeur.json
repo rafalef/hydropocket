@@ -1,0 +1,116 @@
+{
+ "format": "hydropocket-illustration",
+ "version": 1,
+ "id": "distributeur",
+ "titre": "Distributeur et roue Francis",
+ "image": "assets/illustrations/distributeur.webp",
+ "largeur": 1536,
+ "hauteur": 1024,
+ "origine": "Image générée par ChatGPT sur invite générique, sans texte ; repères ajoutés par HydroPocket.",
+ "reperes": [
+  {
+   "n": 1,
+   "x": 0.49,
+   "y": 0.06,
+   "nom": "Arbre",
+   "texte": "Arbre vertical qui transmet le couple de la roue à l'alternateur.",
+   "fiche": null
+  },
+  {
+   "n": 2,
+   "x": 0.51,
+   "y": 0.17,
+   "nom": "Palier guide de turbine",
+   "texte": "Guide l'arbre juste au-dessus du couvercle, sur un film d'huile.",
+   "fiche": "paliers-hydrodynamiques"
+  },
+  {
+   "n": 3,
+   "x": 0.06,
+   "y": 0.48,
+   "nom": "Bâche spirale",
+   "texte": "Répartit l'eau tout autour de la roue. Sa section diminue le long du tour pour garder une vitesse d'eau à peu près constante.",
+   "fiche": "turbine-francis"
+  },
+  {
+   "n": 4,
+   "x": 0.15,
+   "y": 0.38,
+   "nom": "Aubes fixes (avant-distributeur)",
+   "texte": "Entretoises profilées entre le haut et le bas de la bâche : elles tiennent la structure et orientent l'eau vers les directrices.",
+   "fiche": "turbine-francis"
+  },
+  {
+   "n": 5,
+   "x": 0.33,
+   "y": 0.5,
+   "nom": "Directrices",
+   "texte": "Aubes mobiles qui règlent le débit et l'angle d'entrée de l'eau dans la roue. Toutes pivotent ensemble ; fermées, elles coupent l'eau.",
+   "fiche": "turbine-francis"
+  },
+  {
+   "n": 6,
+   "x": 0.47,
+   "y": 0.42,
+   "nom": "Cercle de vannage",
+   "texte": "Grand anneau qui fait pivoter toutes les directrices du même angle, poussé par les servomoteurs.",
+   "fiche": "centrale-huile-regulation"
+  },
+  {
+   "n": 7,
+   "x": 0.37,
+   "y": 0.36,
+   "nom": "Leviers et biellettes",
+   "texte": "Un levier par directrice, relié au cercle par une biellette. Sur beaucoup de turbines, une pièce fusible protège une directrice bloquée par un corps étranger.",
+   "fiche": "turbine-francis"
+  },
+  {
+   "n": 8,
+   "x": 0.84,
+   "y": 0.13,
+   "nom": "Servomoteur de vannage",
+   "texte": "Vérin hydraulique alimenté par la centrale d'huile : il ouvre ou ferme le vannage selon les ordres de la régulation.",
+   "fiche": "centrale-huile-regulation"
+  },
+  {
+   "n": 9,
+   "x": 0.66,
+   "y": 0.31,
+   "nom": "Bielle du servomoteur",
+   "texte": "Transmet la poussée du servomoteur au cercle de vannage.",
+   "fiche": "centrale-huile-regulation"
+  },
+  {
+   "n": 10,
+   "x": 0.4,
+   "y": 0.3,
+   "nom": "Couvercle de turbine",
+   "texte": "Ferme le dessus de la turbine et porte le distributeur ; il supporte la pression de l'eau.",
+   "fiche": "turbine-francis"
+  },
+  {
+   "n": 11,
+   "x": 0.48,
+   "y": 0.6,
+   "nom": "Aubes de la roue Francis",
+   "texte": "L'eau entre par la périphérie, cède son énergie aux aubes courbes et ressort vers le bas au centre.",
+   "fiche": "turbine-francis"
+  },
+  {
+   "n": 12,
+   "x": 0.47,
+   "y": 0.65,
+   "nom": "Ceinture de la roue",
+   "texte": "Anneau inférieur qui relie les aubes ; la couronne les tient en haut.",
+   "fiche": "turbine-francis"
+  },
+  {
+   "n": 13,
+   "x": 0.5,
+   "y": 0.88,
+   "nom": "Aspirateur",
+   "texte": "Ralentit l'eau à la sortie de la roue et récupère une partie de son énergie cinétique. C'est là que se forme la torche à charge partielle.",
+   "fiche": "vibrations-groupe"
+  }
+ ]
+}

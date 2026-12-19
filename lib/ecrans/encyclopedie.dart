@@ -439,9 +439,13 @@ class _EncycloFichePageState extends State<EncycloFichePage> {
               ], icone: Icons.chat_bubble_outline_rounded),
               if (f.role.isNotEmpty)
                 _section('Rôle dans la centrale', [Text(f.role, style: Typo.corps.copyWith(fontSize: 14.5))], icone: Icons.factory_outlined, couleur: kBleu),
-              if (f.illustration != null)
-                _section('Illustration', [IllustrationVue(f.illustration!, ficheCourante: f.id, ouvrirFiche: _ouvrir)],
-                    icone: Icons.image_outlined, key: const ValueKey('section-illustration')),
+              if (f.illustrations.isNotEmpty)
+                _section(f.illustrations.length > 1 ? 'Illustrations' : 'Illustration', [
+                  for (final (i, il) in f.illustrations.indexed) ...[
+                    if (i > 0) const SizedBox(height: 16),
+                    IllustrationVue(il, key: ValueKey('illustration-$il'), ficheCourante: f.id, ouvrirFiche: _ouvrir),
+                  ],
+                ], icone: Icons.image_outlined, key: const ValueKey('section-illustration')),
               for (final id in f.simulateurs)
                 if (kSimulateurs[id] != null)
                   _section('Simulateur · ${kSimulateurs[id]!.$1.titre}', [kSimulateurs[id]!.$2()], icone: Icons.tune_rounded, couleur: kViolet, key: ValueKey('section-sim-$id')),

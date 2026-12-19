@@ -107,6 +107,7 @@ class FicheEncyclo {
         },
         schema = j['schema'] as String?,
         illustration = j['illustration'] as String?,
+        illustrations = List<String>.from((j['illustrations'] as List?) ?? [if (j['illustration'] != null) j['illustration']]),
         simulateurs = List<String>.from((j['simulateurs'] as List?) ?? const []),
         affirmations = [for (final a in (j['affirmations'] as List?) ?? const []) Affirmation.fromJson(Map<String, dynamic>.from(a as Map))];
 
@@ -131,6 +132,8 @@ class FicheEncyclo {
   final StatutTechnique statut;
   final String? schema;
   final String? illustration;
+  /// Toutes les planches de la fiche, la principale en premier.
+  final List<String> illustrations;
   final List<String> simulateurs;
   final List<Affirmation> affirmations;
 

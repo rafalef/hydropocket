@@ -128,11 +128,12 @@ void main() {
       }
       expect(File('assets/illustrations/francis.webp').lengthSync(), lessThan(300 * 1024));
       expect(Encyclopedie.parId('turbine-francis')!.illustration, 'francis');
+      expect(Encyclopedie.parId('turbine-francis')!.illustrations, ['francis', 'distributeur']);
     });
 
     test('toutes les illustrations : repères valides, fiches existantes, images légères', () {
-      final ids = {for (final f in Encyclopedie.fiches) if (f.illustration != null) f.illustration!};
-      expect(ids, containsAll(['francis', 'transformateur', 'accumulateur', 'pivot', 'alternateur']));
+      final ids = {for (final f in Encyclopedie.fiches) ...f.illustrations};
+      expect(ids, containsAll(['francis', 'transformateur', 'accumulateur', 'pivot', 'alternateur', 'distributeur']));
       for (final id in ids) {
         final il = Illustration.fromJson(jsonDecode(File('assets/illustrations/$id.json').readAsStringSync()) as Map<String, dynamic>);
         expect(il.reperes.map((r) => r.n).toSet().length, il.reperes.length, reason: id);
@@ -281,6 +282,7 @@ void main() {
     addTearDown(t.view.reset);
     await coffre();
     await t.runAsync(() => chargerIllustration('francis'));
+    await t.runAsync(() => chargerIllustration('distributeur'));
     await t.pumpWidget(MaterialApp(home: EncycloFichePage(Encyclopedie.parId('turbine-francis')!)));
     await t.pumpAndSettle();
     await appuyer(t, find.byKey(const ValueKey('repere-15')));
