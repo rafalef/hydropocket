@@ -40,8 +40,21 @@ void main() {
       expect(fiche('statisme'), contains('Pn / s'));
       expect(fiche('turbine-francis'), contains('0,98 MW'));
       expect(fiche('transformateur-groupe'), contains('ODAF'));
-      expect(fiche('refroidissement'), contains('1,5 à 2 %'));
-      expect(fiche('freinage-groupe'), contains('15 à 30 %'));
+      expect(fiche('refroidissement'), contains('supérieur à 98 %'));
+      expect(fiche('freinage-groupe'), contains('30 %'));
+    });
+
+    test('lot 2 : valeurs non sourcées retirées ou corrigées', () {
+      expect(fiche('freinage-groupe'), isNot(contains('6 à 8 bar')));
+      expect(fiche('freinage-groupe'), isNot(contains('15 à 30 %')));
+      expect(fiche('centrale-huile-regulation'), contains('250 bar'));
+      expect(fiche('vibrations-groupe'), contains('0,2 à 0,4'));
+      expect(fiche('paliers-hydrodynamiques'), contains('une centaine de micromètres'));
+      for (final id in ['paliers-hydrodynamiques', 'pivot-butee', 'vibrations-groupe', 'centrale-huile-regulation', 'refroidissement', 'freinage-groupe']) {
+        final f = Encyclopedie.parId(id)!;
+        expect(f.affirmations.where((a) => a.verifiee).length, greaterThanOrEqualTo(2), reason: id);
+        expect(f.sources, isNotEmpty, reason: id);
+      }
     });
 
     test('exemples des formules recalculés avec les calculateurs', () {

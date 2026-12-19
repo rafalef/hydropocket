@@ -44,6 +44,22 @@ SOURCES = {
  "senat-2022": {"titre": "Question écrite de M. Jean Sol sur le débit réservé, et sa réponse", "auteur": "Sénat", "annee": "2022", "url": "https://www.senat.fr/questions/base/2022/qSEQ220701451.html", "acces": "ouvert"},
  "wiki-gray": {"titre": "Code de Gray", "auteur": "Wikipédia (français)", "annee": "consulté en décembre 2026", "url": "https://fr.wikipedia.org/wiki/Code_de_Gray", "acces": "ouvert"},
  "control-com": {"titre": "ANSI/IEEE Function Number Codes", "auteur": "Control.com (Lessons In Industrial Instrumentation, T. Kuphaldt)", "annee": "s. d.", "url": "https://control.com/textbook/electric-power-measurement-and-control/ansiieee-function-number-codes/", "acces": "ouvert"},
+ "core-paliers": {"titre": "Thèse sur les paliers hydrodynamiques de groupes turbo-alternateurs (archive ouverte CORE n° 33523185)", "auteur": "CORE", "annee": "s. d.", "url": "https://core.ac.uk/download/33523185.pdf", "acces": "ouvert"},
+ "mi-2013-poches": {"titre": "Modélisation numérique de poches de soulèvement hydrostatique dans les paliers hydrodynamiques à patins oscillants fortement chargés", "auteur": "Mechanics & Industry", "annee": "2013", "url": "https://www.mechanics-industry.org/articles/meca/pdf/2013/05/mi100129.pdf", "acces": "ouvert"},
+ "mostefa-2019": {"titre": "Contribution à l'étude de l'effet thermique, application à une butée à patins oscillants", "auteur": "Mostefa et al. (Zenodo 3446399)", "annee": "2019", "url": "https://zenodo.org/records/3446399", "acces": "ouvert"},
+ "ti-vibration": {"titre": "Analyse vibratoire, module 3.1 : balourd, signature spectrale", "auteur": "Travail-Industrie (formation en ligne)", "annee": "2026", "url": "https://travail-industrie.com/nos-formations/analyse-vibratoire/module/3/chapitre/1", "acces": "ouvert"},
+ "fluke-vib": {"titre": "Surveillance vibratoire, partie 4 : déséquilibre, désalignement, desserrage, roulements", "auteur": "Fluke", "annee": "s. d.", "url": "https://www.fluke.com/fr-ch/apprendre/blog/alignement/understanding-vibration-monitoring-common-faults-part-4", "acces": "ouvert"},
+ "eduscol-vib": {"titre": "Analyse vibratoire, TP1 : mesure du balourd (éléments de correction)", "auteur": "Eduscol STI", "annee": "s. d.", "url": "https://eduscol.education.fr/sti/sites/eduscol.education.fr.sti/files/ressources/pedagogiques/16376/16376-tp-1-elements-de-correction-analyse-vibratoire-balourd.pdf", "acces": "ouvert"},
+ "nicolet-2010": {"titre": "On the upper part load vortex rope in Francis turbine: experimental investigation (IOP Conf. Ser. EES 12 012053)", "auteur": "C. Nicolet, A. Zobeiri, P. Maruzewski, F. Avellan", "annee": "2010", "url": "https://infoscience.epfl.ch/record/255336", "acces": "ouvert"},
+ "favrel-pvc": {"titre": "Space and time reconstruction of the precessing vortex core in Francis turbine draft tube by 2D-PIV", "auteur": "A. Favrel et al., EPFL", "annee": "s. d.", "url": "https://infoscience.epfl.ch/record/231257", "acces": "ouvert"},
+ "us4683718": {"titre": "Brevet US 4 683 718 — Method and apparatus for monitoring hydro turbine plants", "auteur": "USPTO", "annee": "1987", "url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4683718", "acces": "ouvert"},
+ "voith-hycon": {"titre": "HyCon Go — système de régulation hydraulique (page produit)", "auteur": "Voith Hydro", "annee": "consulté en décembre 2026", "url": "https://voith.com/corp-en/products-services/hydropower-components/automation/hycon-go.html", "acces": "ouvert"},
+ "ge-opu": {"titre": "Oil pressure unit (page produit)", "auteur": "GE Vernova", "annee": "consulté en décembre 2026", "url": "https://www.ge.com/renewableenergy/hydro-power/large-hydropower-solutions/control-systems/oil-pressure-unit", "acces": "ouvert"},
+ "andritz-hpu": {"titre": "Turbine governor and hydraulic power unit (page produit)", "auteur": "Andritz Hydro", "annee": "consulté en décembre 2026", "url": "https://andritz.com/products-en/products/automation-hydropower/turbine-governor-hydraulic-power-unit", "acces": "ouvert"},
+ "us4720666": {"titre": "Brevet US 4 720 666 — Electric braking apparatus for brushless excitation system generator", "auteur": "USPTO", "annee": "1988", "url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4720666", "acces": "ouvert"},
+ "doc-freinage-elec": {"titre": "Information on electrical braking (document de fabricant LA 2675EN, diffusé sur Scribd)", "auteur": "Fabricant non précisé", "annee": "s. d.", "url": "https://es.scribd.com/document/290953370/Information-on-Electrical-Braking", "acces": "ouvert"},
+ "ets-sabourin-dd": {"titre": "ENR811 Hydraulique et hydroélectricité : les enjeux du développement durable (notes de cours, licence CC BY 4.0)", "auteur": "M. Sabourin, ÉTS Montréal", "annee": "2021", "url": "https://ena.etsmtl.ca/pluginfile.php/1364223/mod_resource/content/1/15.2_PubPapier.pdf", "acces": "ouvert"},
+ "spunei-2025": {"titre": "Study on determining the efficiency of a high-power hydrogenerator using the calorimetric method (Energies 18, 4813)", "auteur": "E. Spunei et al.", "annee": "2025", "url": "https://www.mdpi.com/1996-1073/18/18/4813", "acces": "ouvert"},
  "franc-michel": {"titre": "Fundamentals of Cavitation (ISBN 978-1-4020-2232-6)", "auteur": "J.-P. Franc, J.-M. Michel", "annee": "Kluwer, 2004", "url": "", "acces": "ouvrage, non consulté ici"},
  "avellan-2004": {"titre": "Introduction to Cavitation in Hydraulic Machinery", "auteur": "F. Avellan, EPFL", "annee": "2004", "url": "https://infoscience.epfl.ch/record/254965", "acces": "ouvert, texte intégral non consulté ici"},
 }
@@ -53,6 +69,26 @@ def A(texte, type, etat, *refs):
 
 # Textes modifiés lors de la vérification (remplacements exacts dans les fiches générées).
 CORRECTIONS = {
+ "paliers-hydrodynamiques": {
+  "Épaisseur du film d'huile : quelques dizaines de micromètres.": "Épaisseur du film d'huile : de quelques dizaines à une centaine de micromètres.",
+  "il flotte sur un film de quelques dizaines de micromètres.": "il flotte sur un film de quelques dizaines à une centaine de micromètres.",
+ },
+ "vibrations-groupe": {
+  "Désalignement, frottement : harmoniques de la rotation (2 ×, 3 ×…).": "Désalignement : composante à 2 × la rotation en radial, et à 1 × en axial.",
+  "qui tourne à une fraction de la vitesse du groupe": "qui tourne à 0,2 à 0,4 fois la fréquence de rotation du groupe",
+ },
+ "centrale-huile-regulation": {
+  "Pressions de service courantes : quelques dizaines de bar (40 à 160 bar selon les installations).": "Pressions de service : de quelques dizaines à 250 bar selon les fabricants et les installations.",
+ },
+ "refroidissement": {
+  "Un alternateur perd typiquement 1,5 à 2 % de sa puissance en chaleur : pour un groupe de 50 MW, c'est près d'un mégawatt à évacuer en continu, d'où des débits d'eau importants.": "Un alternateur hydraulique a un rendement supérieur à 98 % : moins de 2 % de sa puissance part en chaleur. Pour un groupe de 50 MW, cela fait jusqu'à un mégawatt à évacuer en continu, d'où des débits d'eau importants.",
+ },
+ "freinage-groupe": {
+  "Les freins, souvent pneumatiques, l'arrêtent": "Les freins mécaniques l'arrêtent",
+  "Les freins s'appliquent sous une vitesse seuil propre à chaque groupe (ordre de grandeur courant : 15 à 30 % de la vitesse nominale).": "Les freins mécaniques ne s'appliquent qu'à basse vitesse, en général sous 30 % environ de la vitesse nominale ; le seuil exact est propre à chaque groupe.",
+  "Air comprimé des freins : souvent quelques bar (de l'ordre de 6 à 8 bar).": "Un groupe lent stocke une très grande énergie de rotation : freiner trop tôt l'enverrait en chaleur dans les garnitures.",
+  "Les freins servent aussi à maintenir le rotor immobile, ou de vérins de levage sur certains groupes : un usage encadré par les consignes.": "Certains groupes utilisent un freinage électrique, et gardent le freinage mécanique pour la fin de l'arrêt ou les arrêts d'urgence.",
+ },
  "cavitation": {
   "Elle apparaît là où la vitesse est élevée et la pression basse : sortie de roue, faces des aubes.": "Elle apparaît là où la pression locale est la plus basse : par exemple au bord d'attaque ou à la sortie des aubes de la roue, et dans les tourbillons sous la roue.",
   "Signes : bruit de « gravier », vibrations, baisse de rendement, érosion en « nid d'abeille ».": "Signes : bruit, vibrations, baisse de rendement, érosion du métal.",
@@ -195,6 +231,44 @@ AFFIRMATIONS = {
   A("Codes IEEE C37.2 : 24 V/Hz, 27 minimum de tension, 32 puissance directionnelle, 40 perte d'excitation, 46 déséquilibre, 49 thermique, 50/51 surintensité, 59 maximum de tension, 64 terre, 64R/64F masse rotor, 76 surintensité continue, 78 perte de synchronisme, 81 fréquence, 87G/87T différentielles alternateur et transformateur.", "valeur", "verifiee2", ("wiki-ansi", "liste des numéros"), ("ge-ansi", "liste des numéros")),
   A("Un même appareil de protection assure souvent plusieurs fonctions.", "fonctionnement", "verifiee", ("control-com", "« multiple functions performed by a single device »")),
   A("Chaque protection voit la zone délimitée par ses transformateurs de mesure ; les différentielles ne voient que leur zone, le maximum de courant voit plus large et sert de secours.", "fonctionnement", "a_verifier"),
+ ],
+
+ "paliers-hydrodynamiques": [
+  A("La pression dans le film vient du mouvement relatif de l'arbre par rapport au coussinet (coin d'huile).", "fonctionnement", "verifiee", ("core-paliers", "introduction")),
+  A("Le film d'huile porteur mesure de quelques dizaines à une centaine de micromètres.", "valeur", "verifiee", ("core-paliers", "introduction : film d'une centaine de micromètres sous 2 000 kN")),
+  A("Au démarrage et à basse vitesse, les paliers des lignes d'arbre lourdes ont besoin d'une pression hydrostatique pour garder un film suffisant.", "fonctionnement", "verifiee", ("mi-2013-poches", "résumé")),
+  A("Métal antifriction à base d'étain ; température des patins comme premier indicateur ; échauffement par cisaillement de l'huile ; huile refroidie par l'eau.", "fonctionnement", "a_verifier"),
+ ],
+ "pivot-butee": [
+  A("Le pivot est une butée hydrodynamique à patins oscillants, dont la portance vient du film d'huile.", "fonctionnement", "verifiee", ("mostefa-2019", "introduction")),
+  A("Au démarrage et à basse vitesse, une alimentation hydrostatique (injection d'huile sous pression) assure le film sur les lignes d'arbre lourdes.", "fonctionnement", "verifiee", ("mi-2013-poches", "résumé")),
+  A("La charge comprend le poids des parties tournantes et la poussée hydraulique ; de quelques centaines à plus de mille tonnes sur les grands groupes.", "valeur", "a_verifier"),
+ ],
+ "vibrations-groupe": [
+  A("Un balourd se traduit par une vibration dominante à la fréquence de rotation (1 ×).", "relation", "verifiee2", ("ti-vibration", "module 3.1"), ("fluke-vib", "section déséquilibre")),
+  A("Un désalignement se traduit par une composante à 2 × en radial et à 1 × en axial.", "relation", "verifiee", ("fluke-vib", "section désalignement")),
+  A("La torche de charge partielle tourne à 0,2 à 0,4 fois la fréquence de rotation et crée des pulsations de pression.", "valeur", "verifiee2", ("nicolet-2010", "résumé"), ("favrel-pvc", "introduction")),
+  A("La vibration des paliers se mesure notamment en vitesse vibratoire (mm/s).", "fonctionnement", "verifiee", ("eduscol-vib", "TP1, mesure en mm/s RMS")),
+  A("300 tr/min correspondent à 5 Hz.", "valeur", "demontree"),
+  A("Origine électrique : la vibration apparaît ou varie avec l'excitation.", "fonctionnement", "a_verifier"),
+ ],
+ "centrale-huile-regulation": [
+  A("Une centrale d'huile comprend une bâche, des pompes, des distributeurs et des accumulateurs à azote.", "fonctionnement", "verifiee2", ("voith-hycon", "description de l'unité hydraulique"), ("andritz-hpu", "composition de l'unité")),
+  A("Les pompes maintiennent la pression de l'accumulateur ; en cas de perte d'alimentation, l'huile accumulée ferme le vannage.", "fonctionnement", "verifiee", ("us4683718", "description")),
+  A("Pressions de service : de quelques dizaines jusqu'à 250 bar selon les fabricants.", "valeur", "verifiee2", ("ge-opu", "10 à 250 bar"), ("andritz-hpu", "jusqu'à 250 bar")),
+  A("La propreté de l'huile est vitale pour les distributeurs ; les seuils de pression basse déclenchent alarmes puis arrêt.", "fonctionnement", "a_verifier"),
+ ],
+ "freinage-groupe": [
+  A("Le freinage mécanique presse des garnitures sur une piste du rotor ; il n'est pas utilisé à vitesse élevée (30 à 100 % de la vitesse nominale) à cause de l'échauffement.", "fonctionnement", "verifiee", ("doc-freinage-elec", "§ freinage mécanique")),
+  A("À basse vitesse, la lubrification propre des paliers devient insuffisante.", "fonctionnement", "verifiee", ("doc-freinage-elec", "introduction")),
+  A("Un groupe lent stocke une grande énergie de rotation ; le frein mécanique chauffe et s'use, d'où l'usage d'un freinage électrique sur certains groupes.", "fonctionnement", "verifiee2", ("us4720666", "description"), ("doc-freinage-elec", "§ freinage électrique")),
+  A("Poussière de garnitures ou temps d'arrêt qui s'allonge comme signes de terrain.", "fonctionnement", "a_verifier"),
+ ],
+ "refroidissement": [
+  A("Puissance évacuée par l'eau : P = débit massique × capacité thermique × échauffement.", "relation", "demontree"),
+  A("Un alternateur hydraulique a un rendement supérieur à 98 % : ses pertes (moins de 2 %) partent en chaleur.", "valeur", "verifiee", ("ets-sabourin-dd", "§ 1, efficacité énergétique et environnementale")),
+  A("Les pertes de l'alternateur sont évacuées par l'eau de réfrigération, au point qu'on peut mesurer le rendement par la chaleur absorbée par cette eau (méthode calorimétrique).", "fonctionnement", "verifiee", ("spunei-2025", "résumé")),
+  A("Effets des crues sur les filtres ; consommateurs du circuit ; échauffement de l'eau de quelques degrés.", "fonctionnement", "a_verifier"),
  ],
 
 }
