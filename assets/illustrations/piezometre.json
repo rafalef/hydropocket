@@ -1,0 +1,92 @@
+{
+ "format": "hydropocket-illustration",
+ "version": 1,
+ "id": "piezometre",
+ "titre": "Piézomètre sous un barrage poids",
+ "image": "assets/illustrations/piezometre.webp",
+ "largeur": 1536,
+ "hauteur": 1024,
+ "origine": "Image générée par ChatGPT sur invite générique, sans texte ; repères ajoutés par HydroPocket.",
+ "reperes": [
+  {
+   "n": 1,
+   "x": 0.13,
+   "y": 0.4,
+   "nom": "Retenue",
+   "texte": "Niveau amont : c'est lui qui pousse l'eau à s'infiltrer sous le barrage.",
+   "fiche": null
+  },
+  {
+   "n": 2,
+   "x": 0.42,
+   "y": 0.45,
+   "nom": "Barrage poids",
+   "texte": "Résiste à la poussée de l'eau par son propre poids. La sous-pression sous sa base le soulage d'autant : on la surveille de près.",
+   "fiche": null
+  },
+  {
+   "n": 3,
+   "x": 0.31,
+   "y": 0.82,
+   "nom": "Voile d'injection",
+   "texte": "Rideau de coulis injecté dans le rocher sous le pied amont : il freine les infiltrations et fait chuter la pression.",
+   "fiche": "auscultation-principes"
+  },
+  {
+   "n": 4,
+   "x": 0.375,
+   "y": 0.57,
+   "nom": "Galerie de visite",
+   "texte": "Galerie dans le barrage d'où l'on relève piézomètres et débits de drains.",
+   "fiche": null
+  },
+  {
+   "n": 5,
+   "x": 0.42,
+   "y": 0.7,
+   "nom": "Drains",
+   "texte": "Forages qui collectent l'eau infiltrée et la font sortir dans la galerie : ils abaissent la sous-pression. Leur débit se mesure au chrono et au récipient.",
+   "fiche": null
+  },
+  {
+   "n": 6,
+   "x": 0.52,
+   "y": 0.63,
+   "nom": "Tube piézométrique",
+   "texte": "Tube foré depuis la galerie jusqu'au rocher de fondation.",
+   "fiche": null
+  },
+  {
+   "n": 7,
+   "x": 0.52,
+   "y": 0.75,
+   "nom": "Niveau dans le tube",
+   "texte": "Il indique la pression de l'eau au pied du tube. Grâce au voile et aux drains, il reste bien plus bas que la retenue, proche de l'aval. Une remontée durable est à signaler.",
+   "fiche": null
+  },
+  {
+   "n": 8,
+   "x": 0.49,
+   "y": 0.93,
+   "nom": "Crépine",
+   "texte": "Partie percée en bas du tube : elle laisse entrer l'eau du rocher à l'endroit qu'on veut mesurer.",
+   "fiche": null
+  },
+  {
+   "n": 9,
+   "x": 0.89,
+   "y": 0.66,
+   "nom": "Aval",
+   "texte": "Niveau d'eau en pied de barrage.",
+   "fiche": null
+  },
+  {
+   "n": 10,
+   "x": 0.75,
+   "y": 0.85,
+   "nom": "Fondation rocheuse",
+   "texte": "Rocher fissuré où l'eau circule ; c'est sa pression qui est mesurée.",
+   "fiche": null
+  }
+ ]
+}

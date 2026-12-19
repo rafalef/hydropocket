@@ -62,7 +62,7 @@ for f in F:
         assert os.path.getsize(os.path.join(dossier, f['schema'] + '.json')) < 60_000
 for f in F:
     ILLU = {'alternateur-synchrone': ['alternateur', 'excitation'], 'reglage-tension-reactif': ['excitation'], 'turbine-francis': ['francis', 'distributeur', 'aeration'], 'transformateur-groupe': ['transformateur'],
-            'centrale-huile-regulation': ['centrale-huile', 'accumulateur', 'verin'], 'pivot-butee': ['pivot'], 'sequences-demarrage-arret': ['robinet', 'papillon'], 'couplage-synchronisation': ['disjoncteur'], 'protections-synoptique': ['disjoncteur', 'tc', 'tt'], 'refroidissement': ['echangeur', 'pompe'], 'freinage-groupe': ['freinage'], 'vibrations-groupe': ['aeration'], 'capteurs-pression-niveau': ['pressostat'], 'pt100': ['pt100'], 'protection-differentielle': ['tc']}
+            'centrale-huile-regulation': ['centrale-huile', 'accumulateur', 'verin'], 'pivot-butee': ['pivot'], 'sequences-demarrage-arret': ['robinet', 'papillon'], 'couplage-synchronisation': ['disjoncteur'], 'protections-synoptique': ['disjoncteur', 'tc', 'tt'], 'refroidissement': ['echangeur', 'pompe'], 'freinage-groupe': ['freinage'], 'vibrations-groupe': ['aeration'], 'capteurs-pression-niveau': ['pressostat'], 'pt100': ['pt100'], 'piezometres': ['piezometre'], 'protection-differentielle': ['tc']}
     if f['id'] in ILLU:
         f['illustration'] = ILLU[f['id']][0]
         f['illustrations'] = ILLU[f['id']]
