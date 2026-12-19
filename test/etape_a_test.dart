@@ -132,7 +132,7 @@ void main() {
 
     test('toutes les illustrations : repères valides, fiches existantes, images légères', () {
       final ids = {for (final f in Encyclopedie.fiches) if (f.illustration != null) f.illustration!};
-      expect(ids, containsAll(['francis', 'transformateur', 'accumulateur', 'pivot']));
+      expect(ids, containsAll(['francis', 'transformateur', 'accumulateur', 'pivot', 'alternateur']));
       for (final id in ids) {
         final il = Illustration.fromJson(jsonDecode(File('assets/illustrations/$id.json').readAsStringSync()) as Map<String, dynamic>);
         expect(il.reperes.map((r) => r.n).toSet().length, il.reperes.length, reason: id);

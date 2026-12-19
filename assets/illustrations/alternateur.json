@@ -1,0 +1,116 @@
+{
+ "format": "hydropocket-illustration",
+ "version": 1,
+ "id": "alternateur",
+ "titre": "Alternateur synchrone vertical",
+ "image": "assets/illustrations/alternateur.webp",
+ "largeur": 1024,
+ "hauteur": 1536,
+ "origine": "Image générée par ChatGPT sur invite générique, sans texte ; repères ajoutés par HydroPocket.",
+ "reperes": [
+  {
+   "n": 1,
+   "x": 0.47,
+   "y": 0.1,
+   "nom": "Bagues collectrices",
+   "texte": "Anneaux montés sur l'arbre : des balais fixes frottent dessus pour amener le courant continu d'excitation à la roue polaire. Une excitation sans balais les remplace par une excitatrice et des diodes tournantes.",
+   "fiche": "alternateur-synchrone"
+  },
+  {
+   "n": 2,
+   "x": 0.64,
+   "y": 0.12,
+   "nom": "Balais et liaisons d'excitation",
+   "texte": "Balais en appui sur les bagues et câbles qui les relient au système d'excitation. Ils s'usent et produisent de la poussière : ils se surveillent.",
+   "fiche": "alternateur-synchrone"
+  },
+  {
+   "n": 3,
+   "x": 0.51,
+   "y": 0.22,
+   "nom": "Palier guide supérieur",
+   "texte": "Guide l'arbre radialement sur un film d'huile (ambre). Sa température se suit en continu.",
+   "fiche": "paliers-hydrodynamiques"
+  },
+  {
+   "n": 4,
+   "x": 0.5,
+   "y": 0.31,
+   "nom": "Croisillon de la roue polaire",
+   "texte": "Moyeu à bras qui relie l'arbre à la jante portant les pôles et transmet le couple.",
+   "fiche": "alternateur-synchrone"
+  },
+  {
+   "n": 5,
+   "x": 0.53,
+   "y": 0.47,
+   "nom": "Pôle saillant et sa bobine",
+   "texte": "Chaque pôle porte une bobine parcourue par le courant continu d'excitation : elle crée le champ magnétique tournant. Une machine lente a beaucoup de pôles : n = 60 × f / p.",
+   "fiche": "alternateur-synchrone"
+  },
+  {
+   "n": 6,
+   "x": 0.79,
+   "y": 0.45,
+   "nom": "Entrefer",
+   "texte": "Fin espace régulier entre les pôles et le stator, que traverse le champ magnétique. Un entrefer inégal crée un déséquilibre magnétique et des vibrations.",
+   "fiche": "vibrations-groupe"
+  },
+  {
+   "n": 7,
+   "x": 0.15,
+   "y": 0.45,
+   "nom": "Circuit magnétique du stator",
+   "texte": "Empilage de tôles feuilletées et isolées entre elles, pour limiter les pertes par courants de Foucault. Les encoches côté entrefer reçoivent les barres de l'enroulement.",
+   "fiche": "alternateur-synchrone"
+  },
+  {
+   "n": 8,
+   "x": 0.3,
+   "y": 0.59,
+   "nom": "Têtes de bobines du stator",
+   "texte": "Partie de l'enroulement statorique qui dépasse du paquet de tôles, où les barres se raccordent entre elles. C'est dans l'enroulement statorique que naît la tension produite.",
+   "fiche": "alternateur-synchrone"
+  },
+  {
+   "n": 9,
+   "x": 0.06,
+   "y": 0.4,
+   "nom": "Carcasse du stator",
+   "texte": "Structure qui porte le circuit magnétique et reprend les efforts, dont le couple de réaction.",
+   "fiche": null
+  },
+  {
+   "n": 10,
+   "x": 0.83,
+   "y": 0.77,
+   "nom": "Réfrigérant air-eau",
+   "texte": "L'air qui a traversé la machine se refroidit au contact de tubes parcourus par l'eau, puis retourne dans l'alternateur. Il évacue les pertes, moins de 2 % de la puissance.",
+   "fiche": "refroidissement"
+  },
+  {
+   "n": 11,
+   "x": 0.06,
+   "y": 0.66,
+   "nom": "Circuit d'eau de réfrigération",
+   "texte": "Alimente les réfrigérants. Un débit qui baisse se voit d'abord sur les températures.",
+   "fiche": "refroidissement"
+  },
+  {
+   "n": 12,
+   "x": 0.51,
+   "y": 0.7,
+   "nom": "Palier guide inférieur",
+   "texte": "Second palier guide, sous la roue polaire. Le pivot qui porte le poids du groupe n'est pas représenté ici.",
+   "fiche": "pivot-butee"
+  },
+  {
+   "n": 13,
+   "x": 0.5,
+   "y": 0.6,
+   "nom": "Arbre",
+   "texte": "Arbre vertical qui relie la turbine à la roue polaire et transmet le couple.",
+   "fiche": null
+  }
+ ]
+}

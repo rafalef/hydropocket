@@ -61,7 +61,7 @@ for f in F:
             assert set(fo.get('etats', [])) <= etats, fo
         assert os.path.getsize(os.path.join(dossier, f['schema'] + '.json')) < 60_000
 for f in F:
-    ILLU = {'turbine-francis': 'francis', 'transformateur-groupe': 'transformateur', 'centrale-huile-regulation': 'accumulateur', 'pivot-butee': 'pivot'}
+    ILLU = {'alternateur-synchrone': 'alternateur', 'turbine-francis': 'francis', 'transformateur-groupe': 'transformateur', 'centrale-huile-regulation': 'accumulateur', 'pivot-butee': 'pivot'}
     if f['id'] in ILLU:
         f['illustration'] = ILLU[f['id']]
     if f['id'] == 'statisme':
