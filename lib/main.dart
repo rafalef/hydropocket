@@ -44,6 +44,7 @@ class PiloteApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.dark,
+        fontFamily: 'Manrope',
         scaffoldBackgroundColor: kFond,
         colorScheme: const ColorScheme.dark(primary: kTurquoise, surface: kCarte),
       ),
@@ -310,7 +311,7 @@ class _ExplorerPageState extends State<ExplorerPage> with TickerProviderStateMix
           'En retard à 60 Hz : ${rapport['retard_60hz_pct']} %\n'
           'En retard à 120 Hz : ${rapport['retard_120hz_pct']} %\n'
           'Cache d\u2019images : ${rapport['cache_images_mo']} Mo',
-          style: const TextStyle(fontFamily: 'monospace', fontSize: 13, height: 1.5),
+          style: const TextStyle(fontSize: 14, height: 1.5, fontFeatures: [ui.FontFeature.tabularFigures()]),
         ),
         actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
       ),

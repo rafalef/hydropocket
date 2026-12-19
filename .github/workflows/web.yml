@@ -1,0 +1,53 @@
+name: Publier la version web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      HP_MOT_DE_PASSE: ${{ secrets.HP_MOT_DE_PASSE }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Completer le projet web
+        run: |
+          flutter create --org com.raphfabre --project-name hydropocket_pilote --platforms web .
+          rm -rf test
+
+      - name: Dependances
+        run: flutter pub get
+
+      - name: Compiler la version web
+        run: flutter build web --release --no-web-resources-cdn
+
+      - name: Mise en cache hors ligne
+        run: python3 tools/generer_sw.py build/web
+
+      - name: Poids de la version web
+        run: du -sh build/web && du -sh build/web/* | sort -h | tail -8
+
+      - uses: actions/setup-node@v5
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        with:
+          node-version: "22"
+
+      - name: Publier sur Cloudflare Pages (acces protege)
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          npx --yes wrangler@4 pages project create hydropocket --production-branch main || true
+          printf '%s' "$HP_MOT_DE_PASSE" | npx --yes wrangler@4 pages secret put HP_MOT_DE_PASSE --project-name hydropocket
+          npx --yes wrangler@4 pages deploy build/web --project-name hydropocket --branch main --commit-dirty=true
