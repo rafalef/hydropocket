@@ -10,8 +10,9 @@ double? lireNombre(String s) => double.tryParse(s.trim().replaceAll(',', '.').re
 String fr(double x, [int d = 2]) => x.isFinite ? x.toStringAsFixed(d).replaceAll('.', ',') : '—';
 
 class OutilInfo {
-  const OutilInfo(this.id, this.nom, this.description, this.icone, this.motsCles, this.page);
+  const OutilInfo(this.id, this.nom, this.description, this.icone, this.motsCles, this.page, {this.court});
   final String id;
+  final String? court;
   final String nom;
   final String description;
   final IconData icone;
@@ -20,12 +21,12 @@ class OutilInfo {
 }
 
 final kOutils = <OutilInfo>[
-  OutilInfo('boucle420', 'Boucle 4–20 mA', 'Courant ↔ grandeur mesurée', Icons.speed_rounded,
-      'capteur transmetteur echelle courant milliampere boucle instrumentation', () => const Boucle420Page()),
+  OutilInfo('boucle420', 'Boucle 4–20 mA', 'Courant et grandeur mesurée, dans les deux sens', Icons.speed_rounded,
+      'capteur transmetteur echelle courant milliampere boucle instrumentation', () => const Boucle420Page(), court: '4–20 mA'),
   OutilInfo('pressions', 'Pressions', 'bar, mbar, kPa, MPa, mCE, psi', Icons.compress_rounded,
       'conversion pression hauteur colonne eau metre mce bar psi pascal', () => const PressionsPage()),
-  OutilInfo('puissances', 'Puissances triphasées', 'U, I, cos φ ↔ P, Q, S', Icons.bolt_rounded,
-      'puissance active reactive apparente triphase cos phi mw mvar mva courant tension', () => const PuissancesPage()),
+  OutilInfo('puissances', 'Puissances triphasées', 'U, I, cos φ et P, Q, S, dans les deux sens', Icons.bolt_rounded,
+      'puissance active reactive apparente triphase cos phi mw mvar mva courant tension', () => const PuissancesPage(), court: 'Puissances'),
 ];
 
 OutilInfo? outilParId(String id) => kOutils.where((o) => o.id == id).firstOrNull;

@@ -98,7 +98,7 @@ void main() {
 
   testWidgets('Recherche et données', (t) async {
     await _ecran(t, donnees: _exemple());
-    await t.tap(find.text('Rechercher une note, un outil, une notion…'));
+    await t.tap(find.text('Rechercher partout…'));
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField), 'piezo');
     await _photo(t, '10_recherche');

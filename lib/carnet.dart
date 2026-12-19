@@ -239,10 +239,14 @@ class AmenagementPage extends StatelessWidget {
                         ]),
                         const SizedBox(height: 8),
                         Wrap(spacing: 6, runSpacing: 6, children: [
-                          Pastille('${t.materiel.length} matériel', icone: Icons.backpack_outlined),
-                          Pastille('${t.aPenser.length} à penser', icone: Icons.lightbulb_outline_rounded),
-                          Pastille('${t.notes.length} note${t.notes.length > 1 ? 's' : ''}',
-                              icone: Icons.edit_note_rounded, couleur: kAmbre),
+                          if (t.materiel.isEmpty && t.aPenser.isEmpty && t.notes.isEmpty)
+                            const Pastille('Fiche à compléter', icone: Icons.edit_outlined, couleur: kGrisFonce),
+                          if (t.materiel.isNotEmpty) Pastille('${t.materiel.length} matériel', icone: Icons.backpack_outlined),
+                          if (t.aPenser.isNotEmpty)
+                            Pastille('${t.aPenser.length} à penser', icone: Icons.lightbulb_outline_rounded),
+                          if (t.notes.isNotEmpty)
+                            Pastille('${t.notes.length} note${t.notes.length > 1 ? 's' : ''}',
+                                icone: Icons.edit_note_rounded, couleur: kAmbre),
                           if (t.derniere != null)
                             Pastille('Faite le ${dateCourte(t.derniere!)}', icone: Icons.history_rounded, couleur: kTurquoise),
                         ]),
@@ -394,8 +398,8 @@ class _Avertissement extends StatelessWidget {
         SizedBox(width: 10),
         Expanded(
           child: Text(
-            'Notes personnelles : elles ne remplacent pas les procédures et consignes d\u2019exploitation. '
-            'Les cases cochées ne valent pas validation de l\u2019intervention.',
+            'Aide-mémoire personnel : ne remplace ni les procédures ni les consignes. '
+            'Les cases cochées ne valident pas l\u2019intervention.',
             style: TextStyle(color: kAmbre, fontSize: 12.5, height: 1.35, fontWeight: FontWeight.w600),
           ),
         ),

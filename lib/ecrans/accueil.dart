@@ -35,7 +35,7 @@ List<Raccourci> raccourcisDisponibles() {
     Raccourci('page:recherche', 'Rechercher', Icons.search_rounded, kTurquoise,
         (c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const RecherchePage()))),
     for (final o in kOutils)
-      Raccourci('outil:${o.id}', o.nom, o.icone, kBleu, (c) => Navigator.push(c, MaterialPageRoute(builder: (_) => o.page()))),
+      Raccourci('outil:${o.id}', o.court ?? o.nom, o.icone, kBleu, (c) => Navigator.push(c, MaterialPageRoute(builder: (_) => o.page()))),
     for (final a in d.amenagements)
       for (final t in a.taches)
         Raccourci('tache:${t.id}', '${t.nom} · ${a.nom}', Icons.task_alt_rounded, kTurquoise, (c) => ouvrirTache(c, t)),
@@ -239,7 +239,7 @@ class _BarreRecherche extends StatelessWidget {
         child: const Row(children: [
           Icon(Icons.search_rounded, color: kTurquoise),
           SizedBox(width: 12),
-          Expanded(child: Text('Rechercher une note, un outil, une notion…', style: TextStyle(color: kGris, fontSize: 15))),
+          Expanded(child: Text('Rechercher partout…', style: TextStyle(color: kGris, fontSize: 15))),
         ]),
       ),
     );
@@ -303,12 +303,9 @@ class _GrilleRaccourcis extends StatelessWidget {
                 child: Column(children: [
                   Pictogramme(r.icone, couleur: r.couleur, taille: 40),
                   const SizedBox(height: 8),
-                  Text(
-                    r.libelle.split(' · ').first,
-                    maxLines: 2,
-                    textAlign: TextAlign.center,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: kTexte, height: 1.2),
+                  SizedBox(
+                    height: 30,
+                    child: Center(child: _Libelle(r.libelle.split(' · ').first)),
                   ),
                 ]),
               ),
@@ -316,6 +313,20 @@ class _GrilleRaccourcis extends StatelessWidget {
         ],
       );
     });
+  }
+}
+
+/// Libellé de raccourci : deux lignes au plus, sans couper un mot au milieu.
+class _Libelle extends StatelessWidget {
+  const _Libelle(this.texte);
+  final String texte;
+
+  @override
+  Widget build(BuildContext context) {
+    const style = TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: kTexte, height: 1.2);
+    final t = Text(texte, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: style);
+    // Un seul mot long : réduit plutôt que coupé.
+    return texte.contains(' ') ? t : FittedBox(fit: BoxFit.scaleDown, child: Text(texte, maxLines: 1, style: style));
   }
 }
 

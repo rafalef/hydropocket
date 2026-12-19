@@ -124,6 +124,16 @@ ThemeData themeHydro() {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: kBord)),
       textStyle: const TextStyle(fontFamily: 'Manrope', color: kTexte, fontSize: 15, fontWeight: FontWeight.w600),
     ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: kTurquoise,
+      foregroundColor: const Color(0xFF03222B),
+      elevation: 2,
+      focusElevation: 2,
+      hoverElevation: 3,
+      highlightElevation: 4,
+      extendedTextStyle: const TextStyle(fontFamily: 'Manrope', fontWeight: FontWeight.w800, fontSize: 15),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+    ),
     dividerTheme: const DividerThemeData(color: kBordDoux, space: 1, thickness: 1),
     progressIndicatorTheme: const ProgressIndicatorThemeData(color: kTurquoise),
   );
