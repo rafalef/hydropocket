@@ -292,23 +292,53 @@ void main() {
       expect(relu.donnees.cartes.single.ficheId, 'f');
     });
 
-    test('révision espacée : intervalles croissants, oubli remis à aujourd\u2019hui', () {
+    test('révision espacée : Difficile, Bien et Facile ont des effets distincts', () {
       final t0 = DateTime(2026, 12, 19, 10);
-      final k = CarteRevision(id: 'k', recto: 'R', verso: 'V', cree: t0);
+      CarteRevision neuve() => CarteRevision(id: 'k', recto: 'R', verso: 'V', cree: t0);
+      final k = neuve();
       expect(k.aRevoir(t0), isTrue);
-      k.noter(NoteRevision.bien, t0);
-      expect(k.echeance, DateTime(2026, 12, 20));
-      expect(k.aRevoir(t0), isFalse);
-      k.noter(NoteRevision.bien, DateTime(2026, 12, 20, 9));
-      expect(k.echeance, DateTime(2026, 12, 23));
-      k.noter(NoteRevision.bien, DateTime(2026, 12, 23, 9));
-      expect(k.intervalle, closeTo(7.5, 0.01));
-      k.noter(NoteRevision.aRevoir, DateTime(2026, 12, 31, 9));
-      expect(k.repetitions, 0);
-      expect(k.oublis, 1);
-      expect(k.aRevoir(DateTime(2026, 12, 31, 9)), isTrue);
-      expect(k.facilite, closeTo(2.3, 0.001));
-      expect(k.intervalleSi(NoteRevision.facile), greaterThan(k.intervalleSi(NoteRevision.bien)));
+      expect([for (final n in NoteRevision.values) k.intervalleSi(n)], [0, 1, 2, 4]);
+
+      final difficile = neuve()..noter(NoteRevision.difficile, t0);
+      final bien = neuve()..noter(NoteRevision.bien, t0);
+      final facile = neuve()..noter(NoteRevision.facile, t0);
+      expect(difficile.echeance, DateTime(2026, 12, 20));
+      expect(bien.echeance, DateTime(2026, 12, 21));
+      expect(facile.echeance, DateTime(2026, 12, 23));
+      expect(difficile.facilite, lessThan(bien.facilite));
+      expect(facile.facilite, greaterThan(bien.facilite));
+    });
+
+    test('révision espacée : les intervalles suivent l\u2019historique', () {
+      final t0 = DateTime(2026, 12, 19, 10);
+      // Toujours « Bien » : 2 j, puis 5 j, puis 12,5 j.
+      final a = CarteRevision(id: 'a', recto: 'R', verso: 'V', cree: t0);
+      var t = t0;
+      final suiteBien = <double>[];
+      for (var i = 0; i < 3; i++) {
+        a.noter(NoteRevision.bien, t);
+        suiteBien.add(a.intervalle);
+        t = a.echeance.add(const Duration(hours: 9));
+      }
+      expect(suiteBien, [2, 5, 12.5]);
+
+      // Même nombre de révisions, mais deux « Difficile » d'abord : intervalles plus courts ensuite.
+      final b = CarteRevision(id: 'b', recto: 'R', verso: 'V', cree: t0);
+      t = t0;
+      for (final n in [NoteRevision.difficile, NoteRevision.difficile, NoteRevision.bien]) {
+        b.noter(n, t);
+        t = b.echeance.add(const Duration(hours: 9));
+      }
+      expect(b.intervalle, lessThan(a.intervalle));
+      expect(b.facilite, closeTo(2.2, 0.001));
+      expect(b.intervalleSi(NoteRevision.bien), lessThan(a.intervalleSi(NoteRevision.bien)));
+
+      // Un oubli remet la carte à aujourd'hui et repart de zéro.
+      a.noter(NoteRevision.aRevoir, t);
+      expect(a.repetitions, 0);
+      expect(a.oublis, 1);
+      expect(a.aRevoir(t), isTrue);
+      expect(a.facilite, closeTo(2.3, 0.001));
     });
 
     test('corbeille : question, fiche et carte récupérables', () async {

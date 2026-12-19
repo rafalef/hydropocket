@@ -398,14 +398,26 @@ class CarteRevision {
   static DateTime _jour(DateTime d) => DateTime(d.year, d.month, d.day);
 
   /// Intervalle (en jours) que donnerait chaque note, pour l'afficher sur les boutons.
-  double intervalleSi(NoteRevision n) => switch (n) {
+  /// Intervalle (en jours) que donnerait chaque note. Il dépend de l'historique de la carte :
+  /// l'intervalle déjà atteint et la facilité, qui baisse à chaque difficulté ou oubli.
+  double intervalleSi(NoteRevision n) {
+    if (repetitions == 0) {
+      return switch (n) {
         NoteRevision.aRevoir => 0,
-        NoteRevision.difficile => (intervalle * 1.2).clamp(1, 36500).toDouble(),
-        NoteRevision.bien =>
-          repetitions == 0 ? 1 : (repetitions == 1 ? 3 : (intervalle * facilite).clamp(1, 36500).toDouble()),
-        NoteRevision.facile =>
-          repetitions == 0 ? 4 : ((repetitions == 1 ? 3 : intervalle * facilite) * 1.3).clamp(1, 36500).toDouble(),
+        NoteRevision.difficile => 1,
+        NoteRevision.bien => 2,
+        NoteRevision.facile => 4,
       };
+    }
+    final base = intervalle < 1 ? 1.0 : intervalle;
+    final v = switch (n) {
+      NoteRevision.aRevoir => 0.0,
+      NoteRevision.difficile => (base * 1.2 < base + 1) ? base + 1 : base * 1.2,
+      NoteRevision.bien => base * facilite,
+      NoteRevision.facile => base * facilite * 1.3,
+    };
+    return v.clamp(0, 36500).toDouble();
+  }
 
   void noter(NoteRevision n, DateTime maintenant) {
     final suivant = intervalleSi(n);

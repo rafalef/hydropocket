@@ -23,6 +23,21 @@ String libelleEcheance(CarteRevision k, DateTime maintenant) {
   return jours <= 1 ? 'Demain' : 'Dans $jours j';
 }
 
+/// D'où vient une carte : elle reste une carte personnelle, jamais une procédure.
+String provenance(CarteRevision k, Donnees d) {
+  final morceaux = <String>['Carte personnelle'];
+  final f = d.ficheParId(k.ficheId);
+  final src = k.source;
+  if (src != null && src.type == 'entree') {
+    final e = d.emplacement(src.id);
+    morceaux.add(e != null ? '${e.amenagement.nom} › ${e.tache.nom}' : 'origine supprimée');
+  } else if (src != null && src.type == 'question') {
+    morceaux.add(d.questionLibre(src.id) != null ? 'question libre' : 'question supprimée');
+  }
+  if (f != null) morceaux.add('fiche « ${f.titre} »');
+  return morceaux.join(' · ');
+}
+
 class ReviserPage extends StatelessWidget {
   const ReviserPage({super.key});
 
@@ -62,10 +77,10 @@ class ReviserPage extends StatelessWidget {
                   Bloc(
                     accent: dues > 0 ? kViolet : null,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Row(children: [
+                      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         _Chiffre('$dues', 'à revoir', dues > 0 ? kViolet : kGris),
-                        _Chiffre('${cartes.length}', 'cartes', kTexte),
-                        _Chiffre('$maitrisees', 'maîtrisées', kVert),
+                        _Chiffre('${cartes.length}', cartes.length > 1 ? 'cartes' : 'carte', kTexte),
+                        _Chiffre('$maitrisees', maitrisees > 1 ? 'maîtrisées' : 'maîtrisée', kVert),
                       ]),
                       const SizedBox(height: 14),
                       SizedBox(
@@ -134,9 +149,13 @@ class CarteApercu extends StatelessWidget {
             child: Text(k.verso, style: Typo.discret, maxLines: 4, overflow: TextOverflow.ellipsis),
           ),
           Padding(
+            padding: const EdgeInsets.fromLTRB(22, 0, 22, 4),
+            child: Text(provenance(k, c.donnees), style: const TextStyle(color: kAmbre, fontSize: 12, fontWeight: FontWeight.w700)),
+          ),
+          Padding(
             padding: const EdgeInsets.fromLTRB(22, 0, 22, 8),
             child: Text(
-              'Revue ${k.revues} fois · ${k.oublis} oubli(s) · prochaine : ${dateCourte(k.echeance)}',
+              'Revue ${k.revues} fois · ${k.oublis} oubli(s) · intervalle ${libelleIntervalle(k.intervalle)} · prochaine : ${dateCourte(k.echeance)}',
               style: const TextStyle(color: kGrisFonce, fontSize: 12),
             ),
           ),
@@ -248,33 +267,38 @@ class _SessionPageState extends State<SessionPage> {
       );
     }
     final k = _file.first;
-    final fiche = Coffre.instance.donnees.ficheParId(k.ficheId);
+    final d = Coffre.instance.donnees;
+    final fiche = d.ficheParId(k.ficheId);
     return Scaffold(
       appBar: AppBar(title: Text('${_file.length} carte${_file.length > 1 ? 's' : ''} restante${_file.length > 1 ? 's' : ''}')),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Expanded(
+            Flexible(
               child: GestureDetector(
                 onTap: () => setState(() => _retournee = true),
                 child: Bloc(
                   accent: kViolet,
-                  padding: const EdgeInsets.all(22),
+                  padding: const EdgeInsets.all(20),
                   child: SingleChildScrollView(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      if (fiche != null) Text(fiche.domaine.toUpperCase(), style: Typo.section.copyWith(color: kViolet)),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                      Text(
+                        [if (fiche != null) fiche.domaine.toUpperCase(), provenance(k, d)].join('  ·  '),
+                        style: Typo.section.copyWith(color: kViolet, letterSpacing: 0.6),
+                      ),
                       const SizedBox(height: 10),
-                      Text(k.recto, style: Typo.titre.copyWith(fontSize: 21, height: 1.3)),
+                      Text(k.recto, style: Typo.titre.copyWith(fontSize: 20, height: 1.3)),
                       AnimatedSize(
                         duration: const Duration(milliseconds: 220),
                         curve: Curves.easeOut,
+                        alignment: Alignment.topLeft,
                         child: _retournee
                             ? Padding(
-                                padding: const EdgeInsets.only(top: 18),
+                                padding: const EdgeInsets.only(top: 16),
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                   const Divider(),
-                                  const SizedBox(height: 14),
+                                  const SizedBox(height: 12),
                                   Text(k.verso, style: Typo.corps.copyWith(fontSize: 16.5)),
                                 ]),
                               )
@@ -285,7 +309,7 @@ class _SessionPageState extends State<SessionPage> {
                 ),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             if (!_retournee)
               FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: kViolet, padding: const EdgeInsets.symmetric(vertical: 16)),
@@ -293,35 +317,55 @@ class _SessionPageState extends State<SessionPage> {
                 child: const Text('Voir la réponse'),
               )
             else
-              Row(children: [
-                for (final (n, nom, couleur) in const [
-                  (NoteRevision.aRevoir, 'À revoir', kRouge),
-                  (NoteRevision.difficile, 'Difficile', kAmbre),
-                  (NoteRevision.bien, 'Bien', kTurquoise),
-                  (NoteRevision.facile, 'Facile', kVert),
-                ])
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 3),
-                      child: OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: couleur,
-                          side: BorderSide(color: couleur.withValues(alpha: 0.5)),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                        ),
-                        onPressed: () => _noter(n),
-                        child: Column(mainAxisSize: MainAxisSize.min, children: [
-                          Text(nom, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
-                          Text(libelleIntervalle(k.intervalleSi(n)), style: const TextStyle(fontSize: 11.5, color: kGris)),
-                        ]),
-                      ),
-                    ),
-                  ),
-              ]),
+              LayoutBuilder(builder: (context, cons) {
+                final boutons = [
+                  for (final (n, nom, couleur) in const [
+                    (NoteRevision.aRevoir, 'À revoir', kRouge),
+                    (NoteRevision.difficile, 'Difficile', kAmbre),
+                    (NoteRevision.bien, 'Bien', kTurquoise),
+                    (NoteRevision.facile, 'Facile', kVert),
+                  ])
+                    _BoutonNote(nom: nom, delai: libelleIntervalle(k.intervalleSi(n)), couleur: couleur, onTap: () => _noter(n)),
+                ];
+                // Quatre boutons côte à côte s'ils ont chacun au moins 84 points, sinon grille 2 × 2.
+                if (cons.maxWidth / 4 >= 84) {
+                  return Row(children: [for (final b in boutons) Expanded(child: b)]);
+                }
+                return Column(children: [
+                  Row(children: [Expanded(child: boutons[0]), Expanded(child: boutons[1])]),
+                  const SizedBox(height: 6),
+                  Row(children: [Expanded(child: boutons[2]), Expanded(child: boutons[3])]),
+                ]);
+              }),
           ]),
         ),
       ),
     );
   }
+}
+
+class _BoutonNote extends StatelessWidget {
+  const _BoutonNote({required this.nom, required this.delai, required this.couleur, required this.onTap});
+  final String nom;
+  final String delai;
+  final Color couleur;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 3),
+        child: OutlinedButton(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: couleur,
+            side: BorderSide(color: couleur.withValues(alpha: 0.5)),
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          ),
+          onPressed: onTap,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            FittedBox(fit: BoxFit.scaleDown, child: Text(nom, maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14))),
+            FittedBox(fit: BoxFit.scaleDown, child: Text(delai, maxLines: 1, style: const TextStyle(fontSize: 12, color: kGris))),
+          ]),
+        ),
+      );
 }

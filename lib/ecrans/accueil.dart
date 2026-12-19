@@ -285,20 +285,26 @@ class _Progression extends StatelessWidget {
     final dues = d.cartes.where((k) => k.aRevoir(now)).length;
     final maitrisees = d.cartes.where((k) => k.maitrisee).length;
     final repondues = toutesQuestions(d).where((q) => q.repondue).length;
-    Widget chiffre(String v, String l, Color c) => Expanded(
+    // Chiffres alignés sur une même ligne, libellés sur deux lignes fixes.
+    Widget chiffre(int v, String un, String plusieurs, Color c) => Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(v, style: Typo.chiffre.copyWith(fontSize: 24, color: c)),
-            Text(l, style: Typo.discret.copyWith(fontSize: 12)),
+            FittedBox(fit: BoxFit.scaleDown, child: Text('$v', style: Typo.chiffre.copyWith(fontSize: 24, color: c, height: 1.1))),
+            const SizedBox(height: 2),
+            SizedBox(
+              height: 32,
+              child: Text(v > 1 ? plusieurs : un,
+                  maxLines: 2, overflow: TextOverflow.ellipsis, style: Typo.discret.copyWith(fontSize: 12, height: 1.3)),
+            ),
           ]),
         );
     return Bloc(
       accent: dues > 0 ? kViolet : null,
       child: Column(children: [
-        Row(children: [
-          chiffre('$repondues', 'réponses\nobtenues', kVert),
-          chiffre('${d.fiches.length}', 'fiches\nécrites', kAmbre),
-          chiffre('${d.cartes.length}', 'cartes', kTexte),
-          chiffre('$maitrisees', 'cartes\nmaîtrisées', kVert),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          chiffre(repondues, 'réponse\nobtenue', 'réponses\nobtenues', kVert),
+          chiffre(d.fiches.length, 'fiche\nécrite', 'fiches\nécrites', kAmbre),
+          chiffre(d.cartes.length, 'carte\nde révision', 'cartes\nde révision', kTexte),
+          chiffre(maitrisees, 'carte\nmaîtrisée', 'cartes\nmaîtrisées', kVert),
         ]),
         if (d.cartes.isNotEmpty) ...[
           const SizedBox(height: 12),
@@ -307,8 +313,9 @@ class _Progression extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(dues > 0 ? '$dues carte${dues > 1 ? 's' : ''} à revoir aujourd\u2019hui' : 'Révisions à jour',
-                  style: Typo.carte.copyWith(fontSize: 14.5)),
+                  maxLines: 2, overflow: TextOverflow.ellipsis, style: Typo.carte.copyWith(fontSize: 14.5)),
             ),
+            const SizedBox(width: 8),
             if (dues > 0)
               FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: kViolet, minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 16)),

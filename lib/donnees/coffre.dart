@@ -16,7 +16,7 @@ import 'migration.dart';
 import 'modele.dart';
 
 /// Version de l'appli. À augmenter à chaque publication : déclenche une copie « avant mise à jour ».
-const kVersionAppli = '0.4.0';
+const kVersionAppli = '0.4.1';
 
 const kCleV1 = 'hydropocket_carnet_v1';
 const kCleDonnees = 'hydropocket_donnees_v2';

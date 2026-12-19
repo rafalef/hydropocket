@@ -95,6 +95,28 @@ void main() {
     expect(carte.aRevoir(DateTime.now()), isFalse);
     await appuyer(t, find.text('Terminer'));
     expect(find.text('Tout est à jour'), findsOneWidget);
+    final echeanceApresRevision = carte.echeance;
+
+    // 6. Modifier la carte : le lien à la question et la progression sont conservés.
+    await appuyer(t, find.text(question));
+    expect(find.text('Carte personnelle · question libre · fiche « $question »'), findsOneWidget, reason: 'provenance visible');
+    await appuyer(t, find.text('Modifier'));
+    await t.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)).first, 'Pourquoi aérer la roue ?');
+    await t.pumpAndSettle();
+    await appuyer(t, find.text('Enregistrer'));
+    expect(carte.recto, 'Pourquoi aérer la roue ?');
+    expect(carte.revues, 1);
+    expect(carte.echeance, echeanceApresRevision);
+    expect(carte.source?.id, c.donnees.questions.single.id);
+
+    // 7. Supprimer puis annuler : la carte revient avec sa progression.
+    await appuyer(t, find.text('Pourquoi aérer la roue ?'));
+    await appuyer(t, find.text('Mettre à la corbeille'));
+    expect(c.donnees.cartes, isEmpty);
+    await appuyer(t, find.text('Annuler'));
+    expect(c.donnees.cartes.single.revues, 1);
+    expect(c.donnees.cartes.single.ficheId, fiche.id);
+    await t.pump(const Duration(seconds: 6));
 
     // 6. Relecture du stockage : tout est là et toujours relié.
     final relu = Coffre(stockage);
@@ -105,7 +127,10 @@ void main() {
     expect(d.entreeDe(d.fiches.single.sources.single)?.texte, question);
     expect(d.cartes.single.ficheId, d.fiches.single.id);
     expect(d.cartes.single.revues, 1);
-    expect(d.cartes.single.echeance.isAfter(DateTime.now()), isTrue);
+    expect(d.cartes.single.recto, 'Pourquoi aérer la roue ?');
+    expect(d.cartes.single.echeance, echeanceApresRevision);
+    expect(d.cartes.single.intervalle, 2);
+    expect(d.cartes.single.source?.id, d.questions.single.id);
 
     await t.pump(const Duration(seconds: 10));
   });
