@@ -34,9 +34,9 @@ CORRECTIONS = {
 AFFIRMATIONS = {
  "pt100": [
   A("Une PT100 vaut 100 Ω à 0 °C.", "valeur", "verifiee", ("omega-z251", "p. 1, R0 = 100 Ω"), ("iec-60751", "§ 4.2")),
-  A("Au-dessus de 0 °C : R(t) = R0 (1 + A·t + B·t²), A = 3,9083·10⁻³ °C⁻¹, B = −5,775·10⁻⁷ °C⁻².", "relation", "verifiee2", ("omega-z251", "p. 1, équation t ≥ 0 °C"), ("ti-sbaa275", "§ 1.1, équation de Callendar–Van Dusen")),
+  A("Au-dessus de 0 °C : R(t) = R0 (1 + A·t + B·t²), A = 3,9083 × 10^−3 par °C, B = −5,775 × 10^−7 par °C².", "relation", "verifiee2", ("omega-z251", "p. 1, équation t ≥ 0 °C"), ("ti-sbaa275", "§ 1.1, équation de Callendar–Van Dusen")),
   A("R(100 °C) ≈ 138,51 Ω ; R(20 °C) ≈ 107,79 Ω ; R(50 °C) ≈ 119,40 Ω.", "valeur", "demontree", ("omega-z251", "calcul avec l'équation p. 1 ; testé dans l'appli")),
-  A("Coefficient moyen α = 0,00385 °C⁻¹ entre 0 et 100 °C, soit 0,385 Ω/°C pour une PT100 ; pente d'environ 0,39 Ω/°C vers 20 °C.", "valeur", "verifiee", ("omega-z251", "p. 1, α = 0,00385 ; pente calculée par dérivation")),
+  A("Coefficient moyen α = 0,00385 par °C entre 0 et 100 °C, soit 0,385 Ω/°C pour une PT100 ; pente d'environ 0,39 Ω/°C vers 20 °C.", "valeur", "verifiee", ("omega-z251", "p. 1, α = 0,00385 ; pente calculée par dérivation")),
   A("En montage 2 fils, la résistance des conducteurs s'ajoute à celle de la sonde et ne peut pas en être séparée.", "fonctionnement", "verifiee2", ("ti-snoaa67", "§ 1.3, Figure 1-1"), ("ti-sbaa275", "§ 1.3, Figure 1-3")),
   A("Les montages 3 et 4 fils compensent ou éliminent la résistance des conducteurs.", "fonctionnement", "verifiee", ("ti-sbaa275", "§ 1.3 et § 1.4.1 (Lead Resistance Cancellation)")),
   A("Une sonde coupée se lit comme une résistance infinie ; un court-circuit comme une résistance quasi nulle.", "fonctionnement", "demontree", ("ti-sbaa275", "raisonnement à partir de la mesure ratiométrique, § 1.4")),

@@ -129,7 +129,7 @@ ThemeData themeHydro() {
       selectedColor: kTurquoise.withValues(alpha: 0.18),
       checkmarkColor: kTurquoise,
       side: const BorderSide(color: kBord),
-      labelStyle: const TextStyle(color: kTexte, fontWeight: FontWeight.w600, fontSize: 13.5),
+      labelStyle: const TextStyle(fontFamily: 'Manrope', color: kTexte, fontWeight: FontWeight.w600, fontSize: 13.5),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
