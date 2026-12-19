@@ -480,12 +480,40 @@ class CarteRevision {
 }
 
 /// Mon regard sur une fiche pédagogique : validation personnelle et correction éventuelle.
+/// Progression personnelle sur une fiche, indépendante de son statut technique.
+enum Progression { nonLue, lue, comprise, memorisee }
+
+const kProgressions = ['Non lue', 'Lue', 'Comprise', 'Mémorisée'];
+
 class SuiviEncyclo {
-  SuiviEncyclo({this.validee, this.correction = ''});
+  SuiviEncyclo({this.validee, this.correction = '', this.progression = Progression.nonLue, this.favori = false, this.epinglee = false, this.annotation = '', this.modifie});
   DateTime? validee;
+  /// Erreur ou précision signalée : la fiche passe « à réviser » tant qu'elle est renseignée.
   String correction;
-  Map<String, dynamic> toJson() => {'validee': validee?.toIso8601String(), 'correction': correction};
-  static SuiviEncyclo fromJson(Map<String, dynamic> j) => SuiviEncyclo(validee: _date(j['validee']), correction: _texte(j['correction']));
+  Progression progression;
+  bool favori;
+  bool epinglee;
+  /// Annotation personnelle (ce qui est propre à mon site, dans la limite de ce que j'ai le droit de conserver).
+  String annotation;
+  DateTime? modifie;
+  Map<String, dynamic> toJson() => {
+        'validee': validee?.toIso8601String(),
+        'correction': correction,
+        if (progression != Progression.nonLue) 'progression': progression.name,
+        if (favori) 'favori': true,
+        if (epinglee) 'epinglee': true,
+        if (annotation.isNotEmpty) 'annotation': annotation,
+        if (modifie != null) 'modifie': modifie!.toIso8601String(),
+      };
+  static SuiviEncyclo fromJson(Map<String, dynamic> j) => SuiviEncyclo(
+        validee: _date(j['validee']),
+        correction: _texte(j['correction']),
+        progression: Progression.values.where((p) => p.name == j['progression']).firstOrNull ?? Progression.nonLue,
+        favori: j['favori'] == true,
+        epinglee: j['epinglee'] == true,
+        annotation: _texte(j['annotation']),
+        modifie: _date(j['modifie']),
+      );
 }
 
 /// Où se trouve une entrée du carnet.

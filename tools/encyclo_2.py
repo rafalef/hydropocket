@@ -30,7 +30,7 @@ fiche(id="perte-excitation", domaine="Protections électriques", titre="La prote
   "Elle agit souvent avec une temporisation pour éviter les déclenchements sur oscillation."],
  comprendre=[
   "Sans excitation, l'alternateur ne crée plus lui-même son champ : il « emprunte » le champ au réseau en absorbant du réactif. Il fonctionne alors comme une machine asynchrone, avec des courants induits qui chauffent les parties massives du rotor.",
-  "Vu des transformateurs de mesure, la tension baisse et le courant devient fortement réactif absorbé : l'impédance mesurée se déplace dans une zone caractéristique. C'est cette zone que surveille le relais.",
+  "Vu des transformateurs de mesure, la tension baisse et le courant devient fortement réactif absorbé : l'impédance mesurée se déplace dans une zone caractéristique. C'est cette zone que surveille le relais ; sa forme exacte dépend du relais et de ses réglages.",
   "Cette protection est étroitement liée aux limites de sous-excitation de la régulation de tension, qui doivent agir avant elle."],
  ordres=["Temporisations typiques : de l'ordre de la seconde (selon le site)."],
  vigilance=["Fiche de principe : réglages et conduite à tenir sont définis par le site."],
@@ -63,7 +63,7 @@ fiche(id="statisme", domaine="Régulation et réseau", titre="Le statisme",
  essentiel=[
   "Définition : s = (Δf / fn) / (ΔP / Pn).",
   "Avec s = 4 %, une baisse de fréquence de 4 % ferait varier la puissance de 100 % de Pn.",
-  "Tous les groupes à statisme se partagent les variations de charge en proportion de leur puissance.",
+  "À statisme égal, les groupes se partagent les variations de charge au prorata de leur puissance nominale (en général : proportionnellement à Pn / s).",
   "C'est le réglage primaire de fréquence, automatique et rapide.",
   "Le réglage secondaire ramène ensuite la fréquence à 50 Hz."],
  comprendre=[
@@ -106,7 +106,7 @@ fiche(id="reglage-tension-reactif", domaine="Régulation et réseau", titre="Le 
   "Le diagramme P-Q résume les limites de fonctionnement.",
   "Le réseau demande du réactif pour tenir sa tension, surtout en forte charge."],
  comprendre=[
-  "Groupe isolé, augmenter l'excitation augmente la tension aux bornes. Couplé, la tension est tenue par le réseau : l'excitation supplémentaire se traduit par un courant réactif fourni.",
+  "Groupe isolé, augmenter l'excitation augmente la tension aux bornes. Couplé, la tension est tenue par le réseau : l'excitation supplémentaire se traduit surtout par un courant réactif fourni.",
   "Le limiteur de sous-excitation est important : une machine trop sous-excitée devient moins stable vis-à-vis du réseau et ses extrémités de stator chauffent. Il agit avant la protection perte d'excitation.",
   "Le limiteur de courant rotor protège le bobinage d'excitation de l'échauffement, en tolérant une surcharge temporaire utile lors des creux de tension du réseau."],
  ordres=["Plages de tension usuelles aux bornes : ± 5 % autour de la tension nominale (selon le site)."],
@@ -122,7 +122,7 @@ fiche(id="boucle-4-20", domaine="Instrumentation", titre="La boucle 4–20 mA",
   "4 mA = début d'échelle ; 20 mA = fin d'échelle.",
   "Grandeur = début + (I − 4) / 16 × étendue.",
   "Le « zéro vivant » à 4 mA permet de détecter une rupture de câble (0 mA).",
-  "Des courants hors plage (sous 3,8 mA ou au-dessus de 20,5 mA environ) signalent souvent un défaut.",
+  "Selon NAMUR NE 43 : 3,8 à 20,5 mA = plage de mesure étendue ; 3,6 mA ou moins, 21 mA ou plus = signal de défaut.",
   "Mesure du courant : ampèremètre en série, ou tension aux bornes d'une résistance connue."],
  comprendre=[
   "Une tension s'affaiblit dans un long câble ; un courant, non : dans une boucle série, il est identique en tout point. C'est la raison du choix du courant pour transmettre des mesures sur des centaines de mètres.",

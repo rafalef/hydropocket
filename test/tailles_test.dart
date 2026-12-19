@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hydropocket_pilote/schemas/schema_vue.dart';
 import 'package:hydropocket_pilote/donnees/coffre.dart';
 import 'package:hydropocket_pilote/donnees/encyclopedie.dart';
 import 'package:hydropocket_pilote/donnees/modele.dart';
@@ -127,6 +128,7 @@ Future<void> tout(WidgetTester t) async {
 }
 
 void main() {
+  animerSchemas = false;
   setUpAll(() => Encyclopedie.charger(File('assets/savoir/encyclopedie.json').readAsStringSync()));
   const tailles = {
     'iPhone SE (320 × 568)': Size(320, 568),

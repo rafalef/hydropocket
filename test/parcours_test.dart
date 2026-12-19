@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hydropocket_pilote/schemas/schema_vue.dart';
 import 'package:hydropocket_pilote/donnees/coffre.dart';
 import 'package:hydropocket_pilote/donnees/encyclopedie.dart';
 import 'package:hydropocket_pilote/donnees/modele.dart';
@@ -40,6 +41,7 @@ Future<void> ecrireDansDialogue(WidgetTester t, String texte) async {
 }
 
 void main() {
+  animerSchemas = false;
   setUpAll(() => Encyclopedie.charger(File('assets/savoir/encyclopedie.json').readAsStringSync()));
 
   testWidgets('encyclopédie : lecture, cartes, validation, fiche personnelle liée', (t) async {
@@ -56,8 +58,10 @@ void main() {
     await appuyer(t, find.text('Savoir').last);
     await appuyer(t, find.text('Hydraulique').first);
     await appuyer(t, find.text('Le coup de bélier'));
-    expect(find.text('Contenu pédagogique'), findsOneWidget);
-    expect(find.text('À relire'), findsOneWidget);
+    expect(find.text('Intermédiaire'), findsOneWidget);
+    expect(find.text('Rédigée, à vérifier'), findsOneWidget);
+    await t.pumpAndSettle();
+    expect(c.donnees.encyclo['coup-de-belier']!.progression, Progression.lue, reason: 'ouverte = lue');
 
     await appuyer(t, find.text('Tout ajouter à mes révisions'));
     final n = Encyclopedie.parId('coup-de-belier')!.questions.length;

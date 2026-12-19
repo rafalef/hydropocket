@@ -18,22 +18,31 @@ class SavoirPage extends StatelessWidget {
     final c = Coffre.instance;
     return ListenableBuilder(
       listenable: c,
-      builder: (context, _) => Scaffold(
-        floatingActionButton: FloatingActionButton.extended(
-          heroTag: 'fiche-savoir',
-          onPressed: () => creerFicheDepuis(context),
-          icon: const Icon(Icons.add_rounded),
-          label: const Text('Fiche'),
-        ),
+      builder: (context, _) {
+        final epinglees = Encyclopedie.fiches.where((f) => c.donnees.encyclo[f.id]?.epinglee == true).toList();
+        return Scaffold(
         body: SafeArea(
           bottom: false,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
             children: [
               const TitreEcran('Savoir', surtitre: 'Comprendre'),
+              Carte(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RechercheEncycloPage())),
+                child: const Row(children: [
+                  Icon(Icons.search_rounded, color: kGris),
+                  SizedBox(width: 10),
+                  Expanded(child: Text('Chercher dans l\u2019encyclopédie', style: TextStyle(color: kGris, fontSize: 15))),
+                ]),
+              ),
+              if (epinglees.isNotEmpty) ...[
+                TitreSection('Épinglées · ${epinglees.length}'),
+                for (final f in epinglees) LigneFicheEncyclo(f),
+              ],
               TitreSection('Encyclopédie · ${Encyclopedie.fiches.length} fiches'),
               const DomainesEncyclo(),
-              TitreSection('Mes fiches · ${c.donnees.fiches.length}'),
+              TitreSection('Mes fiches · ${c.donnees.fiches.length}', action: 'Nouvelle fiche', onAction: () => creerFicheDepuis(context)),
               const MesFiches(),
               const TitreSection('Centrale virtuelle'),
               Carte(
@@ -60,7 +69,8 @@ class SavoirPage extends StatelessWidget {
             ],
           ),
         ),
-      ),
+      );
+      },
     );
   }
 }

@@ -13,7 +13,7 @@ fiche(id="alternateur-synchrone", domaine="Électrotechnique", titre="L'alternat
  comprendre=[
   "Un aimant qui tourne devant une bobine y fait apparaître une tension : c'est l'induction. Dans l'alternateur, l'« aimant » est le rotor, transformé en électroaimant par le courant d'excitation. Les trois bobinages du stator, décalés de 120°, produisent trois tensions décalées : le triphasé.",
   "Une machine hydraulique tourne lentement comparée à une turbine à vapeur : pour obtenir 50 Hz, il faut donc beaucoup de pôles. Un groupe à 300 tr/min a 10 paires de pôles (10 × 300 / 60 = 50 Hz). C'est pour cela que les rotors hydrauliques sont de grand diamètre.",
-  "Une fois couplé, l'alternateur ne choisit plus sa vitesse ni sa fréquence : le réseau les impose. Ouvrir la turbine n'accélère plus le groupe, cela augmente la puissance active fournie. Agir sur l'excitation ne change plus la tension du réseau, cela fait varier la puissance réactive."],
+  "Une fois couplé, l'alternateur ne choisit plus sa vitesse ni sa fréquence : le réseau les impose. Ouvrir la turbine n'accélère plus le groupe, cela augmente la puissance active fournie. Agir sur l'excitation modifie peu la tension du réseau : elle fait surtout varier la puissance réactive échangée."],
  ordres=[
   "Vitesse de synchronisme à 50 Hz : 3000 / p tr/min (p = paires de pôles) — 500 tr/min pour 6 paires, 150 tr/min pour 20 paires.",
   "Rendement d'un grand alternateur : souvent supérieur à 97 %."],
@@ -25,7 +25,7 @@ fiche(id="alternateur-synchrone", domaine="Électrotechnique", titre="L'alternat
  outils=["synchronisme"], liees=["puissances-active-reactive","couplage-synchronisation","reglage-tension-reactif"])
 
 fiche(id="puissances-active-reactive", domaine="Électrotechnique", titre="Puissance active, réactive et apparente",
- resume="La puissance active (P, en MW) est l'énergie réellement transmise ; la puissance réactive (Q, en Mvar) entretient les champs magnétiques du réseau. La puissance apparente (S, en MVA) combine les deux et dimensionne les matériels.",
+ resume="La puissance active (P, en MW) est le débit d'énergie réellement converti en travail ou en chaleur ; l'énergie est cette puissance accumulée dans le temps (MWh). La puissance réactive (Q, en Mvar) entretient les champs magnétiques ; la puissance apparente (S, en MVA) combine les deux et dimensionne les matériels.",
  essentiel=[
   "S² = P² + Q², et cos φ = P / S.",
   "En triphasé : S = √3 × U × I (U tension entre phases, I courant de ligne).",
@@ -56,7 +56,7 @@ fiche(id="transformateur-groupe", domaine="Électrotechnique", titre="Le transfo
   "Les pertes dans une ligne sont proportionnelles à R × I². Doubler la tension divise le courant par deux et les pertes par quatre : c'est tout l'intérêt d'élever la tension avant le transport.",
   "Un défaut interne (arc, échauffement localisé) décompose l'huile et produit des gaz. Ils montent vers le conservateur et s'accumulent dans le Buchholz : petit dégagement = alarme, déplacement brusque d'huile = déclenchement.",
   "La température de l'huile et des enroulements suit la charge avec retard : un transformateur peut supporter une surcharge brève, mais pas durable."],
- ordres=["Rendement d'un grand transformateur : souvent au-delà de 99 %.", "Codes de refroidissement courants : ONAN (naturel), ONAF (air forcé)."],
+ ordres=["Rendement d'un grand transformateur : souvent au-delà de 99 %.", "Codes de refroidissement courants : ONAN (naturel), ONAF (air forcé), OFAF ou ODAF (huile pompée, pour les fortes puissances)."],
  vigilance=["Une alarme Buchholz n'est jamais anodine : suivre la consigne du site avant toute remise sous tension."],
  questions=[
   {"q":"Pourquoi élève-t-on la tension avant le transport ?","r":"Pour réduire le courant et donc les pertes (proportionnelles à I²)."},
@@ -74,9 +74,9 @@ fiche(id="turbine-francis", domaine="Hydraulique", titre="La turbine Francis",
   "Puissance hydraulique : P = ρ × g × Q × H ; la puissance utile tient compte du rendement."],
  comprendre=[
   "L'eau arrive avec une énergie de pression liée à la chute. Les directrices la mettent en rotation, puis la roue la « redresse » : en changeant la vitesse de l'eau, les aubes subissent une force, d'où le couple.",
-  "L'aspirateur est un conduit qui s'élargit : l'eau y ralentit et la pression sous la roue baisse. On récupère ainsi une partie de l'énergie de sortie qui serait sinon perdue, et on peut placer la roue au-dessus du niveau aval.",
+  "L'aspirateur est un conduit qui s'élargit : l'eau y ralentit et la pression sous la roue baisse. On récupère ainsi une partie de l'énergie de sortie qui serait sinon perdue. La hauteur de la roue par rapport au niveau aval (calage) est fixée par la marge à la cavitation : les grandes Francis sont souvent calées sous le niveau aval.",
   "Le rendement est maximal près du point de fonctionnement nominal. À charge partielle, l'écoulement sous la roue devient tourbillonnaire (torche), source de vibrations et de pulsations de pression."],
- ordres=["Chutes typiques : de quelques dizaines à plusieurs centaines de mètres.", "Rendement au meilleur point : souvent supérieur à 90 %.", "1 m³/s sous 100 m de chute ≈ 1 MW hydraulique (avant rendement)."],
+ ordres=["Chutes typiques : de quelques dizaines à plusieurs centaines de mètres.", "Rendement au meilleur point : souvent supérieur à 90 %.", "1 m³/s sous 100 m de chute : 0,98 MW de puissance hydraulique, avant rendement."],
  vigilance=["Les plages de fonctionnement à éviter (vibrations, cavitation) sont définies pour chaque groupe : les consignes du site prévalent."],
  questions=[
   {"q":"Quel organe règle le débit d'une turbine Francis ?","r":"Le vannage, c'est-à-dire les directrices."},
@@ -91,12 +91,12 @@ fiche(id="cavitation", domaine="Hydraulique", titre="La cavitation",
   "Signes : bruit de « gravier », vibrations, baisse de rendement, érosion en « nid d'abeille ».",
   "Facteurs aggravants : niveau aval bas, fonctionnement hors du point nominal, forte charge.",
   "Le calage de la roue par rapport au niveau aval est choisi pour l'éviter.",
-  "L'injection d'air sous la roue peut atténuer ses effets à charge partielle."],
+  "L'injection d'air sous la roue vise surtout la torche de charge partielle ; son effet sur la cavitation reste secondaire."],
  comprendre=[
-  "L'eau bout à 100 °C sous pression atmosphérique, mais à température ambiante si la pression est très basse. Dans une turbine, une accélération locale fait chuter la pression : l'eau « bout » à froid et forme des bulles de vapeur.",
+  "L'eau bout à 100 °C sous pression atmosphérique, mais à température ambiante si la pression est très basse. Dans une turbine, une accélération locale fait chuter la pression : l'eau se vaporise sans apport de chaleur, par simple baisse de pression, et forme des bulles de vapeur.",
   "Le problème n'est pas la formation des bulles mais leur implosion. En quelques microsecondes, l'eau se referme sur la bulle et produit des micro-jets et des ondes de pression qui, répétés des millions de fois, arrachent la surface du métal.",
   "C'est pourquoi le niveau aval compte : plus il est bas, plus la pression sous la roue baisse, et plus la marge avant cavitation se réduit."],
- ordres=["Pression de vapeur de l'eau à 20 °C : environ 2,3 kPa, soit quelques centimètres de colonne d'eau en pression absolue."],
+ ordres=["Pression de vapeur de l'eau à 20 °C : environ 2,3 kPa absolus, soit environ 0,23 m (23 cm) de colonne d'eau."],
  vigilance=["Un bruit inhabituel ou une hausse de vibrations doit être signalé selon les consignes du site."],
  questions=[
   {"q":"Qu'est-ce qui détruit le métal : la formation des bulles ou leur implosion ?","r":"Leur implosion, qui crée des micro-jets et des ondes de pression."},
@@ -211,7 +211,7 @@ fiche(id="refroidissement", domaine="Auxiliaires", titre="Les circuits d'eau de 
   "Un défaut de débit se traduit d'abord par une hausse des températures.",
   "La qualité de l'eau (sédiments, eau chargée en crue) influe sur l'encrassement."],
  comprendre=[
-  "Un groupe de plusieurs dizaines de MW perd quelques pour cent de sa puissance en chaleur : cela représente des centaines de kW à évacuer en continu, d'où des débits d'eau importants.",
+  "Un alternateur perd typiquement 1,5 à 2 % de sa puissance en chaleur : pour un groupe de 50 MW, c'est près d'un mégawatt à évacuer en continu, d'où des débits d'eau importants.",
   "Le circuit est souvent la première victime d'une crue : l'eau chargée colmate les filtres. Le débit baisse, les températures montent progressivement, et l'alarme de débit ou de température prévient avant l'arrêt.",
   "Lire ensemble débit et températures permet de distinguer un problème d'eau (débit en baisse) d'un problème de machine (débit normal, température en hausse)."],
  ordres=["Échauffement de l'eau à la traversée d'un réfrigérant : souvent de quelques degrés."],
@@ -224,7 +224,7 @@ fiche(id="refroidissement", domaine="Auxiliaires", titre="Les circuits d'eau de 
 fiche(id="freinage-groupe", domaine="Auxiliaires", titre="Le freinage du groupe",
  resume="À l'arrêt, un groupe hydraulique ralentit très lentement à cause de sa grande inertie. Les freins, souvent pneumatiques, l'arrêtent en fin de course pour limiter le temps passé à basse vitesse, mauvais pour les paliers.",
  essentiel=[
-  "Les freins s'appliquent sous une vitesse seuil (de l'ordre de 20 à 30 % de la vitesse nominale, selon les groupes).",
+  "Les freins s'appliquent sous une vitesse seuil propre à chaque groupe (ordre de grandeur courant : 15 à 30 % de la vitesse nominale).",
   "Ils agissent sur une piste de freinage du rotor.",
   "Freiner trop tôt chaufferait et userait excessivement les garnitures.",
   "À basse vitesse, le film d'huile des paliers devient insuffisant.",

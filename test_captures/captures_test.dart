@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hydropocket_pilote/schemas/schema_vue.dart';
 import 'package:hydropocket_pilote/donnees/coffre.dart';
 import 'package:hydropocket_pilote/donnees/encyclopedie.dart';
 import 'package:hydropocket_pilote/donnees/modele.dart';
@@ -116,6 +117,7 @@ Future<void> _photo(WidgetTester t, String nom) async {
 }
 
 void main() {
+  animerSchemas = false;
   setUpAll(() async {
     await _polices();
     Encyclopedie.charger(File('assets/savoir/encyclopedie.json').readAsStringSync());
@@ -138,6 +140,38 @@ void main() {
     await _photo(t, '27_outils');
     await t.tap(find.text('Sonde PT100'));
     await _photo(t, '28_pt100');
+  });
+
+  testWidgets('Fiche enrichie et schéma interactif', (t) async {
+    await _ecran(t, donnees: _exemple());
+    await t.runAsync(() => chargerSchema('cavitation'));
+    await t.tap(find.text('Savoir').last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Hydraulique').first);
+    await t.pumpAndSettle();
+    await t.tap(find.text('La cavitation'));
+    await _photo(t, '30_fiche_v2_haut');
+    await t.scrollUntilVisible(find.byKey(const ValueKey('schema-dessin')), 300, scrollable: find.byType(Scrollable).last);
+    await t.drag(find.byType(Scrollable).last, const Offset(0, -150));
+    await t.pumpAndSettle();
+    await _photo(t, '31_schema_haut');
+    await t.tap(find.text('Niveau aval bas'));
+    await t.pumpAndSettle();
+    final boite = t.getRect(find.byKey(const ValueKey('schema-dessin')));
+    await t.tapAt(boite.topLeft + const Offset(190, 136) * (boite.width / 360));
+    await _photo(t, '32_schema_bas_vapeur');
+    for (var i = 0; i < 4; i++) {
+      await t.drag(find.byType(Scrollable).last, const Offset(0, -800));
+      await _photo(t, '3${3 + i}_fiche_v2_suite');
+    }
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await t.tap(find.text('Chercher dans l\u2019encyclopédie'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField).last, 'pression');
+    await _photo(t, '37_recherche_encyclo');
   });
 
   testWidgets('Accueil', (t) async {

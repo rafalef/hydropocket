@@ -4,7 +4,7 @@ from encyclo_1 import fiche
 fiche(id="sequences-demarrage-arret", domaine="Automatismes", titre="Les séquences de démarrage et d'arrêt",
  resume="Un groupe démarre et s'arrête selon une séquence automatique : une suite d'étapes, chacune conditionnée par la bonne fin de la précédente. Si une condition n'arrive pas à temps, la séquence s'arrête et signale le défaut.",
  essentiel=[
-  "Démarrage type : auxiliaires (huile, refroidissement) → ouverture de la vanne de garde → ouverture du vannage → montée en vitesse → excitation → synchronisation → couplage.",
+  "Démarrage type : auxiliaires (huile, refroidissement) → ouverture de l'organe de garde → ouverture du vannage → montée en vitesse → excitation → synchronisation → couplage. L'ordre exact varie selon les groupes.",
   "Arrêt normal type : délestage → découplage → désexcitation → fermeture du vannage → freinage → arrêt des auxiliaires.",
   "Chaque étape attend des confirmations (positions, pressions, vitesses).",
   "Un temps maximal est associé à chaque étape : au-delà, la séquence passe en défaut.",
@@ -99,7 +99,7 @@ fiche(id="piezometres", domaine="Barrages et auscultation", titre="Piézomètres
 fiche(id="pendules", domaine="Barrages et auscultation", titre="Pendules et déplacements",
  resume="Les pendules mesurent les déplacements horizontaux d'un barrage. Un fil tendu sert de verticale de référence ; on mesure la position de l'ouvrage par rapport à ce fil.",
  essentiel=[
-  "Pendule direct : fil accroché en haut, lesté en bas ; il mesure le déplacement du haut par rapport au point de lecture.",
+  "Pendule direct : fil accroché en haut, lesté en bas ; il mesure le déplacement du point d'ancrage par rapport à la table de lecture.",
   "Pendule inverse : fil ancré profondément dans la fondation, tendu par un flotteur ; il donne une référence fixe.",
   "Mesures selon deux axes : amont-aval et rive droite-rive gauche.",
   "Effets normaux : poussée de la retenue (vers l'aval) et température (saisonnier).",

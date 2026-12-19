@@ -1,0 +1,39 @@
+{
+ "format": "hydropocket-schema", "version": 1, "id": "cavitation",
+ "titre": "Cavitation sous la roue", "vue": [360, 230],
+ "etats": [
+  {"id": "haut", "nom": "Niveau aval haut", "legende": "Pression sous la roue suffisante : pas de vapeur."},
+  {"id": "bas", "nom": "Niveau aval bas", "legende": "Pression sous la roue trop basse : des bulles de vapeur apparaissent puis implosent."}
+ ],
+ "zones": [
+  {"id": "conduite", "nom": "Conduite forcée", "texte": "L'eau arrive sous pression depuis la retenue.", "fiche": "coup-de-belier"},
+  {"id": "roue", "nom": "Roue", "texte": "L'eau accélère entre les aubes : c'est là que la pression locale descend le plus bas.", "fiche": "turbine-francis"},
+  {"id": "aspirateur", "nom": "Aspirateur", "texte": "Conduit qui s'élargit : l'eau ralentit, et la pression sous la roue devient plus basse que la pression aval.", "fiche": "turbine-francis"},
+  {"id": "aval", "nom": "Niveau aval", "texte": "Plus il est bas, plus la pression sous la roue baisse, et plus le risque de cavitation augmente.", "fiche": "cavitation"},
+  {"id": "vapeur", "nom": "Bulles de vapeur", "texte": "Elles naissent où la pression passe sous la pression de vapeur, puis implosent plus loin et érodent le métal.", "fiche": "cavitation"}
+ ],
+ "formes": [
+  {"d": "M0 30 L112 76 L112 106 L0 60 Z", "role": "eau", "zone": "conduite"},
+  {"d": "M0 30 L112 76 M0 60 L112 106", "role": "metal"},
+  {"d": "M300 146 H360 V218 H300 Z", "role": "eau", "zone": "aval", "etats": ["haut"]},
+  {"d": "M300 188 H360 V218 H300 Z", "role": "eau", "zone": "aval", "etats": ["bas"]},
+  {"d": "M138 126 H202 L216 168 H300 V208 H152 L124 126 Z", "role": "eau", "zone": "aspirateur"},
+  {"d": "M138 126 H202 L216 168 H300 M300 208 H152 L124 126", "role": "metal"},
+  {"d": "M112 72 H228 V126 H112 Z", "role": "eau", "zone": "roue"},
+  {"d": "M112 72 H228 V126 H112 Z", "role": "metal"},
+  {"d": "M130 78 Q150 98 142 122 M155 78 Q175 98 167 122 M180 78 Q200 98 192 122 M205 78 Q222 98 216 122", "role": "trait", "zone": "roue"},
+  {"d": "M150 132 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M170 138 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M186 130 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M160 146 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M196 144 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0", "role": "vapeur", "zone": "vapeur", "etats": ["bas"]},
+  {"d": "M296 146 H364", "role": "niveau", "etats": ["haut"]},
+  {"d": "M296 188 H364", "role": "niveau", "etats": ["bas"]}
+ ],
+ "flux": [
+  {"d": "M8 44 L116 90 L196 100 L176 150 L214 188 L352 196", "role": "eau"}
+ ],
+ "etiquettes": [
+  {"x": 8, "y": 20, "t": "Conduite forcée"},
+  {"x": 140, "y": 64, "t": "Roue"},
+  {"x": 226, "y": 160, "t": "Aspirateur"},
+  {"x": 302, "y": 138, "t": "Aval", "etats": ["haut"]},
+  {"x": 302, "y": 180, "t": "Aval", "etats": ["bas"]}
+ ]
+}
