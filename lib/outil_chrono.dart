@@ -129,7 +129,7 @@ class _ChronoFuitePageState extends State<ChronoFuitePage> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Chrono de fuite')),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+      body: SingleChildScrollView(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Bloc(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Wrap(spacing: 8, runSpacing: 8, children: [
@@ -282,7 +282,7 @@ class _ChronoFuitePageState extends State<ChronoFuitePage> {
               ],
             ]),
           ),
-      ]),
+      ])),
     );
   }
 }
