@@ -1,0 +1,84 @@
+{
+ "format": "hydropocket-illustration",
+ "version": 1,
+ "id": "pendules",
+ "titre": "Pendule direct et pendule inverse",
+ "image": "assets/illustrations/pendules.webp",
+ "largeur": 1024,
+ "hauteur": 1536,
+ "origine": "Image générée par ChatGPT sur invite générique, sans texte ; repères ajoutés par HydroPocket.",
+ "reperes": [
+  {
+   "n": 1,
+   "x": 0.36,
+   "y": 0.135,
+   "nom": "Point d'accroche",
+   "texte": "Le fil du pendule direct est fixé en haut du barrage et suit donc ses déplacements.",
+   "fiche": null
+  },
+  {
+   "n": 2,
+   "x": 0.37,
+   "y": 0.24,
+   "nom": "Fil du pendule direct",
+   "texte": "Fil d'acier fin qui pend librement : il reste vertical quoi que fasse le barrage. Il ne doit toucher rien sur toute sa hauteur.",
+   "fiche": null
+  },
+  {
+   "n": 3,
+   "x": 0.36,
+   "y": 0.57,
+   "nom": "Poids et bac d'huile",
+   "texte": "Le poids tend le fil ; l'huile amortit ses oscillations sans le retenir.",
+   "fiche": null
+  },
+  {
+   "n": 4,
+   "x": 0.49,
+   "y": 0.33,
+   "nom": "Table de lecture haute",
+   "texte": "On mesure la position du fil par rapport au béton à ce niveau.",
+   "fiche": null
+  },
+  {
+   "n": 5,
+   "x": 0.28,
+   "y": 0.555,
+   "nom": "Table de lecture basse",
+   "texte": "Même mesure plus bas. La différence entre deux niveaux donne le déplacement du haut du barrage par rapport au bas (souvent vers l'aval quand la retenue monte, ou avec la chaleur).",
+   "fiche": null
+  },
+  {
+   "n": 6,
+   "x": 0.53,
+   "y": 0.93,
+   "nom": "Ancrage profond",
+   "texte": "Le fil du pendule inverse est ancré au fond d'un forage, dans du rocher considéré comme fixe.",
+   "fiche": null
+  },
+  {
+   "n": 7,
+   "x": 0.55,
+   "y": 0.72,
+   "nom": "Fil du pendule inverse",
+   "texte": "Tendu vers le haut, il donne une verticale de référence partant du rocher.",
+   "fiche": null
+  },
+  {
+   "n": 8,
+   "x": 0.53,
+   "y": 0.545,
+   "nom": "Flotteur et cuve d'eau",
+   "texte": "Le flotteur tend le fil vers le haut ; la cuve doit rester bien remplie.",
+   "fiche": null
+  },
+  {
+   "n": 9,
+   "x": 0.67,
+   "y": 0.555,
+   "nom": "Lecture du pendule inverse",
+   "texte": "Mesure le déplacement de la base du barrage par rapport au rocher profond. Ajouté au pendule direct, on obtient le déplacement total de la crête.",
+   "fiche": null
+  }
+ ]
+}
