@@ -34,31 +34,31 @@
   },
   {
    "n": 4,
-   "x": 0.5,
-   "y": 0.31,
+   "x": 0.62,
+   "y": 0.36,
    "nom": "Croisillon de la roue polaire",
-   "texte": "Moyeu à bras qui relie l'arbre à la jante portant les pôles et transmet le couple.",
+   "texte": "Bras rayonnants qui relient l'arbre à la jante portant les pôles et transmettent le couple.",
    "fiche": "alternateur-synchrone"
   },
   {
    "n": 5,
-   "x": 0.53,
-   "y": 0.47,
+   "x": 0.5,
+   "y": 0.5,
    "nom": "Pôle saillant et sa bobine",
-   "texte": "Chaque pôle porte une bobine parcourue par le courant continu d'excitation : elle crée le champ magnétique tournant. Une machine lente a beaucoup de pôles : n = 60 × f / p.",
+   "texte": "Chaque pôle porte une bobine parcourue par le courant continu d'excitation ; sa tête s'élargit côté stator (épanouissement polaire) pour bien répartir le champ dans l'entrefer. Une machine lente a beaucoup de pôles : n = 60 × f / p.",
    "fiche": "alternateur-synchrone"
   },
   {
    "n": 6,
-   "x": 0.79,
-   "y": 0.45,
+   "x": 0.89,
+   "y": 0.47,
    "nom": "Entrefer",
    "texte": "Fin espace régulier entre les pôles et le stator, que traverse le champ magnétique. Un entrefer inégal crée un déséquilibre magnétique et des vibrations.",
    "fiche": "vibrations-groupe"
   },
   {
    "n": 7,
-   "x": 0.15,
+   "x": 0.14,
    "y": 0.45,
    "nom": "Circuit magnétique du stator",
    "texte": "Empilage de tôles feuilletées et isolées entre elles, pour limiter les pertes par courants de Foucault. Les encoches côté entrefer reçoivent les barres de l'enroulement.",
@@ -66,8 +66,8 @@
   },
   {
    "n": 8,
-   "x": 0.3,
-   "y": 0.59,
+   "x": 0.25,
+   "y": 0.58,
    "nom": "Têtes de bobines du stator",
    "texte": "Partie de l'enroulement statorique qui dépasse du paquet de tôles, où les barres se raccordent entre elles. C'est dans l'enroulement statorique que naît la tension produite.",
    "fiche": "alternateur-synchrone"
