@@ -89,7 +89,11 @@ void main() {
     await t.pump();
     expect(find.text('60,0 bar'), findsOneWidget);
     await t.ensureVisible(find.byKey(const ValueKey('verrou')));
+    await t.pump();
     await t.tap(find.byKey(const ValueKey('verrou')));
+    await t.pump();
+    expect(find.textContaining('Verrou retiré'), findsOneWidget);
+    await t.ensureVisible(find.text('Ouvrir'));
     await t.pump();
     await t.tap(find.text('Ouvrir'));
     for (var i = 0; i < 30; i++) {
