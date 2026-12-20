@@ -4,6 +4,14 @@
 # Une source « payante » n'a pas été consultée ici : elle ne suffit jamais seule à vérifier.
 
 SOURCES = {
+ "wiki-pelton": {"titre": "Turbine Pelton", "auteur": "Wikipédia", "annee": "consulté en 2026", "url": "https://fr.wikipedia.org/wiki/Turbine_Pelton", "acces": "ouvert"},
+ "wiki-kaplan": {"titre": "Turbine Kaplan", "auteur": "Wikipédia", "annee": "consulté en 2026", "url": "https://fr.wikipedia.org/wiki/Turbine_Kaplan", "acces": "ouvert"},
+ "gret-pelton": {"titre": "Turbine Pelton — fiche conception", "auteur": "GRET", "annee": "2006", "url": "https://www.pseau.org/outils/ouvrages/gret_turbine_pelton_2006.pdf", "acces": "ouvert"},
+ "patstec-pelton": {"titre": "Turbine hydraulique type Pelton (fiche patrimoniale)", "auteur": "PATSTEC", "annee": "s. d.", "url": "https://patstec.fr/pdfgen.php?id=6389", "acces": "ouvert"},
+ "mila-pelton": {"titre": "La turbine Pelton (cours)", "auteur": "Centre universitaire de Mila", "annee": "s. d.", "url": "https://elearning.centre-univ-mila.dz/a2025/mod/resource/view.php?id=54712", "acces": "ouvert"},
+ "mila-tp-turbines": {"titre": "TP n° 4 : turbines hydrauliques", "auteur": "Centre universitaire de Mila", "annee": "s. d.", "url": "https://elearning.centre-univ-mila.dz/a-2023/mod/resource/view.php?id=5557", "acces": "ouvert"},
+ "choulot-2016": {"titre": "Petite hydraulique : choix des turbines (double et simple réglage)", "auteur": "A. Choulot, Bulletin SEV/AES", "annee": "2016", "url": "https://www.bulletin.ch/sites/default/files/2022-12/B_1602_Choulot.pdf", "acces": "ouvert"},
+ "ge-kaplan": {"titre": "Kaplan turbine", "auteur": "GE Vernova", "annee": "s. d.", "url": "https://www.ge.com/renewableenergy/hydro-power/large-hydropower-solutions/hydro-turbines/kaplan-turbine", "acces": "ouvert"},
  "omega-z251": {"titre": "RTD Tables according to DIN EN 60751 for Class B and Class A (Z-251)", "auteur": "Omega Engineering (DwyerOmega)", "annee": "s. d.", "url": "https://assets.dwyeromega.com/tech-ref-legacy-pdfs/z251.pdf", "acces": "ouvert"},
  "ti-sbaa275": {"titre": "A Basic Guide to RTD Measurements (SBAA275)", "auteur": "J. Wu, Texas Instruments", "annee": "2018, rév. 2023", "url": "https://www.ti.com/lit/SBAA275", "acces": "ouvert"},
  "ti-snoaa67": {"titre": "RTD Alternative Measurement Methods in Real-Time Control Applications (SNOAA67A)", "auteur": "Texas Instruments", "annee": "2021, rév. 2022", "url": "https://www.ti.com/lit/pdf/snoaa67", "acces": "ouvert"},
@@ -185,6 +193,29 @@ CORRECTIONS = {
 }
 
 AFFIRMATIONS = {
+ "turbine-kaplan": [
+  A("Turbine à réaction : la pression baisse dans le distributeur et dans la roue.", "fonctionnement", "verifiee", ("gunt-turbines", "section « Principe de base »")),
+  A("Ses pales sont orientables pendant la marche, ce qui garde un rendement élevé quand le débit varie.", "fonctionnement", "verifiee2", ("wiki-kaplan", "principe"), ("ge-kaplan", "double régulation")),
+  A("Double réglage : directrices et pales sont ajustées ensemble selon une courbe de conjugaison fonction de la chute et du débit.", "fonctionnement", "verifiee", ("choulot-2016", "définition du double réglage")),
+  A("Domaine : basses chutes et grands débits ; de l'ordre de 5 à 80 m selon GUNT, 2 à 25 m selon d'autres sources.", "valeur", "verifiee2", ("gunt-turbines", "section « Domaines d'application »"), ("wiki-kaplan", "domaine d'emploi")),
+  A("Moyeu traditionnellement rempli d'huile ; certains moyeux modernes sont remplis d'eau.", "fonctionnement", "verifiee", ("ge-kaplan", "« Oil-free hubs »")),
+  A("Rendement au meilleur point de l'ordre de 90 à 95 %.", "valeur", "verifiee", ("wiki-kaplan", "rendement")),
+  A("La turbine bulbe est une variante à axe horizontal, alternateur dans l'écoulement, pour les très basses chutes.", "fonctionnement", "verifiee", ("wiki-kaplan", "turbines bulbes")),
+  A("100 m³/s sous 10 m : 9,8 MW de puissance hydraulique.", "valeur", "demontree", ("gunt-turbines", "P = ρ g Q H, calcul")),
+  A("Loi de conjugaison et plages de fonctionnement.", "valeur", "pratique_site", ("choulot-2016", "propres à chaque machine")),
+ ],
+ "turbine-pelton": [
+  A("Turbine à action : toute l'énergie de pression devient vitesse dans le distributeur fixe, sans différence de pression à travers la roue.", "fonctionnement", "verifiee2", ("gunt-turbines", "section « Principe de base »"), ("wiki-pelton", "principe")),
+  A("Le pointeau, à extrémité conique, coulisse dans la tuyère pour régler le débit.", "fonctionnement", "verifiee2", ("wiki-pelton", "injecteur et pointeau"), ("mila-pelton", "introduction")),
+  A("L'auget est une double cuillère dont l'arête centrale fend le jet.", "fonctionnement", "verifiee2", ("gret-pelton", "l'auget"), ("patstec-pelton", "description")),
+  A("Le déflecteur dévie le jet hors de la roue lors d'un déclenchement, ce qui évite le coup de bélier et l'emballement ; le débit peut ensuite être réduit lentement.", "fonctionnement", "verifiee2", ("wiki-pelton", "déflecteur"), ("mila-tp-turbines", "description")),
+  A("Une turbine peut posséder de 1 à 6 injecteurs.", "valeur", "verifiee", ("mila-pelton", "introduction")),
+  A("La vitesse optimale des augets est environ la moitié de celle du jet.", "relation", "verifiee", ("wiki-pelton", "théorie")),
+  A("Domaine : hautes chutes, de l'ordre de 130 à 2 000 m selon GUNT pour les grandes puissances.", "valeur", "verifiee", ("gunt-turbines", "section « Domaines d'application »")),
+  A("Rendement pouvant dépasser 90 %.", "valeur", "verifiee", ("wiki-pelton", "rendement")),
+  A("Sous 400 m : jet ≈ √(2 × 9,81 × 400) ≈ 89 m/s ; augets ≈ 44 m/s.", "valeur", "demontree", ("wiki-pelton", "calcul à partir de la relation u ≈ c/2")),
+  A("Vitesses de fermeture du pointeau et logique du déflecteur.", "valeur", "pratique_site", ("wiki-pelton", "propres à chaque aménagement")),
+ ],
  "pt100": [
   A("Une PT100 vaut 100 Ω à 0 °C.", "valeur", "verifiee", ("omega-z251", "p. 1, R0 = 100 Ω"), ("iec-60751", "§ 4.2")),
   A("Au-dessus de 0 °C : R(t) = R0 (1 + A·t + B·t²), A = 3,9083 × 10^−3 par °C, B = −5,775 × 10^−7 par °C².", "relation", "verifiee2", ("omega-z251", "p. 1, équation t ≥ 0 °C"), ("ti-sbaa275", "§ 1.1, équation de Callendar–Van Dusen")),

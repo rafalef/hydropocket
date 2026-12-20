@@ -76,3 +76,54 @@ fiche(id="protections-synoptique", domaine="Protections électriques", titre="Sy
   {"q": "Qu'est-ce qui délimite la zone d'une protection différentielle ?", "r": "La position de ses transformateurs de courant."}],
  outils=[], liees=["protection-differentielle", "perte-excitation", "retour-puissance", "symboles-electriques", "schema-unifilaire"], sources=["IEEE C37.2"], schema="protections",
  prerequis=["schema-unifilaire", "symboles-electriques"])
+
+fiche(id="turbine-kaplan", domaine="Hydraulique", titre="La turbine Kaplan", niveau="F",
+ resume="La turbine Kaplan est une hélice à pales orientables, faite pour les basses chutes et les gros débits. Le réglage combiné des directrices et des pales lui garde un bon rendement sur une large plage de débit.",
+ role="Elle convertit l'énergie d'une basse chute à fort débit, typiquement au fil de l'eau, en rotation de l'arbre.",
+ essentiel=[
+  "Turbine à réaction : la pression de l'eau baisse à la fois dans le distributeur et dans la roue.",
+  "Écoulement axial : l'eau traverse la roue parallèlement à l'arbre.",
+  "Roue en hélice : un moyeu et quelques grandes pales qui pivotent sur lui pendant la marche.",
+  "Double réglage : on agit sur les directrices et sur l'angle des pales, liés par une loi de conjugaison.",
+  "Domaine : basses chutes et grands débits."],
+ comprendre=[
+  "Une hélice à pales fixes n'a un bon rendement qu'à un seul débit : ailleurs, l'eau arrive mal orientée sur les pales. En orientant les pales selon le débit, la Kaplan garde un écoulement propre sur une large plage. C'est son avantage sur une Francis aux charges partielles.",
+  "La loi de conjugaison associe à chaque ouverture des directrices (et à chaque chute) l'angle de pales qui donne le meilleur rendement. Une conjugaison déréglée se traduit par une baisse de rendement, des vibrations ou de la cavitation.",
+  "Le mécanisme qui fait pivoter les pales est logé dans le moyeu et commandé par une tige qui passe dans l'arbre creux. Le moyeu est traditionnellement rempli d'huile ; certains constructeurs proposent désormais des moyeux sans huile, remplis d'eau.",
+  "La turbine bulbe est une variante à axe horizontal où l'alternateur est enfermé dans une enveloppe profilée placée dans l'écoulement : elle sert pour les très basses chutes."],
+ ordres=["Chutes : de quelques mètres à quelques dizaines de mètres (les sources donnent de 2 à 80 m selon la taille).", "Rendement au meilleur point : de l'ordre de 90 à 95 %.", "100 m³/s sous 10 m de chute : 9,8 MW de puissance hydraulique, avant rendement."],
+ vigilance=["La loi de conjugaison et les plages de fonctionnement sont propres à chaque groupe : les consignes du site prévalent."],
+ terrain=["Rendement qui baisse ou vibrations nouvelles à charge donnée : piste d'une conjugaison pales-directrices à contrôler.", "Trace d'huile en aval d'un groupe à moyeu huilé : possible fuite aux joints de pales, à signaler."],
+ erreurs=["Croire que les directrices suffisent à régler une Kaplan : sans orientation des pales, le rendement chute hors du point nominal.", "Confondre Kaplan (pales orientables) et turbine hélice (pales fixes)."],
+ formules=[{"f": "P = ρ × g × Q × H", "v": [V("P", "puissance hydraulique", "W"), V("ρ", "masse volumique de l'eau", "kg/m³"), V("g", "pesanteur", "m/s²"), V("Q", "débit", "m³/s"), V("H", "chute", "m")], "ex": "Q = 100 m³/s, H = 10 m → P ≈ 9,8 MW"}],
+ questions=[
+  {"q": "Qu'est-ce que le double réglage d'une Kaplan ?", "r": "Le réglage simultané des directrices et de l'angle des pales de la roue."},
+  {"q": "Pourquoi la Kaplan garde-t-elle un bon rendement à charge partielle ?", "r": "Parce que ses pales s'orientent selon le débit, ce qui garde un écoulement bien orienté sur la roue."},
+  {"q": "Pour quel type de site la Kaplan est-elle faite ?", "r": "Les basses chutes à gros débit."}],
+ outils=["hydraulique"], liees=["turbine-francis", "turbine-pelton", "cavitation", "centrale-huile-regulation"], sources=[], prerequis=["turbine-francis"])
+
+fiche(id="turbine-pelton", domaine="Hydraulique", titre="La turbine Pelton", niveau="F",
+ resume="La turbine Pelton est une turbine à action pour les hautes chutes : l'injecteur transforme toute la pression en un jet très rapide, qui frappe des augets doubles tout autour d'une roue tournant à l'air libre.",
+ role="Elle convertit l'énergie d'une haute chute à débit modéré en rotation de l'arbre.",
+ essentiel=[
+  "Turbine à action : toute l'énergie de pression devient vitesse dans l'injecteur ; il n'y a pas de différence de pression de part et d'autre de la roue.",
+  "Le pointeau, ogive mobile dans la tuyère, règle le débit du jet.",
+  "Chaque auget est une double cuillère dont l'arête centrale fend le jet en deux.",
+  "Le déflecteur dévie le jet hors de la roue en cas de déclenchement, sans fermer brutalement la conduite.",
+  "Une turbine peut avoir de 1 à 6 injecteurs."],
+ comprendre=[
+  "Dans la tuyère, l'eau passe de la pression à la vitesse : le jet sort à la pression de l'air avec une vitesse proche de √(2gH). La roue tourne à l'air libre, au-dessus d'une fosse.",
+  "L'arête de l'auget coupe le jet en deux nappes qui font presque demi-tour : c'est ce changement de direction qui pousse la roue. Le rendement est meilleur quand les augets vont environ deux fois moins vite que le jet : l'eau ressort alors presque sans vitesse.",
+  "Fermer vite le pointeau provoquerait un coup de bélier dans la longue conduite d'une haute chute. Lors d'un déclenchement, le déflecteur coupe donc d'abord la puissance en déviant le jet, puis le pointeau se ferme lentement.",
+  "Plusieurs injecteurs répartis autour de la roue augmentent le débit admissible et équilibrent les efforts sur l'arbre ; on fait varier la puissance en jouant aussi sur le nombre d'injecteurs en service."],
+ ordres=["Chutes : de quelques centaines de mètres à près de 2 000 m pour les grandes machines.", "Rendement au meilleur point : supérieur à 90 %.", "Sous 400 m de chute, vitesse du jet de l'ordre de 89 m/s ; vitesse optimale des augets d'environ 44 m/s."],
+ vigilance=["Les vitesses de fermeture du pointeau et la logique du déflecteur sont fixées pour chaque aménagement : les consignes du site prévalent."],
+ terrain=["Jet qui s'élargit ou s'effiloche : piste d'un pointeau ou d'une tuyère usés.", "Fosse dont le niveau monte : la roue risque de barboter, ce qui freine et use les augets."],
+ erreurs=["Croire que la roue Pelton est noyée comme une Francis : elle tourne à l'air libre.", "Confondre le déflecteur (dévie le jet en quelques instants) et le pointeau (règle le débit, se ferme lentement)."],
+ formules=[{"f": "c ≈ √(2 × g × H)", "v": [V("c", "vitesse du jet", "m/s"), V("g", "pesanteur", "m/s²"), V("H", "chute nette", "m")], "ex": "H = 400 m → c ≈ 89 m/s"},
+           {"f": "u ≈ c / 2", "v": [V("u", "vitesse optimale des augets", "m/s"), V("c", "vitesse du jet", "m/s")], "ex": "c = 89 m/s → u ≈ 44 m/s"}],
+ questions=[
+  {"q": "Pourquoi dit-on que la Pelton est une turbine à action ?", "r": "Parce que toute la pression devient vitesse dans l'injecteur : la roue ne reçoit qu'un jet à la pression de l'air."},
+  {"q": "À quoi sert le déflecteur ?", "r": "À dévier le jet hors de la roue en cas de déclenchement, pour couper la puissance sans fermer brutalement la conduite (coup de bélier)."},
+  {"q": "Quelle est la vitesse optimale des augets par rapport au jet ?", "r": "Environ la moitié de la vitesse du jet."}],
+ outils=["hydraulique"], liees=["turbine-francis", "turbine-kaplan", "coup-de-belier"], sources=[], prerequis=["coup-de-belier"])

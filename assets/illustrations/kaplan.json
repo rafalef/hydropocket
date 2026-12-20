@@ -53,7 +53,7 @@
    "x": 0.5,
    "y": 0.565,
    "nom": "Mécanisme dans le moyeu",
-   "texte": "Croisillon et biellettes, baignant dans l'huile, qui font tourner toutes les pales ensemble quand la tige de commande monte ou descend.",
+   "texte": "Croisillon et biellettes qui font tourner toutes les pales ensemble quand la tige de commande monte ou descend. Le moyeu est traditionnellement rempli d'huile ; certains moyeux récents le sont d'eau.",
    "fiche": "centrale-huile-regulation"
   },
   {

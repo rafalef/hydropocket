@@ -96,7 +96,7 @@ void main() {
       expect(f.role, isNotEmpty, reason: f.id);
       expect(f.sources, isNotEmpty, reason: f.id);
       expect(kNiveaux.containsKey(f.niveau), isTrue, reason: f.id);
-      expect(f.statut, const {'pt100', 'statisme', 'cavitation', 'debit-reserve', 'code-gray', 'alternateur-synchrone', 'puissances-active-reactive', 'turbine-francis', 'coup-de-belier', 'schema-hydraulique', 'boucle-4-20', 'capteurs-pression-niveau', 'sequences-demarrage-arret'}.contains(f.id) ? StatutTechnique.verifiee : StatutTechnique.aVerifier, reason: f.id);
+      expect(f.statut, const {'pt100', 'statisme', 'cavitation', 'debit-reserve', 'code-gray', 'alternateur-synchrone', 'puissances-active-reactive', 'turbine-francis', 'coup-de-belier', 'schema-hydraulique', 'boucle-4-20', 'capteurs-pression-niveau', 'sequences-demarrage-arret', 'turbine-kaplan', 'turbine-pelton'}.contains(f.id) ? StatutTechnique.verifiee : StatutTechnique.aVerifier, reason: f.id);
       for (final p in f.prerequis) {
         expect(Encyclopedie.parId(p), isNotNull, reason: '${f.id} → $p');
       }
