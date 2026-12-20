@@ -15,7 +15,8 @@ void main() {
   test('pression de départ et précharge', () {
     final m = ModeleCentraleHuile();
     expect(m.pression, closeTo(60, 1e-9));
-    expect(ModeleCentraleHuile.pressionPour(1), closeTo(30.08, 0.01));
+    expect(m.pressionPour(1), closeTo(30.08, 0.01));
+    expect(m.precharge, closeTo(30, 1e-9));
   });
 
   test('la pompe A démarre à 54 bar et recharge jusqu\'à 60 bar', () {
@@ -109,6 +110,32 @@ void main() {
     m.distributeur = 1;
     avancer(m, 5);
     expect(m.vannage, 0);
+  });
+
+  test('fuite d\'air : le niveau monte, l\'appoint se déclenche et rétablit le niveau', () {
+    final m = ModeleCentraleHuile()..fuiteAirAccu = true;
+    var appoint = false;
+    for (var i = 0; i < 4000; i++) {
+      m.pas(0.1);
+      if (m.appointOuvert) appoint = true;
+    }
+    expect(appoint, isTrue);
+    expect(m.huileAccu, lessThan(ModeleCentraleHuile.niveauHaut + 15));
+  });
+
+  test('sans appoint, l\'air perdu réduit la réserve pour manœuvrer', () {
+    final m = ModeleCentraleHuile();
+    final avant = m.reserve;
+    m
+      ..fuiteAirAccu = true
+      ..appointHorsService = true;
+    var alarme = false;
+    for (var i = 0; i < 2000; i++) {
+      m.pas(0.1);
+      if (m.alarmes.any((a) => a.contains('manque d'))) alarme = true;
+    }
+    expect(alarme, isTrue);
+    expect(m.reserve, lessThan(avant * 0.85));
   });
 
   test('l\'huile est conservée entre bâche et accumulateur', () {

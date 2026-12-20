@@ -19,7 +19,13 @@ enum ModePompe { arret, auto, marche }
 class ModeleCentraleHuile {
   // Constantes fictives d'ordre de grandeur.
   static const volumeAccu = 400.0; // volume total de l'accumulateur
-  static const constanteGaz = 12000.0; // p × V du gaz (isotherme) : 30 bar de précharge
+  static const constanteGaz = 12000.0; // p × V du gaz (isotherme) au départ : 30 bar de précharge
+  static const niveauHaut = 240.0; // contact NH : ouvre l'appoint d'air
+  static const finAppoint = 205.0; // l'appoint se referme sous ce volume d'huile
+  static const niveauBas = 40.0; // en dessous, risque de passage d'air dans le circuit
+  static const debitAppoint = 60.0; // bar·L/s d'air ajoutés
+  static const fuiteAir = 15.0; // bar·L/s perdus en cas de défaut
+  static const pressionAppointMaxi = 62.0; // pas d'appoint au-dessus
   static const huileTotale = 700.0;
   static const debitPompe = 2.0;
   static const fuiteNormale = 0.05;
@@ -54,8 +60,20 @@ class ModeleCentraleHuile {
   bool verinBouge = false;
   double temps = 0;
 
-  static double pressionPour(double huile) => huile <= 0 ? 0 : constanteGaz / (volumeAccu - huile);
-  static double get huileMaxi => volumeAccu - constanteGaz / tarageLimiteur;
+  /// Quantité d'air dans l'accumulateur (p × V du gaz) : elle baisse si l'air fuit, monte à l'appoint.
+  double gaz = constanteGaz;
+  bool fuiteAirAccu = false;
+  bool appointHorsService = false;
+  bool appointOuvert = false;
+
+  double pressionPour(double huile) => huile <= 0 ? 0 : gaz / (volumeAccu - huile);
+  double get huileMaxi => volumeAccu - gaz / tarageLimiteur;
+  double get precharge => gaz / volumeAccu;
+  bool get niveauAccuHaut => huileAccu > niveauHaut;
+  bool get niveauAccuBas => huileAccu < niveauBas;
+
+  /// Huile utilisable entre la pression actuelle et le seuil de manœuvre : la réserve pour manœuvrer.
+  double get reserve => math.max(0, huileAccu - (volumeAccu - gaz / pressionManoeuvre));
 
   double get pression => pressionPour(huileAccu);
   double get bache => huileTotale - huileAccu;
@@ -74,6 +92,7 @@ class ModeleCentraleHuile {
         ('PS2', 'Démarrage du secours', '< 50 bar', pression < demarrageB),
         ('PS3', 'Pression très basse', '< 42 bar', pressionTresBasse),
         ('PSD', 'Colmatage du filtre (différentiel)', 'ΔP ≥ 3 bar', filtreColmate),
+        ('NH', 'Niveau haut accumulateur : appoint d\u2019air', '> 240 L d\u2019huile', niveauAccuHaut),
       ];
 
   List<String> get alarmes => [
@@ -84,6 +103,9 @@ class ModeleCentraleHuile {
         if (limiteurOuvert) 'Limiteur ouvert : l\u2019huile retourne à la bâche',
         if (intermittenceBloquee) 'Intermittence bloquée en charge',
         if (filtreColmate) 'Filtre colmaté',
+        if (appointOuvert) 'Niveau haut accumulateur : appoint d\u2019air en cours',
+        if (niveauAccuHaut && !appointOuvert) 'Niveau haut accumulateur : manque d\u2019air',
+        if (niveauAccuBas && huileAccu > 0) 'Niveau bas accumulateur : risque d\u2019air dans le circuit',
         if (bacheBasse) 'Niveau bâche bas',
         if (verrou && distributeur != 0) 'Vannage verrouillé : il ne bouge pas',
         if (!verrou && distributeur != 0 && pression < pressionManoeuvre) 'Pression insuffisante pour manœuvrer',
@@ -148,6 +170,12 @@ class ModeleCentraleHuile {
         qVerin = consoVerin;
       }
     }
+    // Air de l'accumulateur : fuite éventuelle, appoint automatique sur niveau haut.
+    if (fuiteAirAccu) gaz = math.max(2000, gaz - fuiteAir * dt);
+    if (huileAccu > niveauHaut) appointOuvert = true;
+    if (huileAccu < finAppoint) appointOuvert = false;
+    if (appointHorsService) appointOuvert = false;
+    if (appointOuvert && pression < pressionAppointMaxi) gaz += debitAppoint * dt;
     final qFuite = huileAccu > 0 ? fuiteNormale + (fuite ? fuiteDefaut : 0) : 0.0;
     var h = huileAccu + (qPompes - qVerin - qFuite) * dt;
     limiteurOuvert = false;
@@ -172,12 +200,13 @@ const kInfoCentraleHuile = InfoModele(
     'Pompe B en secours automatique : démarre sous 50 bar (PS2), s\u2019arrête à 58 bar',
     'Filtre au refoulement : sa perte de charge croît avec le colmatage et réduit le débit utile',
     'Régulateur : il commande le distributeur pour amener le vannage à la consigne',
+    'Appoint d\u2019air : s\u2019ouvre sur niveau haut (240 L), se ferme sous 205 L, jamais au-dessus de 62 bar',
     'Vérin de vannage : course complète en 20 s, 1,2 L/s consommés pendant le mouvement',
     'Manœuvre et retrait du verrou impossibles sous 35 bar',
   ],
   limites: [
     'Valeurs et repères fictifs : chaque installation a ses propres seuils et sa propre logique',
-    'Ni régulateur de vitesse, ni efforts hydrauliques sur le vannage, ni appoint d\u2019air de l\u2019accumulateur',
+    'Ni régulateur de vitesse réel, ni efforts hydrauliques sur le vannage',
     'Gaz supposé parfait et à température constante ; pertes de charge négligées',
   ],
   sources: ['Principes généraux d\u2019oléohydraulique (accumulateurs, limiteurs, distributeurs)'],
@@ -213,6 +242,13 @@ final _scenarios = [
       ['La pression monte sans limite', 'Elle retourne à la bâche par le limiteur', 'La pompe s\u2019arrête seule'], 1,
       'Sans mise à vide, la pompe débite en permanence et c\u2019est le limiteur qui protège le circuit. L\u2019huile y chauffe : d\u2019où l\u2019alarme.',
       (m) => m.intermittenceBloquee = true),
+  _Scenario('L\u2019accumulateur perd son air et l\u2019appoint est hors service. Que devient la réserve pour manœuvrer ?',
+      ['Elle augmente : il y a plus d\u2019huile', 'Elle diminue : moins d\u2019air, moins d\u2019huile restituée', 'Elle ne change pas'], 1,
+      'À pression égale, moins d\u2019air veut dire plus d\u2019huile dans l\u2019accumulateur, mais c\u2019est la détente de l\u2019air qui chasse l\u2019huile : avec moins d\u2019air, la pression chute plus vite pendant une manœuvre. D\u2019où le contact de niveau haut qui déclenche l\u2019appoint.',
+      (m) {
+    m.fuiteAirAccu = true;
+    m.appointHorsService = true;
+  }),
   _Scenario('Filtre très colmaté, on ouvre le vannage. Que remarque-t-on ?',
       ['Rien de particulier', 'ΔP du filtre en alarme, la pression baisse et le secours finit par démarrer', 'Le vannage s\u2019ouvre plus vite'], 1,
       'Le filtre colmaté freine le débit de la pompe : elle ne compense plus la consommation du vérin. Le pressostat différentiel signale le colmatage avant que la pression ne s\u2019effondre.',
@@ -323,8 +359,8 @@ class _SimulateurCentraleHuileState extends State<SimulateurCentraleHuile> {
       Row(children: [
         _mesure('Pression', '${_b(p)} bar', key: const ValueKey('sim-huile-pression'),
             couleur: m.pressionTresBasse ? kRouge : (m.pressionBasse ? kAmbre : kTexte)),
-        _mesure('Huile accu', '${m.huileAccu.round()} L'),
-        _mesure('Bâche', '${m.bache.round()} L', couleur: m.bacheBasse ? kAmbre : kTexte),
+        _mesure('Huile accu', '${m.huileAccu.round()} L', couleur: m.niveauAccuHaut || m.niveauAccuBas ? kAmbre : kTexte),
+        _mesure('Réserve', '${m.reserve.round()} L', key: const ValueKey('sim-huile-reserve')),
         _mesure('Vannage', '${(m.vannage * 100).round()} %', key: const ValueKey('sim-huile-vannage')),
       ]),
       const SizedBox(height: 8),
@@ -347,7 +383,7 @@ class _SimulateurCentraleHuileState extends State<SimulateurCentraleHuile> {
       _pompe(0),
       _pompe(1),
       const SizedBox(height: 14),
-      const Text('PRESSOSTATS', style: Typo.section),
+      const Text('PRESSOSTATS ET NIVEAU', style: Typo.section),
       const SizedBox(height: 4),
       for (final ps in m.pressostats)
         Padding(
@@ -449,6 +485,20 @@ class _SimulateurCentraleHuileState extends State<SimulateurCentraleHuile> {
         Text('ΔP ${_b(m.deltaPFiltre)} bar', style: TextStyle(fontSize: 13, color: m.filtreColmate ? kAmbre : kGris)),
       ]),
       Slider(value: m.colmatage, divisions: 20, onChanged: (v) => setState(() => m.colmatage = v)),
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        dense: true,
+        title: const Text('Fuite d\u2019air sur l\u2019accumulateur'),
+        value: m.fuiteAirAccu,
+        onChanged: (v) => setState(() => m.fuiteAirAccu = v),
+      ),
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        dense: true,
+        title: const Text('Appoint d\u2019air hors service'),
+        value: m.appointHorsService,
+        onChanged: (v) => setState(() => m.appointHorsService = v),
+      ),
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
         dense: true,
@@ -650,8 +700,26 @@ class _Synoptique extends CustomPainter {
     canvas.drawRRect(acc, trait);
     canvas.drawLine(o(231, 106), o(231, 120), hp);
     texte('Air', o(231, 30), c: kTexte, taille: 10);
-    texte('${m.pression.toStringAsFixed(0)} bar', o(160, 40), c: m.pressionBasse ? kAmbre : kTexte, taille: 13);
-    texte('Accumulateur', o(160, 56), taille: 9);
+    texte('${m.pression.toStringAsFixed(0)} bar', o(160, 60), c: m.pressionBasse ? kAmbre : kTexte, taille: 13);
+    texte('Accumulateur', o(160, 76), taille: 9);
+    // Repères de niveau NH (appoint) et NB.
+    for (final (v, nom) in [(ModeleCentraleHuile.niveauHaut, 'NH'), (ModeleCentraleHuile.niveauBas, 'NB')]) {
+      final y = acc.bottom - acc.height * v / ModeleCentraleHuile.volumeAccu;
+      canvas.drawLine(Offset(acc.right - 6 * k, y), Offset(acc.right + 4 * k, y), Paint()
+        ..color = kTexte
+        ..strokeWidth = 1.2 * k);
+      texte(nom, Offset(acc.right + 12 * k, y), taille: 8, c: kGris);
+    }
+    // Arrivée d'air comprimé et électrovanne d'appoint.
+    final air = Paint()
+      ..color = m.appointOuvert ? _gaz : kGrisFonce
+      ..strokeWidth = 2 * k
+      ..style = PaintingStyle.stroke;
+    canvas.drawLine(o(110, 24), o(212, 24), air);
+    final ev = Rect.fromCenter(center: o(180, 24), width: 14 * k, height: 12 * k);
+    canvas.drawRect(ev, Paint()..color = m.appointOuvert ? _gaz : (m.appointHorsService ? kRouge.withValues(alpha: 0.5) : kFond));
+    canvas.drawRect(ev, trait);
+    texte('Air comprimé', o(130, 12), taille: 8.5, c: m.appointOuvert ? _gaz : kGris);
 
     // Distributeur trois positions.
     canvas.drawLine(o(300, 120), o(300, 112), hp);
