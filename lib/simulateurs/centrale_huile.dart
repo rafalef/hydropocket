@@ -475,7 +475,7 @@ class _Synoptique extends CustomPainter {
     canvas.drawLine(o(178, lim.bottom / k), o(178, 210), retour);
     canvas.drawLine(o(178, 210), o(150, 210), retour);
     canvas.drawLine(o(150, 210), o(150, 228), retour);
-    texte('Limiteur', o(206, 165), c: m.limiteurOuvert ? kAmbre : kGris, taille: 9.5);
+    texte('Limiteur', o(212, 165), c: m.limiteurOuvert ? kAmbre : kGris, taille: 9.5);
 
     // Accumulateur air-huile.
     final acc = RRect.fromRectAndRadius(Rect.fromLTWH(206 * k, 14 * k, 50 * k, 92 * k), Radius.circular(22 * k));
@@ -488,8 +488,8 @@ class _Synoptique extends CustomPainter {
     canvas.drawRRect(acc, trait);
     canvas.drawLine(o(231, 106), o(231, 120), hp);
     texte('Air', o(231, 30), c: kTexte, taille: 10);
-    texte('${m.pression.toStringAsFixed(0)} bar', o(178, 40), c: m.pressionBasse ? kAmbre : kTexte, taille: 13);
-    texte('Accumulateur', o(178, 56), taille: 9);
+    texte('${m.pression.toStringAsFixed(0)} bar', o(160, 40), c: m.pressionBasse ? kAmbre : kTexte, taille: 13);
+    texte('Accumulateur', o(160, 56), taille: 9);
 
     // Distributeur trois positions.
     canvas.drawLine(o(300, 120), o(300, 112), hp);
@@ -506,8 +506,10 @@ class _Synoptique extends CustomPainter {
     // Liaisons vers les deux chambres du vérin.
     final alimOuvre = m.distributeur == 1 && sousPression;
     final alimFerme = m.distributeur == -1 && sousPression;
-    canvas.drawLine(o(286, 112), o(286, 232), alimFerme ? hp : trait);
-    canvas.drawLine(o(318, 112), o(318, 232), alimOuvre ? hp : trait);
+    // Ouvrir : pression côté fond (gauche), la tige sort ; l'autre chambre retourne à la bâche.
+    final bouge = m.verinBouge;
+    canvas.drawLine(o(286, 112), o(286, 232), alimOuvre ? hp : (alimFerme && bouge ? retour : trait));
+    canvas.drawLine(o(318, 112), o(318, 232), alimFerme ? hp : (alimOuvre && bouge ? retour : trait));
 
     // Vérin de vannage : la tige sort vers la droite à l'ouverture.
     final cyl = Rect.fromLTWH(270 * k, 232 * k, 64 * k, 26 * k);
