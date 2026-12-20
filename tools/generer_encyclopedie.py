@@ -70,6 +70,8 @@ for f in F:
             assert os.path.exists(f'assets/illustrations/{il}.json') and os.path.exists(f'assets/illustrations/{il}.webp'), il
     if f['id'] == 'statisme':
         f['simulateurs'] = ['statisme']
+    if f['id'] == 'centrale-huile-regulation':
+        f['simulateurs'] = ['centrale-huile']
 out = {'format': 'hydropocket-encyclopedie', 'version': 3, 'sources': SOURCES, 'date': '2026-12-19',
        'audit': '2026-12-19',
        'avertissement': "Contenu pédagogique générique. Il ne remplace ni les procédures, ni les consignes, ni la documentation du site.",

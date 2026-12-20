@@ -82,7 +82,7 @@ class Exercice {
 }
 
 /// Scénarios de simulateurs comptés comme exercices (identifiant « sim-<id> »).
-const kFichesDesSimulateurs = {'statisme': ['statisme']};
+const kFichesDesSimulateurs = {'statisme': ['statisme'], 'centrale-huile': ['centrale-huile-regulation']};
 
 class Formation {
   Formation._();

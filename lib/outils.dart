@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'calculs.dart';
 import 'outil_chrono.dart';
 import 'outil_gray.dart';
+import 'simulateurs/centrale_huile.dart';
 
 import 'package:flutter/material.dart';
 
@@ -33,6 +34,9 @@ final kOutils = <OutilInfo>[
       'pt100 sonde platine resistance temperature palier', pt100Page, court: 'PT100', categorie: 'Mesure et instrumentation'),
   OutilInfo('signal010', 'Signal 0–10 V', 'Tension et grandeur mesurée', Icons.show_chart_rounded, 'tension 0 10 volts signal analogique',
       page010, court: '0–10 V', categorie: 'Mesure et instrumentation'),
+  OutilInfo('simhuile', 'Centrale d\u2019huile', 'Simulateur : pompes, accumulateur, distributeur et vannage', Icons.oil_barrel_outlined,
+      'simulateur centrale huile pompe accumulateur distributeur vannage verrou limiteur pression regulation', () => const _PageSimulateurHuile(),
+      court: 'Huile', categorie: 'Hydraulique'),
   OutilInfo('chronofuite', 'Chrono de fuite', 'Prélèvement chronométré : volume ÷ durée = débit', Icons.timer_outlined,
       'chrono chronometre fuite debit drain auscultation prelevement recipient seau volume temps', () => const ChronoFuitePage(),
       court: 'Chrono', categorie: 'Mesure et instrumentation'),
@@ -630,3 +634,13 @@ Widget page010() => CalculateurPage(
         ),
       ],
     );
+
+
+class _PageSimulateurHuile extends StatelessWidget {
+  const _PageSimulateurHuile();
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Centrale d\u2019huile')),
+        body: ListView(padding: const EdgeInsets.all(16), children: const [Bloc(child: SimulateurCentraleHuile())]),
+      );
+}

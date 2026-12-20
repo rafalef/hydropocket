@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../donnees/coffre.dart';
 import '../donnees/modele.dart';
 import '../theme.dart';
+import 'centrale_huile.dart';
 import 'socle.dart';
 
 /// Modèle statique du réglage primaire (régime établi).
@@ -225,4 +226,5 @@ class _Courbe extends CustomPainter {
 /// Registre des simulateurs intégrables dans une fiche.
 final Map<String, (InfoModele, Widget Function())> kSimulateurs = {
   'statisme': (kInfoStatisme, () => const SimulateurStatisme()),
+  'centrale-huile': (kInfoCentraleHuile, () => const SimulateurCentraleHuile()),
 };
