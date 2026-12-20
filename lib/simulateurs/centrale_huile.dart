@@ -33,15 +33,23 @@ class ModeleCentraleHuile {
   static const alarmeBasse = 50.0;
   static const tresBasse = 42.0;
   static const bacheMini = 120.0;
+  static const alarmeFiltre = 3.0; // ΔP du filtre qui fait basculer le pressostat différentiel
 
   double huileAccu = 200; // 60 bar au départ
   double vannage = 0; // 0 fermé, 1 ouvert
   bool verrou = true;
   int distributeur = 0; // −1 fermer, 0 neutre, +1 ouvrir
-  final modes = [ModePompe.auto, ModePompe.auto];
+  final modes = [ModePompe.marche, ModePompe.auto];
   final enMarche = [false, false];
   bool defautPompeA = false;
   bool fuite = false;
+  // Intermittence : la pompe A tourne en continu ; une électrovanne la met « à vide »
+  // (refoulement renvoyé à la bâche) au-dessus de 60 bar et « en charge » sous 54 bar.
+  bool enCharge = true;
+  bool intermittenceBloquee = false; // défaut : reste en charge
+  double colmatage = 0; // 0 propre, 1 très colmaté
+  bool regulateur = false;
+  double consigne = 0; // ouverture demandée au régulateur, 0 à 1
   bool limiteurOuvert = false;
   bool verinBouge = false;
   double temps = 0;
@@ -56,6 +64,17 @@ class ModeleCentraleHuile {
   bool get pressionBasse => pression < alarmeBasse;
   bool get pressionTresBasse => pression < tresBasse;
   bool get secoursEnMarche => enMarche[1] && modes[1] == ModePompe.auto;
+  double get deltaPFiltre => (enMarche.any((e) => e) ? 0.4 + 6 * colmatage * colmatage : 0);
+  bool get filtreColmate => deltaPFiltre >= alarmeFiltre;
+  bool get pompeAVide => enMarche[0] && !intermittenceBloquee && !enCharge;
+
+  /// Pressostats fictifs : nom, rôle, seuil et état du contact (vrai = seuil franchi).
+  List<(String, String, String, bool)> get pressostats => [
+        ('PS1', 'Intermittence pompe A', 'à vide ≥ 60 · en charge < 54 bar', !enCharge),
+        ('PS2', 'Démarrage du secours', '< 50 bar', pression < demarrageB),
+        ('PS3', 'Pression très basse', '< 42 bar', pressionTresBasse),
+        ('PSD', 'Colmatage du filtre (différentiel)', 'ΔP ≥ 3 bar', filtreColmate),
+      ];
 
   List<String> get alarmes => [
         if (pressionTresBasse) 'Pression très basse : sur un vrai groupe, arrêt d\u2019urgence',
@@ -63,6 +82,8 @@ class ModeleCentraleHuile {
         if (secoursEnMarche) 'Pompe de secours démarrée',
         if (defautPompeA) 'Pompe A en défaut',
         if (limiteurOuvert) 'Limiteur ouvert : l\u2019huile retourne à la bâche',
+        if (intermittenceBloquee) 'Intermittence bloquée en charge',
+        if (filtreColmate) 'Filtre colmaté',
         if (bacheBasse) 'Niveau bâche bas',
         if (verrou && distributeur != 0) 'Vannage verrouillé : il ne bouge pas',
         if (!verrou && distributeur != 0 && pression < pressionManoeuvre) 'Pression insuffisante pour manœuvrer',
@@ -104,8 +125,19 @@ class ModeleCentraleHuile {
   void pas(double dt) {
     temps += dt;
     _pilotePompes();
+    final p = pression;
+    if (p < demarrageA) enCharge = true;
+    if (p >= arretA) enCharge = false;
     final aspiration = bache > 20;
-    final qPompes = aspiration ? enMarche.where((m) => m).length * debitPompe : 0.0;
+    final filtre = 1 - 0.7 * colmatage;
+    final chargeA = enMarche[0] && (intermittenceBloquee || enCharge);
+    final qPompes = aspiration ? ((chargeA ? 1 : 0) + (enMarche[1] ? 1 : 0)) * debitPompe * filtre : 0.0;
+    if (regulateur && !verrou) {
+      final e = consigne - vannage;
+      distributeur = e > 0.01 ? 1 : (e < -0.01 ? -1 : 0);
+    } else if (regulateur) {
+      distributeur = 0;
+    }
     verinBouge = false;
     var qVerin = 0.0;
     if (distributeur != 0 && !verrou && pression >= pressionManoeuvre) {
@@ -136,7 +168,10 @@ const kInfoCentraleHuile = InfoModele(
     'Le limiteur plafonne la pression à son tarage en renvoyant l\u2019excédent à la bâche',
   ],
   hypotheses: [
-    'Pompe A principale : démarre à 54 bar, s\u2019arrête à 60 bar ; pompe B secours : 50 et 58 bar',
+    'Pompe A en marche continue avec intermittence : en charge sous 54 bar, à vide à 60 bar (PS1)',
+    'Pompe B en secours automatique : démarre sous 50 bar (PS2), s\u2019arrête à 58 bar',
+    'Filtre au refoulement : sa perte de charge croît avec le colmatage et réduit le débit utile',
+    'Régulateur : il commande le distributeur pour amener le vannage à la consigne',
     'Vérin de vannage : course complète en 20 s, 1,2 L/s consommés pendant le mouvement',
     'Manœuvre et retrait du verrou impossibles sous 35 bar',
   ],
@@ -174,10 +209,18 @@ final _scenarios = [
     m.defautPompeA = true;
     m.huileAccu = 165;
   }),
-  _Scenario('Pompe A forcée en marche, aucune consommation. Où va l\u2019huile une fois l\u2019accumulateur plein ?',
+  _Scenario('L\u2019intermittence reste bloquée en charge. Où va l\u2019huile une fois l\u2019accumulateur plein ?',
       ['La pression monte sans limite', 'Elle retourne à la bâche par le limiteur', 'La pompe s\u2019arrête seule'], 1,
-      'En marche forcée, la pompe ne s\u2019arrête plus sur la pression : c\u2019est le limiteur qui protège le circuit. L\u2019huile y chauffe, d\u2019où l\u2019intérêt du mode automatique.',
-      (m) => m.modes[0] = ModePompe.marche),
+      'Sans mise à vide, la pompe débite en permanence et c\u2019est le limiteur qui protège le circuit. L\u2019huile y chauffe : d\u2019où l\u2019alarme.',
+      (m) => m.intermittenceBloquee = true),
+  _Scenario('Filtre très colmaté, on ouvre le vannage. Que remarque-t-on ?',
+      ['Rien de particulier', 'ΔP du filtre en alarme, la pression baisse et le secours finit par démarrer', 'Le vannage s\u2019ouvre plus vite'], 1,
+      'Le filtre colmaté freine le débit de la pompe : elle ne compense plus la consommation du vérin. Le pressostat différentiel signale le colmatage avant que la pression ne s\u2019effondre.',
+      (m) {
+    m.colmatage = 0.85;
+    m.verrou = false;
+    m.distributeur = 1;
+  }),
 ];
 
 class SimulateurCentraleHuile extends StatefulWidget {
@@ -244,7 +287,14 @@ class _SimulateurCentraleHuileState extends State<SimulateurCentraleHuile> {
           Icon(Icons.circle, size: 12, color: _m.enMarche[i] ? kVert : (i == 0 && _m.defautPompeA ? kRouge : kGrisFonce)),
           const SizedBox(width: 8),
           Expanded(child: Text(nom, style: const TextStyle(fontSize: 14))),
-          Text(_m.enMarche[i] ? 'en marche' : 'à l\u2019arrêt', style: TextStyle(fontSize: 12.5, color: _m.enMarche[i] ? kVert : kGris)),
+          Text(
+              !_m.enMarche[i]
+                  ? 'à l\u2019arrêt'
+                  : i == 0
+                      ? (_m.pompeAVide ? 'en marche · à vide' : 'en marche · en charge')
+                      : 'en marche',
+              key: ValueKey('etat-pompe-$i'),
+              style: TextStyle(fontSize: 12.5, color: _m.enMarche[i] ? kVert : kGris)),
         ]),
         const SizedBox(height: 4),
         SegmentedButton<ModePompe>(
@@ -297,8 +347,64 @@ class _SimulateurCentraleHuileState extends State<SimulateurCentraleHuile> {
       _pompe(0),
       _pompe(1),
       const SizedBox(height: 14),
-      const Text('DISTRIBUTEUR DU VANNAGE', style: Typo.section),
+      const Text('PRESSOSTATS', style: Typo.section),
+      const SizedBox(height: 4),
+      for (final ps in m.pressostats)
+        Padding(
+          padding: const EdgeInsets.only(top: 5),
+          child: Row(children: [
+            Container(
+              width: 34,
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: (ps.$4 ? kAmbre : kGrisFonce).withValues(alpha: 0.25),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(ps.$1, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: ps.$4 ? kAmbre : kGris)),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(ps.$2, style: const TextStyle(fontSize: 13.5)),
+                Text(ps.$3, style: const TextStyle(fontSize: 12, color: kGris)),
+              ]),
+            ),
+            Text(ps.$4 ? 'basculé' : 'repos', style: TextStyle(fontSize: 12.5, color: ps.$4 ? kAmbre : kGris)),
+          ]),
+        ),
+      const SizedBox(height: 14),
+      const Text('COMMANDE DU VANNAGE', style: Typo.section),
       const SizedBox(height: 6),
+      SegmentedButton<bool>(
+        key: const ValueKey('mode-commande'),
+        showSelectedIcon: false,
+        segments: const [
+          ButtonSegment(value: false, label: Text('Manuel')),
+          ButtonSegment(value: true, label: Text('Régulateur')),
+        ],
+        selected: {m.regulateur},
+        onSelectionChanged: (s) => setState(() {
+          m.regulateur = s.first;
+          m.consigne = m.vannage;
+          if (!m.regulateur) m.distributeur = 0;
+        }),
+      ),
+      if (m.regulateur) ...[
+        const SizedBox(height: 8),
+        Row(children: [
+          const Expanded(child: Text('Consigne d\u2019ouverture', style: TextStyle(color: kGris, fontSize: 14))),
+          Text('${(m.consigne * 100).round()} %', style: Typo.chiffre.copyWith(fontSize: 18)),
+        ]),
+        Slider(
+          key: const ValueKey('consigne'),
+          value: m.consigne,
+          divisions: 20,
+          onChanged: (v) => setState(() => m.consigne = v),
+        ),
+        const Text('Le régulateur pilote le distributeur jusqu\u2019à ce que le vannage rejoigne la consigne.', style: Typo.discret),
+      ],
+      const SizedBox(height: 10),
       SegmentedButton<int>(
         key: const ValueKey('distributeur'),
         showSelectedIcon: false,
@@ -308,7 +414,7 @@ class _SimulateurCentraleHuileState extends State<SimulateurCentraleHuile> {
           ButtonSegment(value: 1, label: Text('Ouvrir'), icon: Icon(Icons.chevron_right_rounded)),
         ],
         selected: {m.distributeur},
-        onSelectionChanged: (s) => setState(() => m.distributeur = s.first),
+        onSelectionChanged: m.regulateur ? null : (s) => setState(() => m.distributeur = s.first),
       ),
       const SizedBox(height: 8),
       OutlinedButton.icon(
@@ -331,6 +437,18 @@ class _SimulateurCentraleHuileState extends State<SimulateurCentraleHuile> {
         value: m.defautPompeA,
         onChanged: (v) => setState(() => m.defautPompeA = v),
       ),
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        dense: true,
+        title: const Text('Intermittence bloquée en charge'),
+        value: m.intermittenceBloquee,
+        onChanged: (v) => setState(() => m.intermittenceBloquee = v),
+      ),
+      Row(children: [
+        const Expanded(child: Text('Colmatage du filtre', style: TextStyle(fontSize: 14))),
+        Text('ΔP ${_b(m.deltaPFiltre)} bar', style: TextStyle(fontSize: 13, color: m.filtreColmate ? kAmbre : kGris)),
+      ]),
+      Slider(value: m.colmatage, divisions: 20, onChanged: (v) => setState(() => m.colmatage = v)),
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
         dense: true,
@@ -464,6 +582,50 @@ class _Synoptique extends CustomPainter {
     // Collecteur haute pression.
     canvas.drawLine(o(50, 120), o(300, 120), hp);
 
+    // Électrovanne d'intermittence de la pompe A : à vide, le refoulement retourne à la bâche.
+    final aVide = m.pompeAVide;
+    canvas.drawLine(o(50, 160), o(80, 160), m.enMarche[0] ? (aVide ? retour : hp) : trait);
+    final iv = Rect.fromCenter(center: o(86, 160), width: 14 * k, height: 14 * k);
+    canvas.drawRect(iv, Paint()..color = aVide ? kVert.withValues(alpha: 0.5) : (m.intermittenceBloquee ? kRouge.withValues(alpha: 0.5) : kFond));
+    canvas.drawRect(iv, trait);
+    canvas.drawLine(o(86, 167), o(86, 228), aVide ? retour : trait);
+    texte('Interm.', o(86, 147), taille: 8.5, c: aVide ? kVert : kGris);
+
+    // Filtre au refoulement : losange qui vire à l'ambre quand il colmate.
+    final fc = o(150, 120);
+    final los = Path()
+      ..moveTo(fc.dx, fc.dy - 9 * k)
+      ..lineTo(fc.dx + 9 * k, fc.dy)
+      ..lineTo(fc.dx, fc.dy + 9 * k)
+      ..lineTo(fc.dx - 9 * k, fc.dy)
+      ..close();
+    canvas.drawPath(los, Paint()..color = Color.lerp(kFond, kAmbre, m.colmatage)!);
+    canvas.drawPath(los, trait);
+    canvas.drawLine(fc + Offset(-9 * k, 0), fc + Offset(9 * k, 0), Paint()
+      ..color = kGris
+      ..strokeWidth = 1 * k
+      ..style = PaintingStyle.stroke);
+    texte('Filtre', o(150, 104), taille: 8.5, c: m.filtreColmate ? kAmbre : kGris);
+
+    // Pressostats sur le collecteur.
+    final ps = o(262, 136);
+    canvas.drawLine(o(262, 120), o(262, 128), trait);
+    canvas.drawCircle(ps, 8 * k, Paint()..color = m.pressostats.any((x) => x.$4) ? kAmbre.withValues(alpha: 0.4) : kFond);
+    canvas.drawCircle(ps, 8 * k, trait);
+    texte('PS', ps, taille: 8, c: kTexte);
+
+    // Régulateur : signal (tirets) vers le distributeur.
+    final reg = Rect.fromLTWH(272 * k, 26 * k, 60 * k, 22 * k);
+    canvas.drawRRect(RRect.fromRectAndRadius(reg, Radius.circular(5 * k)), Paint()..color = m.regulateur ? kTurquoise.withValues(alpha: 0.25) : kFond);
+    canvas.drawRRect(RRect.fromRectAndRadius(reg, Radius.circular(5 * k)), trait);
+    texte('Régulateur', reg.center, taille: 8.5, c: m.regulateur ? kTurquoise : kGris);
+    final sig = Paint()
+      ..color = m.regulateur ? kTurquoise : kGrisFonce
+      ..strokeWidth = 1.2 * k;
+    for (var y = 48.0; y < 76; y += 6) {
+      canvas.drawLine(o(302, y), o(302, y + 3), sig);
+    }
+
     // Limiteur de pression, retour à la bâche.
     final lim = Rect.fromCenter(center: o(178, 165), width: 22 * k, height: 26 * k);
     canvas.drawLine(o(178, 120), o(178, lim.top / k), hp);
@@ -502,7 +664,7 @@ class _Synoptique extends CustomPainter {
     texte('◀', o(282, 102), c: kTexte, taille: 9);
     texte('—', o(302, 102), c: kTexte, taille: 9);
     texte('▶', o(322, 102), c: kTexte, taille: 9);
-    texte('Distributeur', o(302, 82), taille: 9);
+    texte('Distributeur', o(334, 82), taille: 8.5);
     // Liaisons vers les deux chambres du vérin.
     final alimOuvre = m.distributeur == 1 && sousPression;
     final alimFerme = m.distributeur == -1 && sousPression;

@@ -19,7 +19,9 @@ void main() {
   });
 
   test('la pompe A démarre à 54 bar et recharge jusqu\'à 60 bar', () {
-    final m = ModeleCentraleHuile()..huileAccu = 170; // 52,2 bar
+    final m = ModeleCentraleHuile()
+      ..modes[0] = ModePompe.auto
+      ..huileAccu = 170; // 52,2 bar
     m.pas(0.1);
     expect(m.enMarche[0], isTrue);
     expect(m.enMarche[1], isFalse);
@@ -37,8 +39,45 @@ void main() {
     expect(m.secoursEnMarche, isTrue);
   });
 
-  test('marche forcée : le limiteur plafonne la pression', () {
-    final m = ModeleCentraleHuile()..modes[0] = ModePompe.marche;
+  test('intermittence : pompe en marche continue, pression entre 54 et 60 bar, limiteur fermé', () {
+    final m = ModeleCentraleHuile();
+    var vide = false, charge = false;
+    for (var i = 0; i < 3000; i++) {
+      m.pas(0.1);
+      if (m.pompeAVide) vide = true;
+      if (m.enMarche[0] && !m.pompeAVide) charge = true;
+      expect(m.limiteurOuvert, isFalse);
+    }
+    expect(m.enMarche[0], isTrue);
+    expect(vide && charge, isTrue);
+    expect(m.pression, inInclusiveRange(53.5, 60.5));
+  });
+
+  test('filtre colmaté : ΔP en alarme et débit réduit', () {
+    final m = ModeleCentraleHuile()
+      ..colmatage = 0.85
+      ..huileAccu = 150;
+    m.pas(0.1);
+    expect(m.filtreColmate, isTrue);
+    expect(m.pressostats.last.$4, isTrue);
+    final propre = ModeleCentraleHuile()..huileAccu = 150;
+    avancer(m, 10);
+    avancer(propre, 10);
+    expect(m.huileAccu, lessThan(propre.huileAccu));
+  });
+
+  test('régulateur : le vannage rejoint la consigne', () {
+    final m = ModeleCentraleHuile()
+      ..verrou = false
+      ..regulateur = true
+      ..consigne = 0.5;
+    avancer(m, 30);
+    expect(m.vannage, closeTo(0.5, 0.02));
+    expect(m.distributeur, 0);
+  });
+
+  test('intermittence bloquée : le limiteur plafonne la pression', () {
+    final m = ModeleCentraleHuile()..intermittenceBloquee = true;
     avancer(m, 120);
     expect(m.pression, closeTo(ModeleCentraleHuile.tarageLimiteur, 0.01));
     expect(m.limiteurOuvert, isTrue);
