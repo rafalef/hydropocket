@@ -40,7 +40,7 @@ void main() {
   });
 
   test('intermittence : pompe en marche continue, pression entre 54 et 60 bar, limiteur fermé', () {
-    final m = ModeleCentraleHuile();
+    final m = ModeleCentraleHuile()..huileAccu = 175; // 53 bar : la pompe se met en charge
     var vide = false, charge = false;
     for (var i = 0; i < 3000; i++) {
       m.pas(0.1);
