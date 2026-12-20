@@ -36,8 +36,8 @@
    "n": 4,
    "x": 0.15,
    "y": 0.38,
-   "nom": "Aubes fixes (avant-distributeur)",
-   "texte": "Entretoises profilées entre le haut et le bas de la bâche : elles tiennent la structure et orientent l'eau vers les directrices.",
+   "nom": "Prédirectrices",
+   "texte": "Aubes fixes, aussi appelées avant-distributeur : entretoises profilées entre le haut et le bas de la bâche. Elles tiennent la structure et orientent l'eau vers les directrices.",
    "fiche": "turbine-francis"
   },
   {

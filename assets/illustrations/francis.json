@@ -108,8 +108,8 @@
    "n": 13,
    "x": 0.293,
    "y": 0.7129,
-   "nom": "Avant-distributeur",
-   "texte": "Couronne d'aubes fixes qui tient la bâche spirale et redresse l'écoulement. En réalité à la même hauteur que les aubes directrices, autour d'elles : l'angle de vue la fait paraître plus bas.",
+   "nom": "Prédirectrices",
+   "texte": "Couronne d'aubes fixes (aussi appelée avant-distributeur) qui tient la bâche spirale et redresse l'écoulement. En réalité à la même hauteur que les aubes directrices, autour d'elles : l'angle de vue la fait paraître plus bas.",
    "fiche": "turbine-francis"
   },
   {
