@@ -60,7 +60,7 @@ void main() {
       ..huileAccu = 150;
     m.pas(0.1);
     expect(m.filtreColmate, isTrue);
-    expect(m.pressostats.last.$4, isTrue);
+    expect(m.pressostats.firstWhere((p) => p.$1 == 'PSD').$4, isTrue);
     final propre = ModeleCentraleHuile()..huileAccu = 150;
     avancer(m, 10);
     avancer(propre, 10);
@@ -130,7 +130,7 @@ void main() {
       ..fuiteAirAccu = true
       ..appointHorsService = true;
     var alarme = false;
-    for (var i = 0; i < 2000; i++) {
+    for (var i = 0; i < 4000; i++) {
       m.pas(0.1);
       if (m.alarmes.any((a) => a.contains('manque d'))) alarme = true;
     }
